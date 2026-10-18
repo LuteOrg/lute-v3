@@ -51,6 +51,7 @@ class AppConfig:  # pylint: disable=too-many-instance-attributes
         self.datapath = config.get("DATAPATH", self._get_appdata_dir())
         self.plugin_datapath = os.path.join(self.datapath, "plugins")
         self.userimagespath = os.path.join(self.datapath, "userimages")
+        self.bookimagespath = os.path.join(self.datapath, "bookimages")
         self.useraudiopath = os.path.join(self.datapath, "useraudio")
         self.userthemespath = os.path.join(self.datapath, "userthemes")
         self.temppath = os.path.join(self.datapath, "temp")

@@ -3,6 +3,8 @@
 """
 
 import json
+import os
+import shutil
 from flask import (
     Blueprint,
     request,
@@ -10,6 +12,8 @@ from flask import (
     render_template,
     redirect,
     flash,
+    send_from_directory,
+    current_app,
 )
 from lute.utils.data_tables import DataTablesFlaskParamParser
 from lute.book.service import (
@@ -205,12 +209,23 @@ def unarchive(bookid):
     return redirect("/", 302)
 
 
+@bp.route("/<int:bookid>/image/<path:filename>", methods=["GET"])
+def book_image(bookid, filename):
+    "Serve an image for a book."
+    img_dir = os.path.join(current_app.env_config.bookimagespath, str(bookid))
+    return send_from_directory(img_dir, filename)
+
+
 @bp.route("/delete/<int:bookid>", methods=["POST"])
 def delete(bookid):
-    "Archive a book."
+    "Delete a book and its associated images."
     b = _find_book(bookid)
-    db.session.delete(b)
-    db.session.commit()
+    if b:
+        img_dir = os.path.join(current_app.env_config.bookimagespath, str(bookid))
+        if os.path.exists(img_dir):
+            shutil.rmtree(img_dir, ignore_errors=True)
+        db.session.delete(b)
+        db.session.commit()
     return redirect("/", 302)
 
 

@@ -2148,3 +2148,36 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     background-color: rgba(240, 62, 62, 0.12) !important;
     color: var(--status-1-color) !important;
 }
+
+/* Book illustrations in reading pane */
+.book-illustration-container {
+    display: block !important;
+    text-align: center !important;
+    margin: 1.5rem auto !important;
+    clear: both !important;
+}
+
+.book-illustration-link {
+    display: inline-block !important;
+    cursor: zoom-in !important;
+    text-decoration: none !important;
+}
+
+.book-illustration {
+    display: inline-block !important;
+    max-width: 100% !important;
+    max-height: 80vh !important;
+    height: auto !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    object-fit: contain !important;
+    vertical-align: middle !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.book-illustration:hover {
+    transform: scale(1.01) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6) !important;
+    border-color: rgba(51, 154, 240, 0.35) !important;
+}

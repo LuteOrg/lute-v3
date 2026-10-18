@@ -5,8 +5,17 @@
 <p>
   {% for sentence in para %}
   <span class="textsentence" id="sent_{{ sentence_id }}">
-    {# Note: do not add paragraphs between the renders, it messes up some online chinese dictionary tools. #}
-    {% for item in sentence %}{% include 'read/textitem.html' %}{% endfor %}
+    {% for item in sentence -%}
+      {%- if item.is_image and book -%}
+        <span class="book-illustration-container">
+          <a href="/book/{{ book.id }}/image/{{ item.image_filename }}" target="_blank" rel="noopener" class="book-illustration-link" title="Click to view full image">
+            <img src="/book/{{ book.id }}/image/{{ item.image_filename }}" class="book-illustration" alt="{{ item.image_filename }}" loading="lazy" />
+          </a>
+        </span>
+      {%- else -%}
+        {% include 'read/textitem.html' %}
+      {%- endif -%}
+    {%- endfor %}
   </span>
   {% set sentence_id = sentence_id + 1 %}
   {% endfor %}

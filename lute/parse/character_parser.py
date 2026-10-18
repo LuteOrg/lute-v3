@@ -47,12 +47,19 @@ class ClassicalChineseParser(AbstractParser):
 
         tokens = []
         pattern = f"[{language.word_characters}]"
-        for char in text:
-            is_word_char = re.match(pattern, char) is not None
-            is_end_of_sentence = char in language.regexp_split_sentences
-            if char == "¶":
-                is_end_of_sentence = True
-            p = ParsedToken(char, is_word_char, is_end_of_sentence)
-            tokens.append(p)
+        parts = re.split(r"(\[\[img:[^\]]+\]\])", text)
+        for part in parts:
+            if not part:
+                continue
+            if part.startswith("[[img:") and part.endswith("]]"):
+                tokens.append(ParsedToken(part, False, True))
+            else:
+                for char in part:
+                    is_word_char = re.match(pattern, char) is not None
+                    is_end_of_sentence = char in language.regexp_split_sentences
+                    if char == "¶":
+                        is_end_of_sentence = True
+                    p = ParsedToken(char, is_word_char, is_end_of_sentence)
+                    tokens.append(p)
 
         return tokens

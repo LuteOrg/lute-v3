@@ -88,6 +88,24 @@ class TextItem:  # pylint: disable=too-many-instance-attributes
         return zws.join(disp_toks)
 
     @property
+    def is_image(self):
+        """
+        True if this token is an image placeholder marker.
+        """
+        return bool(
+            self.text and self.text.startswith("[[img:") and self.text.endswith("]]")
+        )
+
+    @property
+    def image_filename(self):
+        """
+        Extracted filename from [[img:filename]].
+        """
+        if self.is_image:
+            return self.text[6:-2].strip()
+        return None
+
+    @property
     def html_display_text(self):
         """
         Content to be rendered to browser.

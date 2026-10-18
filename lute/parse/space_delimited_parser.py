@@ -210,6 +210,23 @@ class SpaceDelimitedParser(AbstractParser):
         """
         Parse a string, appending the tokens to the list of tokens.
         """
+        if "[[img:" in text:
+            parts = re.split(r"(\[\[img:[^\]]+\]\])", text)
+            for part in parts:
+                if not part:
+                    continue
+                if part.startswith("[[img:") and part.endswith("]]"):
+                    tokens.append(ParsedToken(part, False, True))
+                else:
+                    self._parse_para_text(part, lang, tokens)
+            return
+
+        self._parse_para_text(text, lang, tokens)
+
+    def _parse_para_text(self, text: str, lang, tokens: List[ParsedToken]):
+        """
+        Parse normal text chunk, appending tokens to tokens list.
+        """
         termchar = lang.word_characters.strip()
         if not termchar:
             termchar = SpaceDelimitedParser.get_default_word_characters()

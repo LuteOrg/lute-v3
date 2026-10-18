@@ -3,14 +3,18 @@ book helper routines.
 """
 
 import os
+import re
 import shutil
+import zipfile
+import urllib.parse
+import xml.etree.ElementTree as ET
 from io import StringIO, TextIOWrapper, BytesIO
 from datetime import datetime
 import uuid
 from dataclasses import dataclass
 from tempfile import TemporaryFile
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 from flask import current_app, flash
 from openepub import Epub, EpubError
 from pypdf import PdfReader
@@ -39,6 +43,9 @@ class BookDataFromUrl:
 
 class FileTextExtraction:
     "Utility to extract text from various file formats."
+
+    def __init__(self):
+        self.extracted_images = {}
 
     def get_file_content(self, filename, filestream):
         """
@@ -106,26 +113,166 @@ class FileTextExtraction:
 
     def _get_epub_content(self, filename, filestream):
         """
-        Get the content of the epub as a single string.
+        Get the content of the epub as a single string,
+        inserting [[img:filename]] markers and extracting image files.
         """
-        content = ""
+        self.extracted_images = {}
         try:
-            if hasattr(filestream, "seekable"):
-                epub = Epub(stream=filestream)
-                content = epub.get_text()
+            if hasattr(filestream, "seek"):
+                filestream.seek(0)
+                stream = filestream
             else:
-                # We get a SpooledTemporaryFile from the form but this doesn't
-                # implement all file-like methods until python 3.11. So we need
-                # to rewrite it into a TemporaryFile
-                with TemporaryFile() as tf:
-                    filestream.seek(0)
-                    tf.write(filestream.read())
-                    epub = Epub(stream=tf)
-                    content = epub.get_text()
-        except EpubError as e:
+                stream = BytesIO(filestream.read())
+
+            if not zipfile.is_zipfile(stream):
+                raise BookImportException(f"{filename} is not a valid EPUB zip archive.")
+
+            with zipfile.ZipFile(stream, "r") as z:
+                # 1. Parse container.xml to locate rootfile (OPF)
+                try:
+                    container_xml = z.read("META-INF/container.xml")
+                    container_tree = ET.fromstring(container_xml)
+                    rootfile = container_tree.find(
+                        ".//{urn:oasis:names:tc:opendocument:xmlns:container}rootfile"
+                    )
+                    if rootfile is None or not rootfile.attrib.get("full-path"):
+                        rootfile = container_tree.find(".//rootfile")
+                    opf_path = rootfile.attrib["full-path"]
+                except Exception as e:
+                    raise BookImportException(
+                        f"Could not read container.xml in {filename}: {str(e)}"
+                    ) from e
+
+                opf_dir = os.path.dirname(opf_path)
+
+                # 2. Parse OPF to read manifest and spine
+                try:
+                    opf_tree = ET.fromstring(z.read(opf_path))
+                except Exception as e:
+                    raise BookImportException(
+                        f"Could not parse package OPF in {filename}: {str(e)}"
+                    ) from e
+
+                manifest = {}
+                images_map = {}
+                for item in opf_tree.iter():
+                    if item.tag.endswith("item"):
+                        iid = item.attrib.get("id")
+                        href = item.attrib.get("href")
+                        mtype = item.attrib.get("media-type", "")
+                        if iid and href:
+                            manifest[iid] = {"href": href, "mtype": mtype}
+                            if mtype.startswith("image/"):
+                                raw_href = urllib.parse.unquote(href)
+                                full_img_p = os.path.normpath(
+                                    os.path.join(opf_dir, raw_href)
+                                )
+                                try:
+                                    img_data = z.read(full_img_p)
+                                    safe_name = os.path.basename(raw_href)
+                                    if safe_name in self.extracted_images:
+                                        safe_name = f"{len(self.extracted_images)}_{safe_name}"
+                                    self.extracted_images[safe_name] = img_data
+                                    images_map[full_img_p] = safe_name
+                                except KeyError:
+                                    pass
+
+                spine = []
+                for itemref in opf_tree.iter():
+                    if itemref.tag.endswith("itemref"):
+                        idref = itemref.attrib.get("idref")
+                        if idref in manifest:
+                            spine.append(manifest[idref])
+
+                block_tags = {
+                    "p",
+                    "div",
+                    "h1",
+                    "h2",
+                    "h3",
+                    "h4",
+                    "h5",
+                    "h6",
+                    "blockquote",
+                    "section",
+                    "article",
+                    "table",
+                    "tr",
+                    "li",
+                    "dt",
+                    "dd",
+                }
+
+                def collect_text(soup, within_block=False):
+                    text = ""
+                    if isinstance(soup, NavigableString):
+                        text = soup.text
+                        text = re.sub(r"[ \t]+", r" ", text)
+                    elif hasattr(soup, "children"):
+                        for child in soup.children:
+                            if child.name in ("br", "hr"):
+                                text += "\n"
+                            elif child.name in block_tags:
+                                text += collect_text(child, within_block=True) + "\n\n"
+                            else:
+                                text += collect_text(child, within_block)
+                        if not within_block:
+                            text = "\n".join(
+                                line.strip() for line in text.splitlines()
+                            )
+                    return text
+
+                all_sections = []
+                for sitem in spine:
+                    raw_href = urllib.parse.unquote(sitem["href"])
+                    doc_path = os.path.normpath(os.path.join(opf_dir, raw_href))
+                    doc_dir = os.path.dirname(doc_path)
+                    try:
+                        doc_bytes = z.read(doc_path)
+                    except KeyError:
+                        continue
+
+                    doc_soup = BeautifulSoup(
+                        doc_bytes.decode("utf-8", "ignore"), "html.parser"
+                    )
+                    body = doc_soup.find("body") or doc_soup
+
+                    for img in body.find_all(["img", "image"]):
+                        src = (
+                            img.get("src")
+                            or img.get("href")
+                            or img.get("xlink:href")
+                        )
+                        if src:
+                            src_unq = urllib.parse.unquote(src)
+                            full_p = os.path.normpath(os.path.join(doc_dir, src_unq))
+                            safe_name = images_map.get(full_p)
+                            if not safe_name:
+                                try:
+                                    img_data = z.read(full_p)
+                                    safe_name = os.path.basename(src_unq)
+                                    if safe_name in self.extracted_images:
+                                        safe_name = f"{len(self.extracted_images)}_{safe_name}"
+                                    self.extracted_images[safe_name] = img_data
+                                    images_map[full_p] = safe_name
+                                except KeyError:
+                                    pass
+                            if safe_name:
+                                img.replace_with(f"\n\n[[img:{safe_name}]]\n\n")
+
+                    raw_text = collect_text(body)
+                    cleaned_sec = re.sub(r"\n{3,}", "\n\n", raw_text).strip()
+                    if cleaned_sec:
+                        all_sections.append(cleaned_sec)
+
+                content = "\n\n".join(all_sections).strip()
+                content = re.sub(r"\n{3,}", "\n\n", content)
+                return content
+        except Exception as e:
+            if isinstance(e, BookImportException):
+                raise
             msg = f"Could not parse {filename} (error: {str(e)})"
             raise BookImportException(message=msg, cause=e) from e
-        return content
 
     def _get_pdf_content(self, filename, filestream):
         "Get content as a single string from a PDF file using PyPDF2."
@@ -255,12 +402,16 @@ class Service:
             tsp = book.text_source_path
             with open(tsp, mode="rb") as stream:
                 book.text = fte.get_file_content(tsp, stream)
+                if hasattr(fte, "extracted_images") and fte.extracted_images:
+                    book.extracted_images = fte.extracted_images
 
         if book.text_stream:
             _raise_if_none(book.text_stream_filename, "text_stream_filename")
             book.text = fte.get_file_content(
                 book.text_stream_filename, book.text_stream
             )
+            if hasattr(fte, "extracted_images") and fte.extracted_images:
+                book.extracted_images = fte.extracted_images
 
         if book.audio_source_path:
             _raise_if_file_missing(book.audio_source_path, "audio_source_path")
@@ -283,4 +434,16 @@ class Service:
         repo = Repository(session)
         dbbook = repo.add(book)
         repo.commit()
+
+        # Save any extracted illustrations for this book
+        if getattr(book, "extracted_images", None):
+            book_img_dir = os.path.join(
+                current_app.env_config.bookimagespath, str(dbbook.id)
+            )
+            os.makedirs(book_img_dir, exist_ok=True)
+            for fname, img_bytes in book.extracted_images.items():
+                dest = os.path.join(book_img_dir, fname)
+                with open(dest, "wb") as fimg:
+                    fimg.write(img_bytes)
+
         return dbbook

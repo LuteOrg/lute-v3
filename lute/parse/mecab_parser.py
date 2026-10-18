@@ -92,8 +92,13 @@ class JapaneseParser(AbstractParser):
         #    -E = EOP format
         with MeCab(r"-F %m\t%t\t%h\n -U %m\t%t\t%h\n -E EOP\t3\t7\n") as nm:
             for para in text.split("\n"):
-                for n in nm.parse(para, as_nodes=True):
-                    lines.append(n.feature)
+                stripped = para.strip()
+                if stripped.startswith("[[img:") and stripped.endswith("]]"):
+                    lines.append(f"{stripped}\t3\timg")
+                    lines.append("EOP\t3\t7")
+                else:
+                    for n in nm.parse(para, as_nodes=True):
+                        lines.append(n.feature)
 
         lines = [
             n.strip().split("\t") for n in lines if n is not None and n.strip() != ""
@@ -108,7 +113,9 @@ class JapaneseParser(AbstractParser):
         def line_to_token(lin):
             "Convert parsed line to a ParsedToken."
             term, node_type, third = lin
-            is_eos = term in language.regexp_split_sentences
+            is_eos = term in language.regexp_split_sentences or (
+                term.startswith("[[img:") and term.endswith("]]")
+            )
             if term == "EOP" and third == "7":
                 term = "¶"
 
@@ -118,7 +125,9 @@ class JapaneseParser(AbstractParser):
             #
             # The repeat character is sometimes returned as a "symbol"
             # (node type = 3), so handle that specifically.
-            is_word = node_type in "2678" or term == "々"
+            is_word = (node_type in "2678" or term == "々") and not (
+                term.startswith("[[img:") and term.endswith("]]")
+            )
             return ParsedToken(term, is_word, is_eos or term == "¶")
 
         tokens = [line_to_token(lin) for lin in lines]

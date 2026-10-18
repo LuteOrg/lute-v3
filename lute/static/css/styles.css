@@ -2357,3 +2357,34 @@ div#termimagesearch span img {
     object-fit: cover;
     display: block;
 }
+
+/* Book illustrations in reading pane */
+.book-illustration-container {
+    display: block;
+    text-align: center;
+    margin: 1.5rem auto;
+    clear: both;
+}
+
+.book-illustration-link {
+    display: inline-block;
+    cursor: zoom-in;
+    text-decoration: none;
+}
+
+.book-illustration {
+    display: inline-block;
+    max-width: 100%;
+    max-height: 80vh;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    object-fit: contain;
+    vertical-align: middle;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.book-illustration:hover {
+    transform: scale(1.01);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.25);
+}

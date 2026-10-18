@@ -94,6 +94,10 @@ def _setup_app_dirs(app_config):
             "User images.  Each subfolder is a language's ID.",
         ],
         [
+            app_config.bookimagespath,
+            "Book illustrations/images. Each subfolder is a book's ID.",
+        ],
+        [
             app_config.userthemespath,
             "User themes.  <theme_name>.css files for your personal themes.",
         ],

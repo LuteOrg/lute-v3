@@ -181,7 +181,7 @@ def start_reading(bookid, pagenum):
         return redirect("/", 302)
     service = Service(db.session)
     paragraphs = service.start_reading(book, pagenum)
-    return render_template("read/page_content.html", paragraphs=paragraphs)
+    return render_template("read/page_content.html", paragraphs=paragraphs, book=book)
 
 
 @bp.route("/refresh_page/<int:bookid>/<int:pagenum>", methods=["GET"])
@@ -193,7 +193,7 @@ def refresh_page(bookid, pagenum):
         return redirect("/", 302)
     service = Service(db.session)
     paragraphs = service.get_paragraphs(book, pagenum)
-    return render_template("read/page_content.html", paragraphs=paragraphs)
+    return render_template("read/page_content.html", paragraphs=paragraphs, book=book)
 
 
 @bp.route("/empty", methods=["GET"])
