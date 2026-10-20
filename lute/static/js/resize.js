@@ -31,19 +31,15 @@ function resizeCol(e){
 }
 
 function resizeRow(e){
+  if (e && e.preventDefault) e.preventDefault();
   const dx = mouse_pos - e.y;
   mouse_pos = e.y;
   const currentHeightWordFrame = parseFloat(window.getComputedStyle(readPaneRight).gridTemplateRows.split(" ")[0]);
   const readPaneRightHeight = parseFloat(window.getComputedStyle(readPaneRight).getPropertyValue("height"));
-  // console.log(currentHeightWordFrame);
   let wordFrameHeight = (currentHeightWordFrame / readPaneRightHeight * 100) - (dx / readPaneRightHeight * 100);
   wordFrameHeight = clamp(wordFrameHeight, 5, 95);
-  // const currentWidthRight = window.getComputedStyle(readPaneRight).width;
-  // console.log(currentHeightWord);
 
   readPaneRight.style.gridTemplateRows = `${wordFrameHeight}% 1fr`;
-  // console.log(`${parseInt(currentWidthRight) - dx}px`);
-  // readPaneRight.style.width = `${parseInt(currentWidthRight) + dx}px`;
   localStorage.setItem("trHeight", wordFrameHeight);
 }
 
@@ -111,6 +107,34 @@ readPaneRight.addEventListener("dblclick", function(e){
     }
     }
 });
+
+const dictDragHandle = document.getElementById("dict_drag_handle");
+if (dictDragHandle) {
+  dictDragHandle.addEventListener("pointerdown", function(e) {
+    e.stopPropagation();
+    e.preventDefault();
+    readPaneRight.style.transition = "unset";
+    setIFrameStatus("none");
+    mouse_pos = e.y;
+    if (dictDragHandle.setPointerCapture) {
+      try { dictDragHandle.setPointerCapture(e.pointerId); } catch(err) {}
+    }
+    const moveHandler = function(ev) {
+      ev.preventDefault();
+      resizeRow(ev);
+    };
+    const upHandler = function(ev) {
+      document.removeEventListener("pointermove", moveHandler);
+      document.removeEventListener("pointerup", upHandler);
+      document.removeEventListener("pointercancel", upHandler);
+      setIFrameStatus("unset");
+      readPaneRight.style.removeProperty("transition");
+    };
+    document.addEventListener("pointermove", moveHandler, { passive: false });
+    document.addEventListener("pointerup", upHandler);
+    document.addEventListener("pointercancel", upHandler);
+  });
+}
 
 dictContainer.addEventListener("pointerdown", function(e){
   //if not stopPropagation resizing dictcontainer triggers parent event which resizes

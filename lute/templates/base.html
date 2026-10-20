@@ -77,12 +77,12 @@
     </div>
     <div class="menu">
       {% if not hide_homelink %}
-      <div class="menu-item">
+      <div class="menu-item menu-item-home">
         <span><a class="home-link" href="/">Home</a></span>
       </div>
       {% endif %}
       {% if have_languages %}
-      <div class="menu-item">
+      <div class="menu-item menu-item-books">
         <span id="menu_books">Books</span>
         <ul class="sub-menu">
           <li><a id="book_new" href="/book/new">Create new Book</a></li>
@@ -90,7 +90,7 @@
           <li><a href="/book/archived">Book archive</a></li>
         </ul>
       </div>
-      <div class="menu-item">
+      <div class="menu-item menu-item-terms">
         <span id="menu_terms">Terms</span>
         <ul class="sub-menu">
           <li><a id="term_index" href="/term/index">Terms</a></li>
@@ -99,7 +99,7 @@
         </ul>
       </div>
       {% endif %}
-      <div class="menu-item">
+      <div class="menu-item menu-item-settings">
         <span id="menu_settings">Settings</span>
         <ul class="sub-menu">
           <li><a id="lang_index" href="/language/index">Languages</a></li>
@@ -109,8 +109,8 @@
         </ul>
       </div>
       {% if backup_enabled and backup_directory != '' %}
-      <div class="menu-item">
-        <span>Backup</span>
+      <div class="menu-item menu-item-backup">
+        <span id="menu_backup">Backup</span>
         <ul class="sub-menu last-sub-menu">
           {% if backup_last_display_date is not none %}
           {% if backup_time_since is not none %}
@@ -124,7 +124,7 @@
         </ul>
       </div>
       {% endif %}
-      <div class="menu-item">
+      <div class="menu-item menu-item-about">
         <span id="menu_about">About</span>
         <ul class="sub-menu last-sub-menu">
           <li><a href="/version">Version and software info</a></li>

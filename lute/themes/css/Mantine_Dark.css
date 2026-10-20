@@ -2201,12 +2201,12 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         position: relative !important;
         background-color: var(--surface) !important;
         border-bottom: 1px solid var(--border) !important;
-        padding: 10px 14px 12px 14px !important;
+        padding: 8px 12px 6px 12px !important;
         height: auto !important;
         min-height: unset !important;
         display: flex !important;
         flex-direction: column !important;
-        gap: 10px !important;
+        gap: 6px !important;
         border-radius: 0 0 16px 16px !important;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
         overflow: visible !important;
@@ -2220,51 +2220,132 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     .lutelogo {
-        height: 32px !important;
+        height: 28px !important;
         width: auto !important;
     }
 
     h1#luteTitle {
-        font-size: 20px !important;
+        font-size: 19px !important;
         font-weight: 700 !important;
         letter-spacing: 0.3px !important;
         margin: 0 !important;
     }
 
-    /* Wrap chips without overflow clipping so dropdowns work reliably */
+    /* Mihon / Aniyomi Monochromatic 1-line Navigation Bar */
     .menu {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 8px !important;
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        gap: 2px !important;
         align-items: center !important;
         overflow: visible !important;
-        width: 100% !important;
-        padding: 2px 0 4px 0 !important;
+        padding: 6px 0 2px 0 !important;
+        border-top: 1px solid var(--border) !important;
+        margin-top: 2px !important;
+        box-sizing: border-box !important;
     }
 
     .menu-item {
         position: relative !important;
-        flex-shrink: 0 !important;
-        background: rgba(255, 255, 255, 0.05) !important;
-        border: 1px solid var(--border) !important;
-        border-radius: 20px !important;
-        padding: 6px 14px !important;
-        font-size: 13px !important;
-        font-weight: 600 !important;
-        text-transform: none !important;
-        color: var(--text-main) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 4px 2px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
         cursor: pointer !important;
         user-select: none !important;
         -webkit-tap-highlight-color: transparent !important;
-        transition: all 0.2s ease !important;
+        transition: all 0.15s ease !important;
     }
 
-    .menu-item:hover,
+    .menu-item::before {
+        content: "" !important;
+        display: block !important;
+        width: 22px !important;
+        height: 22px !important;
+        background-color: #a6a7ad !important;
+        -webkit-mask-size: contain !important;
+        mask-size: contain !important;
+        -webkit-mask-repeat: no-repeat !important;
+        mask-repeat: no-repeat !important;
+        -webkit-mask-position: center !important;
+        mask-position: center !important;
+        transition: background-color 0.15s ease, transform 0.15s ease !important;
+    }
+
+    .menu-item > span,
+    .menu-item > span a {
+        font-size: 10.5px !important;
+        font-weight: 500 !important;
+        color: #909296 !important;
+        line-height: 1.15 !important;
+        text-align: center !important;
+        text-decoration: none !important;
+        text-transform: capitalize !important;
+        display: block !important;
+        transition: color 0.15s ease !important;
+        letter-spacing: 0.2px !important;
+    }
+
     .menu-item:active,
     .menu-item.menu-open {
-        background: rgba(51, 154, 240, 0.18) !important;
-        border-color: var(--primary) !important;
+        background: rgba(51, 154, 240, 0.1) !important;
+    }
+
+    .menu-item:active::before,
+    .menu-item.menu-open::before {
+        background-color: var(--primary) !important;
+        transform: scale(1.06) !important;
+    }
+
+    .menu-item:active > span,
+    .menu-item.menu-open > span,
+    .menu-item:active > span a,
+    .menu-item.menu-open > span a {
         color: var(--primary) !important;
+        font-weight: 600 !important;
+    }
+
+    .menu-item.menu-item-home::before,
+    .menu-item:has(> span > .home-link)::before {
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><polyline points='9 22 9 12 15 12 15 22'/></svg>") !important;
+        mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><polyline points='9 22 9 12 15 12 15 22'/></svg>") !important;
+    }
+
+    .menu-item.menu-item-books::before,
+    .menu-item:has(#menu_books)::before {
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z'/><path d='M6 2v20'/></svg>") !important;
+        mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z'/><path d='M6 2v20'/></svg>") !important;
+    }
+
+    .menu-item.menu-item-terms::before,
+    .menu-item:has(#menu_terms)::before {
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z'/><circle cx='7' cy='7' r='1.5' fill='black'/></svg>") !important;
+        mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z'/><circle cx='7' cy='7' r='1.5' fill='black'/></svg>") !important;
+    }
+
+    .menu-item.menu-item-settings::before,
+    .menu-item:has(#menu_settings)::before {
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg>") !important;
+        mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg>") !important;
+    }
+
+    .menu-item.menu-item-backup::before,
+    .menu-item:has(#menu_backup)::before {
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' y1='15' x2='12' y2='3'/></svg>") !important;
+        mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' y1='15' x2='12' y2='3'/></svg>") !important;
+    }
+
+    .menu-item.menu-item-about::before,
+    .menu-item:has(#menu_about)::before {
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' y1='16' x2='12' y2='12'/><line x1='12' y1='8' x2='12.01' y2='8'/></svg>") !important;
+        mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' y1='16' x2='12' y2='12'/><line x1='12' y1='8' x2='12.01' y2='8'/></svg>") !important;
     }
 
     /* Dropdown Menus: Touch activated & cleanly positioned */
@@ -2360,9 +2441,69 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         overflow-x: visible !important;
     }
 
-    /* --- Book Listing: Native Mobile Cards --- */
+    /* --- Book Listing: Sorting & Options Header Bar --- */
     table#booktable thead {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 4px 0 12px 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        scrollbar-width: none !important;
+    }
+
+    table#booktable thead::-webkit-scrollbar {
         display: none !important;
+    }
+
+    table#booktable thead tr {
+        display: flex !important;
+        gap: 6px !important;
+        width: max-content !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    table#booktable thead th {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        background-color: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 8px !important;
+        padding: 7px 12px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        color: var(--text-main) !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.4px !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        user-select: none !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+        transition: all 0.15s ease !important;
+    }
+
+    table#booktable thead th:active {
+        background-color: rgba(51, 154, 240, 0.15) !important;
+        border-color: var(--primary) !important;
+        color: var(--primary) !important;
+    }
+
+    /* Style the refresh stats icon inside Statuses th */
+    table#booktable thead th a.refresh {
+        display: inline-block !important;
+        width: 14px !important;
+        height: 14px !important;
+        margin-left: 4px !important;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%23909296"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>') !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        vertical-align: middle !important;
     }
 
     table#booktable,
@@ -2377,6 +2518,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: grid !important;
         grid-template-areas:
             "title   actions"
+            "meta    actions"
             "status  status"
             "words   lastread" !important;
         grid-template-columns: 1fr auto !important;
@@ -2386,7 +2528,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         border-radius: 14px !important;
         padding: 14px 16px !important;
         margin-bottom: 12px !important;
-        gap: 10px 8px !important;
+        gap: 8px 8px !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
         box-sizing: border-box !important;
         width: 100% !important;
@@ -2397,6 +2539,30 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     table#booktable tbody tr:active {
         background-color: rgba(255, 255, 255, 0.04) !important;
         border-color: rgba(51, 154, 240, 0.4) !important;
+    }
+
+    /* Card Language (Badge) */
+    table#booktable tbody td:nth-child(2) {
+        grid-area: meta !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        color: var(--primary) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        width: auto !important;
+    }
+    table#booktable tbody td:nth-child(2)::before {
+        content: "🌐 " !important;
+        font-size: 10.5px !important;
+    }
+
+    /* Card Tags */
+    table#booktable tbody td:nth-child(3) {
+        display: none !important;
     }
 
     /* Card Title */
@@ -2649,7 +2815,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     /* --- Mobile Sticky Audio Player (Streaming App Style: Spotify / Pocket Casts) --- */
     #read_pane_container {
-        --player-height: 76px !important;
+        --player-height: 82px !important;
     }
 
     .sticky-player .audio-player-container,
@@ -2659,8 +2825,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        height: 76px !important;
-        padding: 5px 14px 6px 14px !important;
+        height: 82px !important;
+        padding: 6px 14px 8px 14px !important;
         margin: 0 !important;
         z-index: 1000 !important; /* Below reading menu drawer (10050) and term sheet (10020) */
         background-color: rgba(26, 27, 30, 0.95) !important;
@@ -2677,14 +2843,14 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         grid-template-areas:
             "timeline timeline timeline"
             "left-ctrls play-ctrl right-ctrls" !important;
-        grid-template-columns: 1fr auto 1fr !important;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
         align-items: center !important;
         width: 100% !important;
         height: 100% !important;
         padding: 0 !important;
         margin: 0 !important;
         box-sizing: border-box !important;
-        row-gap: 3px !important;
+        row-gap: 4px !important;
     }
 
     /* Central Container provides direct grid items via display: contents */
@@ -2779,7 +2945,9 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: flex !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 6px !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -2805,14 +2973,14 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     #skip-back-btn {
-        width: 22px !important;
-        height: 22px !important;
+        width: 26px !important;
+        height: 26px !important;
     }
 
     .rewind-container {
         display: flex !important;
         align-items: center !important;
-        gap: 4px !important;
+        gap: 5px !important;
         background: transparent !important;
         padding: 0 !important;
     }
@@ -2820,13 +2988,13 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     .rewind-btn-container {
         display: flex !important;
         align-items: center !important;
-        gap: 4px !important;
+        gap: 5px !important;
     }
 
     #rewind-btn,
     #ff-btn {
-        width: 22px !important;
-        height: 22px !important;
+        width: 26px !important;
+        height: 26px !important;
     }
 
     #rewind-option {
@@ -2836,26 +3004,26 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     #playback-rate-container {
         display: flex !important;
         align-items: center !important;
-        gap: 2px !important;
+        gap: 3px !important;
         background-color: rgba(255, 255, 255, 0.08) !important;
-        padding: 2px 5px !important;
+        padding: 2px 7px !important;
         border-radius: 12px !important;
         border: 1px solid var(--border) !important;
-        height: 20px !important;
+        height: 23px !important;
     }
 
     #playback-rate-indicator {
-        font-size: 11px !important;
+        font-size: 12px !important;
         font-weight: 600 !important;
         color: var(--text-bright) !important;
         padding: 0 1px !important;
     }
 
     .rate-btn {
-        width: 14px !important;
-        height: 14px !important;
+        width: 15px !important;
+        height: 15px !important;
         border-radius: 50% !important;
-        font-size: 11px !important;
+        font-size: 12px !important;
         line-height: 1 !important;
         display: flex !important;
         align-items: center !important;
@@ -2866,9 +3034,10 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         cursor: pointer !important;
     }
 
-    /* Row 2, Center: Play/Pause Button */
+    /* Row 2, Center: Play/Pause Button (Centered) */
     #play-btn {
         grid-area: play-ctrl !important;
+        justify-self: center !important;
         width: 38px !important;
         height: 38px !important;
         background-color: transparent !important;
@@ -2878,7 +3047,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         border: none !important;
         filter: brightness(0) invert(1) opacity(0.95) !important;
         padding: 0 !important;
-        margin: 0 8px !important;
+        margin: 0 6px !important;
         cursor: pointer !important;
         transition: transform 0.15s ease, opacity 0.15s ease !important;
     }
@@ -2894,7 +3063,9 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: flex !important;
         align-items: center !important;
         justify-content: flex-end !important;
-        gap: 6px !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -2902,7 +3073,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     .bookmark-buttons-container {
         display: flex !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: 7px !important;
         background: transparent !important;
         padding: 0 !important;
     }
@@ -2910,18 +3081,18 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     .bookmark-jump-container {
         display: flex !important;
         align-items: center !important;
-        gap: 4px !important;
+        gap: 5px !important;
     }
 
     #bkm-prev-btn,
     #bkm-next-btn {
-        width: 20px !important;
-        height: 20px !important;
+        width: 24px !important;
+        height: 24px !important;
     }
 
     #bkm-save-btn {
-        width: 22px !important;
-        height: 22px !important;
+        width: 26px !important;
+        height: 26px !important;
     }
 
     .volume,
@@ -3006,26 +3177,36 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: none !important;
     }
 
-    /* Dictcontainer Drag Handle (Splitter between Term Form and Dict) */
     .dictcontainer::before {
-        content: "" !important;
+        display: none !important;
+    }
+
+    /* Dictcontainer Tactile Drag Handle Pill (Splitter between Term Form and Dict) */
+    .dict-drag-handle {
         position: absolute !important;
         top: 0 !important;
         left: 50% !important;
         transform: translate(-50%, -50%) !important;
-        width: 64px !important;
-        height: 18px !important;
+        width: 68px !important;
+        height: 22px !important;
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
-        border-radius: 9px !important;
+        border-radius: 11px !important;
         background-image: url("/static/icn/drag-handle.svg") !important;
-        background-size: 16px !important;
+        background-size: 18px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
         cursor: row-resize !important;
         touch-action: none !important;
         display: block !important;
-        z-index: 100 !important;
+        z-index: 105 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+        transition: background-color 0.15s ease, transform 0.1s ease !important;
+    }
+
+    .dict-drag-handle:active {
+        background-color: #2C2E33 !important;
+        transform: translate(-50%, -50%) scale(1.05) !important;
     }
 
     /* Term Form Container & iframe (Fully Resizable Grid Row) */

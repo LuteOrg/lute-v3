@@ -1071,6 +1071,10 @@ div.code pre {
     height: 100%;
 }
 
+.dict-drag-handle {
+    display: none;
+}
+
 
 /* read slider */
 #read-slider {
