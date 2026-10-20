@@ -153,6 +153,29 @@
     if (LUTE_USER_SETTINGS["use_ankiconnect"] == false) {
       $("#anki_export_index").css('display', 'none');
     }
+
+    // Mobile & touch toggle for top navbar dropdown menus
+    $('.menu-item').on('click', function(e) {
+      if ($(e.target).closest('ul.sub-menu a').length) {
+        return; // Allow clicking links inside the dropdown
+      }
+      const $sub = $(this).find('ul.sub-menu');
+      if ($sub.length) {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = $(this).hasClass('menu-open');
+        $('.menu-item').removeClass('menu-open');
+        if (!isOpen) {
+          $(this).addClass('menu-open');
+        }
+      }
+    });
+
+    $(document).on('click', function(e) {
+      if (!$(e.target).closest('.menu-item').length) {
+        $('.menu-item').removeClass('menu-open');
+      }
+    });
   });
 </script>
 

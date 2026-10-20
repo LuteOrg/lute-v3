@@ -2209,6 +2209,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         gap: 10px !important;
         border-radius: 0 0 16px 16px !important;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+        overflow: visible !important;
     }
 
     .header {
@@ -2230,22 +2231,19 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         margin: 0 !important;
     }
 
-    /* Horizontal scrollable category chips for top menu */
+    /* Wrap chips without overflow clipping so dropdowns work reliably */
     .menu {
         display: flex !important;
+        flex-wrap: wrap !important;
         gap: 8px !important;
         align-items: center !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
+        overflow: visible !important;
         width: 100% !important;
         padding: 2px 0 4px 0 !important;
     }
-    .menu::-webkit-scrollbar {
-        display: none !important;
-    }
 
     .menu-item {
+        position: relative !important;
         flex-shrink: 0 !important;
         background: rgba(255, 255, 255, 0.05) !important;
         border: 1px solid var(--border) !important;
@@ -2255,32 +2253,68 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         font-weight: 600 !important;
         text-transform: none !important;
         color: var(--text-main) !important;
+        cursor: pointer !important;
+        user-select: none !important;
+        -webkit-tap-highlight-color: transparent !important;
         transition: all 0.2s ease !important;
     }
 
     .menu-item:hover,
-    .menu-item:active {
-        background: rgba(51, 154, 240, 0.15) !important;
+    .menu-item:active,
+    .menu-item.menu-open {
+        background: rgba(51, 154, 240, 0.18) !important;
         border-color: var(--primary) !important;
         color: var(--primary) !important;
     }
 
-    /* Absolute Dropdown Menus: Anchored to navbar, scrolls naturally */
-    ul.sub-menu {
+    /* Dropdown Menus: Touch activated & cleanly positioned */
+    .menu-item ul.sub-menu {
+        display: none !important;
         position: absolute !important;
-        top: 100% !important;
-        left: 10px !important;
-        right: 10px !important;
-        width: auto !important;
-        min-width: unset !important;
-        max-width: none !important;
+        top: calc(100% + 8px) !important;
+        left: 0 !important;
+        min-width: 190px !important;
+        width: max-content !important;
+        max-width: 85vw !important;
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
         border-radius: 12px !important;
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7) !important;
-        z-index: 10030 !important;
-        padding: 8px 0 !important;
-        margin-top: 6px !important;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.7) !important;
+        z-index: 10050 !important;
+        padding: 6px 0 !important;
+        margin: 0 !important;
+    }
+
+    .menu-item.menu-open ul.sub-menu {
+        display: block !important;
+    }
+
+    .menu-item:last-child ul.sub-menu,
+    .menu-item:nth-last-child(2) ul.sub-menu {
+        left: auto !important;
+        right: 0 !important;
+    }
+
+    .menu-item ul.sub-menu li {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .menu-item ul.sub-menu li a {
+        display: block !important;
+        padding: 10px 16px !important;
+        color: var(--text-bright) !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease !important;
+    }
+
+    .menu-item ul.sub-menu li a:active,
+    .menu-item ul.sub-menu li a:hover {
+        background-color: rgba(51, 154, 240, 0.15) !important;
+        color: var(--primary) !important;
     }
 
     /* --- Search Bar (Mobile Style) --- */
@@ -2613,95 +2647,141 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6) !important;
     }
 
-    /* --- Mobile Sticky Audio Player (3-Column Native Grid) --- */
+    /* --- Mobile Sticky Audio Player (Streaming App Style: Spotify / Pocket Casts) --- */
     #read_pane_container {
-        --player-height: 82px !important;
+        --player-height: 76px !important;
     }
 
-    .sticky-player .audio-player-container {
+    .sticky-player .audio-player-container,
+    .audio-player-container {
         position: fixed !important;
         bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        height: 82px !important;
-        padding: 6px 12px 8px 12px !important;
+        height: 76px !important;
+        padding: 5px 14px 6px 14px !important;
         margin: 0 !important;
-        z-index: 1000 !important; /* Below reading menu and modals */
-        background-color: rgba(26, 27, 30, 0.96) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        z-index: 1000 !important; /* Below reading menu drawer (10050) and term sheet (10020) */
+        background-color: rgba(26, 27, 30, 0.95) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
         border-top: 1px solid var(--border) !important;
         border-radius: 16px 16px 0 0 !important;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4) !important;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5) !important;
         box-sizing: border-box !important;
     }
 
     .audio-player-top-container {
         display: grid !important;
-        grid-template-columns: 42px 1fr 50px !important;
+        grid-template-areas:
+            "timeline timeline timeline"
+            "left-ctrls play-ctrl right-ctrls" !important;
+        grid-template-columns: 1fr auto 1fr !important;
         align-items: center !important;
-        gap: 8px !important;
         width: 100% !important;
         height: 100% !important;
         padding: 0 !important;
+        margin: 0 !important;
         box-sizing: border-box !important;
+        row-gap: 3px !important;
     }
 
-    /* Col 1: Play/Pause Button */
-    #play-btn {
-        width: 42px !important;
-        height: 42px !important;
-        background-color: transparent !important;
-        background-size: contain !important;
-        background-repeat: no-repeat !important;
-        background-position: center !important;
-        border: none !important;
-        filter: none !important;
-        padding: 0 !important;
-        cursor: pointer !important;
-    }
-
-    /* Col 2: Central Container (Timeline + Playback Controls) */
+    /* Central Container provides direct grid items via display: contents */
     .audio-player-central-container {
+        display: contents !important;
+    }
+
+    /* Row 1: Full-width Timeline Bar + Elapsed/Total Timestamps */
+    #timeline-container,
+    .audio-player-timeline-container {
+        grid-area: timeline !important;
+        position: relative !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 22px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
-        gap: 3px !important;
-        width: 100% !important;
-        background: transparent !important;
-        padding: 0 !important;
-    }
-
-    #timeline-container {
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: transparent !important;
     }
 
     .timeline {
+        position: relative !important;
+        top: 0 !important;
+        left: 0 !important;
         width: 100% !important;
         height: 4px !important;
-        cursor: pointer !important;
+        border-radius: 2px !important;
         margin: 0 !important;
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        background-image: linear-gradient(var(--primary), var(--primary)) !important;
+        background-repeat: no-repeat !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+    }
+
+    .timeline::-webkit-slider-thumb {
+        width: 12px !important;
+        height: 12px !important;
+        border-radius: 50% !important;
+        background: #ffffff !important;
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5) !important;
+        margin-top: -4px !important;
+        cursor: pointer !important;
+    }
+
+    .bookmark-markers-container {
+        position: absolute !important;
+        top: 2px !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 4px !important;
+        pointer-events: none !important;
+    }
+
+    .bookmark-markers-container div {
+        position: absolute !important;
+        top: 0 !important;
+        width: 3px !important;
+        height: 4px !important;
+        background-color: #ff5252 !important;
+        border-radius: 1px !important;
     }
 
     .duration-container {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
         display: flex !important;
         justify-content: space-between !important;
-        font-size: 11px !important;
+        align-items: center !important;
+        width: 100% !important;
+        padding: 2px 2px 0 2px !important;
+        font-size: 10.5px !important;
         font-weight: 500 !important;
-        color: var(--text-main) !important;
-        padding: 1px 2px 0 2px !important;
+        font-variant-numeric: tabular-nums !important;
+        color: var(--text-muted) !important;
+        line-height: 1 !important;
     }
 
+    .current-time::after {
+        content: "" !important; /* Remove desktop slash */
+    }
+
+    /* Row 2, Left: Secondary Playback Controls */
     .audio-player-controls-container {
+        grid-area: left-ctrls !important;
         display: flex !important;
         align-items: center !important;
-        justify-content: center !important;
+        justify-content: flex-start !important;
         gap: 6px !important;
-        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     .audio-button {
@@ -2711,13 +2791,22 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-position: center !important;
         border: none !important;
         cursor: pointer !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        filter: brightness(0) invert(1) opacity(0.85) !important;
+        transition: opacity 0.15s ease, transform 0.1s ease !important;
     }
 
-    #skip-back-btn,
-    #rewind-btn,
-    #ff-btn {
-        width: 26px !important;
-        height: 26px !important;
+    .audio-button:active {
+        opacity: 1 !important;
+        transform: scale(0.92) !important;
+    }
+
+    #skip-back-btn {
+        width: 22px !important;
+        height: 22px !important;
     }
 
     .rewind-container {
@@ -2730,78 +2819,109 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     .rewind-btn-container {
         display: flex !important;
+        align-items: center !important;
         gap: 4px !important;
     }
 
-    #rewind-option {
-        background-color: var(--surface) !important;
-        color: var(--text-bright) !important;
-        border: 1px solid var(--border) !important;
-        border-radius: 4px !important;
-        font-size: 11px !important;
-        padding: 1px 3px !important;
+    #rewind-btn,
+    #ff-btn {
+        width: 22px !important;
         height: 22px !important;
+    }
+
+    #rewind-option {
+        display: none !important; /* Save space on small screens */
     }
 
     #playback-rate-container {
         display: flex !important;
         align-items: center !important;
         gap: 2px !important;
-        background-color: rgba(255, 255, 255, 0.06) !important;
-        padding: 1px 4px !important;
-        border-radius: 10px !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        padding: 2px 5px !important;
+        border-radius: 12px !important;
         border: 1px solid var(--border) !important;
+        height: 20px !important;
     }
 
     #playback-rate-indicator {
         font-size: 11px !important;
         font-weight: 600 !important;
         color: var(--text-bright) !important;
+        padding: 0 1px !important;
     }
 
     .rate-btn {
-        width: 15px !important;
-        height: 15px !important;
+        width: 14px !important;
+        height: 14px !important;
         border-radius: 50% !important;
         font-size: 11px !important;
         line-height: 1 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        background: transparent !important;
+        color: var(--text-muted) !important;
+        border: none !important;
+        cursor: pointer !important;
     }
 
-    /* Col 3: Bookmark Controls */
+    /* Row 2, Center: Play/Pause Button */
+    #play-btn {
+        grid-area: play-ctrl !important;
+        width: 38px !important;
+        height: 38px !important;
+        background-color: transparent !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        border: none !important;
+        filter: brightness(0) invert(1) opacity(0.95) !important;
+        padding: 0 !important;
+        margin: 0 8px !important;
+        cursor: pointer !important;
+        transition: transform 0.15s ease, opacity 0.15s ease !important;
+    }
+
+    #play-btn:active {
+        transform: scale(0.9) !important;
+        opacity: 1 !important;
+    }
+
+    /* Row 2, Right: Bookmarks */
     .audio-player-right-container {
+        grid-area: right-ctrls !important;
         display: flex !important;
         align-items: center !important;
-        justify-content: center !important;
-        padding: 0 !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
         margin: 0 !important;
+        padding: 0 !important;
     }
 
     .bookmark-buttons-container {
         display: flex !important;
-        flex-direction: column !important;
         align-items: center !important;
-        gap: 2px !important;
+        gap: 6px !important;
         background: transparent !important;
         padding: 0 !important;
+    }
+
+    .bookmark-jump-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+
+    #bkm-prev-btn,
+    #bkm-next-btn {
+        width: 20px !important;
+        height: 20px !important;
     }
 
     #bkm-save-btn {
         width: 22px !important;
         height: 22px !important;
-    }
-
-    .bookmark-jump-container {
-        display: flex !important;
-        gap: 3px !important;
-    }
-
-    #bkm-prev-btn,
-    #bkm-next-btn {
-        width: 18px !important;
-        height: 18px !important;
     }
 
     .volume,
@@ -2824,12 +2944,11 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6) !important;
         z-index: 10020 !important;
         overflow: visible !important;
-        display: flex !important;
-        flex-direction: column !important;
-        /* Do NOT put transform with !important so resize.js can freely drag it! */
+        display: grid !important;
+        grid-template-rows: 42% 1fr; /* Sized dynamically by resize.js via inline style */
     }
 
-    /* Centered Drag Handle Button: Tapping or dragging resizes sheet up and down */
+    /* Centered Drag Handle: resizes sheet up and down */
     #read_pane_right::before {
         content: "" !important;
         position: absolute !important;
@@ -2838,11 +2957,11 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         top: 0 !important;
         transform: translate(-50%, -100%) !important;
         width: 64px !important;
-        height: 26px !important;
+        height: 24px !important;
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
         border-bottom: none !important;
-        border-radius: 12px 12px 0 0 !important;
+        border-radius: 10px 10px 0 0 !important;
         background-image: url("/static/icn/drag-handle.svg") !important;
         background-size: 18px !important;
         background-repeat: no-repeat !important;
@@ -2854,21 +2973,21 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         z-index: 1001 !important;
     }
 
-    /* Close Button Tab on Top Right */
+    /* Close Button Tab on Top Right (Fixed: no white square) */
     .read-pane-right-close-btn {
         position: absolute !important;
-        right: 12px !important;
+        right: 14px !important;
         top: 0 !important;
         left: auto !important;
         transform: translateY(-100%) !important;
         width: 32px !important;
-        height: 26px !important;
+        height: 24px !important;
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
         border-bottom: none !important;
         border-radius: 8px 8px 0 0 !important;
         background-image: url("/static/icn/close-white.svg") !important;
-        background-size: 12px !important;
+        background-size: 11px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
         z-index: 1001 !important;
@@ -2876,6 +2995,11 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         cursor: pointer !important;
         padding: 0 !important;
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3) !important;
+        filter: none !important;
+    }
+
+    .read-pane-right-close-btn:active {
+        background-color: #2C2E33 !important;
     }
 
     #read_pane_right::after {
@@ -2888,31 +3012,31 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         position: absolute !important;
         top: 0 !important;
         left: 50% !important;
-        transform: translate(-50%, -85%) !important;
-        width: 80px !important;
-        height: 22px !important;
+        transform: translate(-50%, -50%) !important;
+        width: 64px !important;
+        height: 18px !important;
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
-        border-radius: 6px 6px 0 0 !important;
+        border-radius: 9px !important;
         background-image: url("/static/icn/drag-handle.svg") !important;
-        background-size: 18px !important;
+        background-size: 16px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
         cursor: row-resize !important;
+        touch-action: none !important;
         display: block !important;
-        z-index: 10 !important;
+        z-index: 100 !important;
     }
 
-    /* Term Form Container & iframe */
+    /* Term Form Container & iframe (Fully Resizable Grid Row) */
     .wordframecontainer {
-        height: 195px !important;
-        min-height: 195px !important;
-        max-height: 260px !important;
-        flex: 0 0 auto !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: none !important;
         width: 100% !important;
         overflow-y: auto !important;
         background-color: var(--surface) !important;
-        border-bottom: 1px solid var(--border) !important;
+        border-bottom: 2px solid var(--border) !important;
         box-sizing: border-box !important;
     }
 
@@ -2923,13 +3047,14 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: block !important;
     }
 
+    /* Dictionary & Sentences Container (Fully Resizable Grid Row) */
     .dictcontainer {
-        flex: 1 1 auto !important;
-        height: auto !important;
+        height: 100% !important;
+        min-height: 0 !important;
         overflow-y: auto !important;
         background-color: var(--bg-color) !important;
         -webkit-overflow-scrolling: touch !important;
-        padding: 6px 10px !important;
+        padding: 10px 10px !important;
         box-sizing: border-box !important;
         position: relative !important;
     }
@@ -2948,9 +3073,11 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     #term {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 4px !important;
+        display: grid !important;
+        grid-template-columns: 1fr auto !important;
+        row-gap: 4px !important;
+        column-gap: 6px !important;
+        align-items: center !important;
     }
 
     #term > div {
@@ -2958,8 +3085,17 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         margin: 0 !important;
     }
 
+    /* Full-width text, parents, romanization, translation fields */
+    #term > div:has(#text),
+    #term > div:has(#parentslist),
+    #term > div:has(#romanization),
+    #translation-container,
+    #term > div:has(#termtagslist) {
+        grid-column: 1 / -1 !important;
+    }
+
     #term input#text {
-        font-size: 16px !important;
+        font-size: 15px !important;
         font-weight: 700 !important;
         color: var(--primary) !important;
         background-color: var(--bg-color) !important;
@@ -2981,12 +3117,6 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         height: 24px !important;
     }
 
-    /* Compact Parents and Tags for mobile */
-    #term > div:has(#parentslist),
-    #term > div:has(#termtagslist) {
-        display: block !important;
-        margin: 0 !important;
-    }
     #term .tagify {
         min-height: 26px !important;
         padding: 1px 4px !important;
@@ -2995,6 +3125,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-color: var(--bg-color) !important;
         border: 1px solid var(--border) !important;
     }
+
     #term .tagify__input {
         line-height: 20px !important;
         font-size: 11.5px !important;
@@ -3005,9 +3136,9 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     #term textarea#translation {
-        height: 40px !important;
-        min-height: 40px !important;
-        max-height: 40px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
         background-color: var(--bg-color) !important;
         border: 1px solid var(--border) !important;
         border-radius: 6px !important;
@@ -3019,14 +3150,13 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         width: 100% !important;
     }
 
-    /* Status row and Action buttons: 100% unified row */
+    /* Row with Status Buttons (Col 1) and Action Buttons (Col 2) */
     #term > #status-container {
+        grid-column: 1 !important;
         display: flex !important;
         align-items: center !important;
         width: auto !important;
-        flex: 1 1 auto !important;
-        margin: 2px 0 0 0 !important;
-        order: 5 !important;
+        margin: 0 !important;
     }
 
     #status {
@@ -3036,9 +3166,9 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     #status label {
-        width: 29px !important;
-        height: 29px !important;
-        font-size: 12.5px !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 12px !important;
         font-weight: 600 !important;
         border-radius: 6px !important;
         display: flex !important;
@@ -3046,7 +3176,6 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         justify-content: center !important;
     }
 
-    /* Hide raw text Wkn and Ign, display SVG icons */
     #status label[for="status-5"],
     #status label[for="status-6"] {
         font-size: 0 !important;
@@ -3056,8 +3185,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     #status label[for="status-6"]::after {
         content: "" !important;
         display: block !important;
-        width: 15px !important;
-        height: 15px !important;
+        width: 14px !important;
+        height: 14px !important;
         background-size: contain !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
@@ -3074,28 +3203,47 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: none !important;
     }
 
+    /* Col 2 Action Buttons: Delete Trash + Save Button */
     #term > #term-button-container {
+        grid-column: 2 !important;
         display: flex !important;
         align-items: center !important;
-        gap: 6px !important;
-        margin: 2px 0 0 auto !important;
-        order: 5 !important;
-        flex: 0 0 auto !important;
-    }
-
-    #term-button-container #delete,
-    #term-button-container #btnsubmit {
-        height: 29px !important;
-        border-radius: 6px !important;
+        gap: 5px !important;
+        margin: 0 !important;
+        justify-content: flex-end !important;
     }
 
     #term-button-container #delete {
-        width: 29px !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 0 !important;
+        color: transparent !important;
+        background-color: rgba(240, 62, 62, 0.15) !important;
+        border: 1px solid rgba(240, 62, 62, 0.4) !important;
+        border-radius: 6px !important;
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%23ff6b6b"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>') !important;
+        background-size: 15px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        cursor: pointer !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
     }
 
     #term-button-container #btnsubmit {
-        width: 38px !important;
+        height: 28px !important;
+        padding: 0 12px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
         background-color: var(--primary) !important;
+        color: #ffffff !important;
+        border: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
     }
 }
 
