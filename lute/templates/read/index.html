@@ -249,16 +249,19 @@
       readPaneRight.classList.add("open-dict");
       btmMarginCont.classList.add("open-dict");
 
-      const viewportHeight = document.documentElement.clientHeight;
-      const mousePosPercent = mouseY / viewportHeight * 100;
-      const dict_transform = `translateY(${Math.round(mousePosPercent) + 10}%)`;
-      document.querySelector("#read_pane_right.open-dict").style.transform = dict_transform;
+      const isMobilePhone = window.matchMedia("(max-width: 768px)").matches;
+      if (isMobilePhone) {
+        document.querySelector("#read_pane_right.open-dict").style.transform = "translateY(0)";
+        document.querySelector(".open-dict.btm-margin-container").style.marginTop = "68vh";
+      } else {
+        const viewportHeight = document.documentElement.clientHeight;
+        const mousePosPercent = mouseY / viewportHeight * 100;
+        const dict_transform = `translateY(${Math.round(mousePosPercent) + 10}%)`;
+        document.querySelector("#read_pane_right.open-dict").style.transform = dict_transform;
+        const mt = `calc(${viewportHeight - mouseY + 70}px - var(--player-height))`;
+        document.querySelector(".open-dict.btm-margin-container").style.marginTop = mt;
+      }
       readPaneRight.style.opacity = "1";
-
-      // Add margin to the bottom of readLeft so it's fully scrollable
-      // to the bottom when the dict is over text
-      const mt = `calc(${viewportHeight - mouseY + 70}px - var(--player-height))`;
-      document.querySelector(".open-dict.btm-margin-container").style.marginTop = mt;
 
       // Sometimes there's an unnecessary text scroll when clicking on
       // a word. Return to the previous scroll position

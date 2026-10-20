@@ -2183,101 +2183,120 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 }
 
 /* ================================================================
-   MOBILE RESPONSIVE OVERHAUL (SMARTPHONES & TABLETS <= 768px)
+   MOBILE NATIVE APP OVERHAUL (SMARTPHONES & TABLETS <= 768px)
    Safe media query: 0% impact on desktop/laptop layouts
    ================================================================ */
 @media screen and (max-width: 768px) {
 
     /* --- Global Container --- */
     .container {
-        padding: 8px 10px !important;
+        padding: 8px 10px 24px 10px !important;
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
     }
 
-    /* --- Top Navigation Bar --- */
+    /* --- Top Navigation Bar (Mobile App Bar) --- */
     .menu-bar {
+        background-color: var(--surface) !important;
+        border-bottom: 1px solid var(--border) !important;
+        padding: 10px 14px 12px 14px !important;
         height: auto !important;
-        min-height: 52px !important;
-        padding: 8px 12px !important;
+        min-height: unset !important;
         display: flex !important;
-        flex-wrap: wrap !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        gap: 6px 10px !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        border-radius: 0 0 16px 16px !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
     }
 
     .header {
         display: flex !important;
         align-items: center !important;
-        gap: 8px !important;
-        flex-shrink: 0 !important;
+        gap: 10px !important;
+        width: 100% !important;
     }
 
     .lutelogo {
-        height: 28px !important;
+        height: 32px !important;
         width: auto !important;
     }
 
     h1#luteTitle {
-        font-size: 17px !important;
+        font-size: 20px !important;
         font-weight: 700 !important;
-        white-space: nowrap !important;
+        letter-spacing: 0.3px !important;
         margin: 0 !important;
-        letter-spacing: 0.2px !important;
     }
 
+    /* Horizontal scrollable category chips for top menu */
     .menu {
         display: flex !important;
-        gap: 12px !important;
+        gap: 8px !important;
         align-items: center !important;
-        flex-wrap: wrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        width: 100% !important;
+        padding: 2px 0 4px 0 !important;
+    }
+    .menu::-webkit-scrollbar {
+        display: none !important;
     }
 
     .menu-item {
-        font-size: 12.5px !important;
-        padding: 4px 0 !important;
+        flex-shrink: 0 !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 20px !important;
+        padding: 6px 14px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        text-transform: none !important;
+        color: var(--text-main) !important;
+        transition: all 0.2s ease !important;
     }
 
-    /* Responsive Dropdown Menus */
+    .menu-item:hover,
+    .menu-item:active {
+        background: rgba(51, 154, 240, 0.15) !important;
+        border-color: var(--primary) !important;
+        color: var(--primary) !important;
+    }
+
+    /* Floating Dropdown Menus on Mobile */
     ul.sub-menu {
         position: fixed !important;
-        top: 56px !important;
-        left: 10px !important;
-        right: 10px !important;
+        top: 105px !important;
+        left: 14px !important;
+        right: 14px !important;
         width: auto !important;
         min-width: unset !important;
         max-width: none !important;
+        background-color: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7) !important;
         z-index: 10030 !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+        padding: 8px 0 !important;
     }
 
-    /* --- DataTables & Book Listings --- */
-    .dataTables_wrapper {
-        padding: 12px 8px !important;
-        border-radius: 8px !important;
-        margin-top: 12px !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-    }
-
+    /* --- Search Bar (Mobile Style) --- */
     div.dt-search,
     div.dataTables_filter {
         width: 100% !important;
-        margin: 6px 0 12px 0 !important;
-        justify-content: stretch !important;
+        margin: 10px 0 16px 0 !important;
+        display: block !important;
+        float: none !important;
     }
 
     div.dt-search label,
     div.dataTables_filter label {
+        display: block !important;
         width: 100% !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 6px !important;
-        font-size: 13px !important;
-        margin-right: 0 !important;
+        font-size: 0 !important; /* Hides the text 'Search:' */
+        margin: 0 !important;
+        position: relative !important;
     }
 
     div.dt-container .dt-search input,
@@ -2286,36 +2305,155 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     div.dataTables_filter input {
         width: 100% !important;
         max-width: 100% !important;
+        height: 42px !important;
+        background-color: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 22px !important;
+        padding: 0 16px 0 38px !important;
+        font-size: 14px !important;
         box-sizing: border-box !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
         margin: 0 !important;
     }
 
-    table.dataTable {
-        min-width: 500px !important;
+    .dataTables_wrapper {
+        padding: 4px 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow-x: visible !important;
     }
 
-    table.dataTable thead th {
-        padding: 8px 6px !important;
-        font-size: 12px !important;
+    /* --- Book Listing: Native Mobile Cards --- */
+    table#booktable thead {
+        display: none !important;
     }
 
-    table.dataTable tbody td {
-        padding: 8px 6px !important;
-        font-size: 13px !important;
+    table#booktable,
+    table#booktable tbody {
+        display: block !important;
+        width: 100% !important;
+        min-width: unset !important;
+        border: none !important;
     }
 
-    table.dataTable tbody td a {
-        font-size: 13.5px !important;
-        display: inline-block !important;
-        max-width: 180px !important;
+    table#booktable tbody tr {
+        display: grid !important;
+        grid-template-areas:
+            "title   actions"
+            "status  status"
+            "words   lastread" !important;
+        grid-template-columns: 1fr auto !important;
+        align-items: center !important;
+        background-color: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 14px !important;
+        padding: 14px 16px !important;
+        margin-bottom: 12px !important;
+        gap: 10px 8px !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        position: relative !important;
+    }
+
+    table#booktable tbody tr:hover,
+    table#booktable tbody tr:active {
+        background-color: rgba(255, 255, 255, 0.04) !important;
+        border-color: rgba(51, 154, 240, 0.4) !important;
+    }
+
+    /* Card Title */
+    table#booktable tbody td:nth-child(1) {
+        grid-area: title !important;
+        padding: 0 !important;
+        display: block !important;
+        border: none !important;
+    }
+    table#booktable tbody td:nth-child(1) a {
+        font-size: 15.5px !important;
+        font-weight: 600 !important;
+        color: var(--text-bright) !important;
+        line-height: 1.35 !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
         word-break: break-word !important;
+    }
+
+    /* Card Actions (Three dots ...) */
+    table#booktable tbody td:nth-child(7) {
+        grid-area: actions !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        border: none !important;
+    }
+    .book-action-dropdown-content {
+        right: 0 !important;
+        left: auto !important;
+        top: 36px !important;
+    }
+
+    /* Card Status Progress Bar */
+    table#booktable tbody td:nth-child(5) {
+        grid-area: status !important;
+        padding: 2px 0 !important;
+        width: 100% !important;
+        display: block !important;
+        border: none !important;
+    }
+    .status-bar-container {
+        height: 8px !important;
+        border-radius: 4px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .status-bar {
+        height: 8px !important;
+    }
+
+    /* Card Word Count */
+    table#booktable tbody td:nth-child(4) {
+        grid-area: words !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        font-size: 12px !important;
+        color: var(--text-main) !important;
+        font-weight: 500 !important;
+        border: none !important;
+    }
+    table#booktable tbody td:nth-child(4)::before {
+        content: "📄 " !important;
+        margin-right: 4px !important;
+    }
+    table#booktable tbody td:nth-child(4)::after {
+        content: " words" !important;
+    }
+
+    /* Card Last Read */
+    table#booktable tbody td:nth-child(6) {
+        grid-area: lastread !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        font-size: 12px !important;
+        color: #8c8fa3 !important;
+        border: none !important;
+    }
+    table#booktable tbody td:nth-child(6)::before {
+        content: "🕒 " !important;
+        margin-right: 4px !important;
     }
 
     .dataTables_info,
     .dataTables_length,
     .dataTables_paginate {
         font-size: 12px !important;
-        margin-top: 8px !important;
+        margin-top: 10px !important;
     }
 
     /* --- Reading Interface Header --- */
@@ -2438,13 +2576,13 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     /* --- Reading Text Content --- */
     #read_pane_left {
         width: 100% !important;
-        margin-top: 74px !important; /* Space for fixed reading header */
+        margin-top: 74px !important;
         box-sizing: border-box !important;
     }
 
     /* When audio player is active, give enough bottom clearance */
     #read_pane_container.sticky-player #read_pane_left {
-        padding-bottom: 95px !important;
+        padding-bottom: 115px !important;
     }
 
     div#read_pane_left div#thetext {
@@ -2459,27 +2597,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         margin-right: 0 !important;
         padding-left: 10px !important;
         padding-right: 10px !important;
-        margin-bottom: 85px !important;
+        margin-bottom: 105px !important;
         width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    /* --- Mobile Sticky Audio Player --- */
-    .sticky-player .audio-player-container {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        height: 65px !important;
-        padding: 6px 12px !important;
-        margin: 0 !important;
-        z-index: 1000 !important; /* Below reading menu and modals */
-        background-color: rgba(37, 38, 43, 0.95) !important;
-        backdrop-filter: blur(10px) !important;
-        -webkit-backdrop-filter: blur(10px) !important;
-        border-top: 1px solid var(--border) !important;
-        border-radius: 0 !important;
         box-sizing: border-box !important;
     }
 
@@ -2491,27 +2610,412 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6) !important;
     }
 
-    /* --- Word Lookup Bottom Sheet / Frame --- */
-    div#read_pane_right {
-        z-index: 10020 !important; /* Strictly above audio player */
+    /* --- Mobile Sticky Audio Player (Full Controls & Native Styling) --- */
+    #read_pane_container {
+        --player-height: 95px !important;
+    }
+
+    .sticky-player .audio-player-container {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: 95px !important;
+        padding: 6px 14px 10px 14px !important;
+        margin: 0 !important;
+        z-index: 1000 !important; /* Below reading menu and modals */
+        background-color: rgba(26, 27, 30, 0.96) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-top: 1px solid var(--border) !important;
+        border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4) !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+    }
+
+    .audio-player-top-container {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        gap: 4px !important;
+    }
+
+    /* Central container participates in flex via contents */
+    .audio-player-central-container {
+        display: contents !important;
+    }
+
+    /* Row 1: Full-width Scrubber Timeline */
+    #timeline-container {
+        order: 1 !important;
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        margin: 0 0 2px 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+
+    .timeline {
+        width: 100% !important;
+        height: 5px !important;
+        cursor: pointer !important;
+    }
+
+    .duration-container {
+        display: flex !important;
+        justify-content: space-between !important;
+        font-size: 11px !important;
+        font-weight: 500 !important;
+        color: var(--text-main) !important;
+        padding: 2px 2px 0 2px !important;
+    }
+
+    /* Row 2: Play/Pause Button */
+    #play-btn {
+        order: 2 !important;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
+        flex-shrink: 0 !important;
+        background-color: var(--primary) !important;
+        background-size: 45% !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        box-shadow: 0 2px 10px rgba(51, 154, 240, 0.4) !important;
+        filter: invert(1) brightness(2) !important;
+    }
+
+    /* Row 2: Central Controls (Rewind / Speed) */
+    .audio-player-controls-container {
+        order: 3 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .audio-button {
+        width: 30px !important;
+        height: 30px !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-radius: 50% !important;
+        cursor: pointer !important;
+    }
+
+    .rewind-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        background: transparent !important;
+        padding: 0 !important;
+    }
+
+    .rewind-btn-container {
+        display: flex !important;
+        gap: 4px !important;
+    }
+
+    #rewind-option {
         background-color: var(--surface) !important;
-        border-top: 2px solid var(--primary) !important;
-        border-radius: 14px 14px 0 0 !important;
-        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5) !important;
+        color: var(--text-bright) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 6px !important;
+        font-size: 11px !important;
+        padding: 2px 4px !important;
+        height: 26px !important;
     }
 
-    table#term {
+    #playback-rate-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 2px !important;
+        background-color: rgba(255, 255, 255, 0.06) !important;
+        padding: 2px 5px !important;
+        border-radius: 12px !important;
+        border: 1px solid var(--border) !important;
+    }
+
+    #playback-rate-indicator {
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        color: var(--text-bright) !important;
+        min-width: 22px !important;
+        text-align: center !important;
+    }
+
+    .rate-btn {
+        width: 16px !important;
+        height: 16px !important;
+        border-radius: 50% !important;
+        font-size: 11px !important;
+        line-height: 1 !important;
+    }
+
+    /* Row 2: Bookmark Controls */
+    .audio-player-right-container {
+        order: 4 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .bookmark-buttons-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: transparent !important;
+        padding: 0 !important;
+    }
+
+    .bookmark-jump-container {
+        display: flex !important;
+        gap: 4px !important;
+    }
+
+    .volume,
+    #pin {
+        display: none !important;
+    }
+
+    /* --- Word Lookup & Edit Native Bottom Sheet (`#read_pane_right`) --- */
+    div#read_pane_right {
+        position: fixed !important;
+        bottom: 0 !important;
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
         width: 100% !important;
+        height: 68vh !important;
+        max-height: 75vh !important;
+        background-color: var(--surface) !important;
+        border-top: 1px solid var(--border) !important;
+        border-radius: 20px 20px 0 0 !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.75) !important;
+        z-index: 10020 !important;
+        transform: translateY(100%) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.2s ease !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
     }
 
-    table#term td {
-        padding: 4px 2px !important;
+    div#read_pane_right.open-dict {
+        transform: translateY(0) !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
     }
 
-    table#term input[type="text"],
-    table#term textarea {
-        width: 100% !important;
+    /* Subtle Native iOS/Android Bottom Sheet Drag Indicator */
+    #read_pane_right::after {
+        content: '' !important;
+        display: block !important;
+        position: absolute !important;
+        top: 8px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 38px !important;
+        height: 4px !important;
+        border-radius: 2px !important;
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        z-index: 999 !important;
+    }
+
+    /* Hide ugly desktop drag handles */
+    #read_pane_right::before,
+    .dictcontainer::before {
+        display: none !important;
+    }
+
+    /* Clean close button inside top-right corner */
+    .read-pane-right-close-btn {
+        position: absolute !important;
+        top: 8px !important;
+        right: 12px !important;
+        left: auto !important;
+        transform: none !important;
+        width: 30px !important;
+        height: 30px !important;
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        border-radius: 50% !important;
+        background-image: url("/static/icn/close-white.svg") !important;
+        background-size: 12px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        z-index: 1000 !important;
+        border: none !important;
+        display: block !important;
+        cursor: pointer !important;
+        padding: 0 !important;
+    }
+
+    .read-pane-right-close-btn:hover,
+    .read-pane-right-close-btn:active {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    /* Split: Compact Term Form on Top + Scrollable Dictionaries Below */
+    .wordframecontainer {
+        height: auto !important;
+        min-height: 145px !important;
+        max-height: 185px !important;
+        overflow-y: auto !important;
+        flex: 0 0 auto !important;
+        padding-top: 16px !important;
+        background-color: var(--surface) !important;
+        border-bottom: 1px solid var(--border) !important;
         box-sizing: border-box !important;
     }
+
+    #wordframeid {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 145px !important;
+        border: none !important;
+        display: block !important;
+    }
+
+    .dictcontainer {
+        flex: 1 1 auto !important;
+        height: auto !important;
+        overflow-y: auto !important;
+        background-color: var(--bg-color) !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 6px 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* --- Inside Term Form iframe (`term/_form.html`) --- */
+    body:has(#term-form-container) {
+        padding: 4px 10px !important;
+        margin: 0 !important;
+        background-color: var(--surface) !important;
+        box-sizing: border-box !important;
+    }
+
+    #term-form-container {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    #term {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+    }
+
+    #term > div {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    /* Hide parents, tags, and link-to-parent checkbox on mobile reading popup */
+    #term > div:has(#parentslist),
+    #term > div:has(#termtagslist),
+    #sync-status-container {
+        display: none !important;
+    }
+
+    #term input#text {
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: var(--primary) !important;
+        background-color: var(--bg-color) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 6px !important;
+        padding: 5px 8px !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+    }
+
+    #term input#romanization {
+        font-size: 13px !important;
+        background-color: var(--bg-color) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 6px !important;
+        padding: 3px 8px !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        height: 28px !important;
+    }
+
+    #translation-container {
+        margin: 0 !important;
+    }
+
+    #term textarea#translation {
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        background-color: var(--bg-color) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 6px !important;
+        padding: 4px 8px !important;
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+        resize: none !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+    }
+
+    /* Status row + Save/Delete in ONE compact line */
+    #term > #status-container {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        margin: 2px 0 0 0 !important;
+        flex-wrap: nowrap !important;
+        order: 5 !important;
+    }
+
+    #status {
+        display: flex !important;
+        gap: 3px !important;
+        align-items: center !important;
+    }
+
+    #status label {
+        width: 29px !important;
+        height: 29px !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    #term > #term-button-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin: 2px 0 0 auto !important;
+        order: 5 !important;
+    }
+
+    #term-button-container #delete,
+    #term-button-container #btnsubmit {
+        height: 29px !important;
+        border-radius: 6px !important;
+    }
+
+    #term-button-container #delete {
+        width: 29px !important;
+    }
+
+    #term-button-container #btnsubmit {
+        width: 38px !important;
+        background-color: var(--primary) !important;
+    }
 }
+
 
