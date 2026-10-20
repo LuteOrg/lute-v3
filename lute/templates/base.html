@@ -62,17 +62,23 @@
   {# Menu bar variables are injected with @app.context_processor in the app_factory. #}
   <div class="menu-bar">
     <div class="header">
-      <a href="/" class="home-link">
-        <img src="{{ url_for('static', filename='img/lute.png') }}" class="lutelogo" alt="LUTE Logo">
-      </a>
-      <div class="title-container">
-        <h1 id="luteTitle" title="Learning Using Texts">
-          {% if self.header() | trim %}
-          {% block header %}{% endblock %}
-          {% else %}
-          Lute
-          {% endif %}
-        </h1>
+      <div class="header-brand">
+        <a href="/" class="home-link">
+          <img src="{{ url_for('static', filename='img/lute.png') }}" class="lutelogo" alt="LUTE Logo">
+        </a>
+        <div class="title-container">
+          <h1 id="luteTitle" title="Learning Using Texts">
+            {% if self.header() | trim %}
+            {% block header %}{% endblock %}
+            {% else %}
+            Lute
+            {% endif %}
+          </h1>
+        </div>
+      </div>
+      <div id="header-search-container" class="header-search-container">
+        <button id="header-search-btn" class="header-search-btn" type="button" title="Search"></button>
+        <input type="search" id="header-search-input" class="header-search-input" placeholder="Search..." autocomplete="off" />
       </div>
     </div>
     <div class="menu">
@@ -174,6 +180,32 @@
     $(document).on('click', function(e) {
       if (!$(e.target).closest('.menu-item').length) {
         $('.menu-item').removeClass('menu-open');
+      }
+      if (!$(e.target).closest('#header-search-container').length) {
+        if ($('#header-search-input').val() === '') {
+          $('#header-search-container').removeClass('search-expanded');
+        }
+      }
+    });
+
+    // Mobile Mihon-style header search toggle
+    $('#header-search-btn').on('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const $cont = $('#header-search-container');
+      $cont.toggleClass('search-expanded');
+      if ($cont.hasClass('search-expanded')) {
+        $('#header-search-input').focus();
+      }
+    });
+
+    // Real-time search linking to DataTables
+    $('#header-search-input').on('input', function() {
+      const val = $(this).val();
+      if (typeof book_listing_table !== 'undefined' && book_listing_table) {
+        book_listing_table.search(val).draw();
+      } else {
+        $('.dt-search input, .dataTables_filter input').val(val).trigger('input');
       }
     });
   });

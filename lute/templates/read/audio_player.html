@@ -1,6 +1,8 @@
 <div class="audio-player-container" style="display: none">
   <audio id="player" preload="metadata" src=""></audio>
 
+  <div id="audio-extra-panel" class="audio-extra-panel"></div>
+
   <div class="audio-player-top-container">
     <!-- <div class="play-btn-container"> -->
     <button id="play-btn" class="audio-button"></button>
@@ -44,6 +46,7 @@
     <div class="audio-player-right-container">
       <input type="range" class="volume" max="100" value="100"/>
       <div class="bookmark-buttons-container">
+        <button id="audio-settings-toggle" class="audio-button audio-settings-btn" title="Audio Settings" type="button"></button>
         <button id="bkm-save-btn" class="audio-button"></button>
         <div class="bookmark-jump-container">
           <button id="bkm-prev-btn" class="audio-button"></button>

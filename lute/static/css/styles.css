@@ -1075,6 +1075,16 @@ div.code pre {
     display: none;
 }
 
+.header-search-container {
+    display: none;
+}
+
+#audio-settings-toggle,
+.audio-settings-btn,
+#audio-extra-panel {
+    display: none;
+}
+
 
 /* read slider */
 #read-slider {

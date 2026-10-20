@@ -7,6 +7,23 @@
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}" />
     <link rel="stylesheet" type="text/css" href="/theme/current">
     <link rel="stylesheet" type="text/css" href="/theme/custom_styles">
+    <style>
+      html, body {
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain !important;
+        touch-action: pan-y !important;
+      }
+      #termimagesearch {
+        box-sizing: border-box !important;
+        padding: 8px !important;
+        overscroll-behavior: contain !important;
+        touch-action: pan-y !important;
+      }
+    </style>
   </head>
 
   <body>

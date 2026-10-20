@@ -23,6 +23,8 @@ const bookmarkContainer = document.querySelector(".bookmark-markers-container");
 const bookmarkSaveDeleteBtn = document.querySelector("#bkm-save-btn");
 const bookmarkPrevBtn = document.querySelector("#bkm-prev-btn");
 const bookmarkNextBtn = document.querySelector("#bkm-next-btn");
+const audioSettingsToggle = document.querySelector("#audio-settings-toggle");
+const audioExtraPanel = document.querySelector("#audio-extra-panel");
 
 var bookmarksArray = [];
 let lastPlayTime = null;
@@ -405,3 +407,53 @@ const resizeObserver = new ResizeObserver(([change]) => {
 });
 
 resizeObserver.observe(readPaneLeft);
+
+// Mobile audio drawer for seek options and volume
+if (audioSettingsToggle && audioExtraPanel) {
+  const origRewindParent = rewindAmountOption ? rewindAmountOption.parentElement : null;
+  const origVolumeParent = volumeLine ? volumeLine.parentElement : null;
+
+  function syncAudioExtraPanel() {
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    if (isMobile) {
+      if (!audioExtraPanel.contains(rewindAmountOption) && rewindAmountOption) {
+        audioExtraPanel.innerHTML = `
+          <div class="audio-extra-item audio-extra-seek">
+            <span class="audio-extra-label">Seek:</span>
+          </div>
+          <div class="audio-extra-item audio-extra-volume">
+            <span class="audio-extra-icon" title="Volume">🔊</span>
+          </div>
+        `;
+        const seekContainer = audioExtraPanel.querySelector(".audio-extra-seek");
+        const volContainer = audioExtraPanel.querySelector(".audio-extra-volume");
+        if (seekContainer && rewindAmountOption) seekContainer.appendChild(rewindAmountOption);
+        if (volContainer && volumeLine) volContainer.appendChild(volumeLine);
+      }
+    } else {
+      if (audioExtraPanel.contains(rewindAmountOption) && origRewindParent) {
+        origRewindParent.appendChild(rewindAmountOption);
+      }
+      if (audioExtraPanel.contains(volumeLine) && origVolumeParent) {
+        origVolumeParent.insertBefore(volumeLine, origVolumeParent.firstChild);
+      }
+      audioExtraPanel.innerHTML = "";
+      playerContainer.classList.remove("audio-settings-open");
+    }
+  }
+
+  syncAudioExtraPanel();
+  window.addEventListener("resize", syncAudioExtraPanel);
+
+  audioSettingsToggle.addEventListener("click", function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    playerContainer.classList.toggle("audio-settings-open");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest(".audio-player-container")) {
+      playerContainer.classList.remove("audio-settings-open");
+    }
+  });
+}
