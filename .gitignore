@@ -148,3 +148,4 @@ dmypy.json
 cython_debug/
 
 .DS_Store
+ai_cache.db

@@ -11,6 +11,7 @@
     :root {
       --ai-bg: #1A1B1E;
       --ai-surface: #25262B;
+      --ai-surface-hover: #2C2E33;
       --ai-border: #2C2E33;
       --ai-text-main: #C1C2C5;
       --ai-text-heading: #FFFFFF;
@@ -43,6 +44,7 @@
       gap: 10px;
       max-width: 600px;
       margin: 0 auto;
+      position: relative;
     }
 
     /* Header & Badges */
@@ -74,6 +76,33 @@
     .ai-term-sparkle {
       color: var(--ai-purple);
       font-size: 1rem;
+    }
+
+    .ai-header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-icon-btn {
+      background: transparent;
+      border: 1px solid var(--border-color, var(--ai-border));
+      color: var(--ai-text-muted);
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .ai-icon-btn:hover, .ai-icon-btn:active {
+      color: var(--ai-text-heading);
+      background: var(--ai-surface-hover);
+      border-color: #42454a;
     }
 
     .ai-badges {
@@ -111,7 +140,6 @@
       color: var(--ai-text-muted);
       border: 1px solid var(--ai-border);
       font-size: 10px;
-      margin-left: auto;
     }
 
     /* Action Buttons Bar */
@@ -275,6 +303,179 @@
       width: 55%;
     }
 
+    /* Onboarding Card (No Key) */
+    .ai-onboarding-card {
+      background: var(--surface, var(--ai-surface));
+      border: 1px solid var(--border-color, var(--ai-border));
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-onboarding-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ai-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .ai-text-input {
+      width: 100%;
+      background: #1A1B1E;
+      border: 1px solid #373A40;
+      border-radius: 6px;
+      padding: 8px 36px 8px 10px;
+      color: #FFFFFF;
+      font-size: 13px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .ai-text-input:focus {
+      border-color: var(--ai-accent);
+    }
+
+    .ai-toggle-eye {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--ai-text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 4px;
+    }
+
+    .ai-helper-link {
+      font-size: 11.5px;
+      color: var(--ai-accent);
+      text-decoration: none;
+    }
+
+    .ai-helper-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Settings Panel / Modal Drawer */
+    .ai-settings-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(2px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    .ai-settings-modal.open {
+      display: flex;
+    }
+
+    .ai-settings-dialog {
+      background: #25262B;
+      border: 1px solid #373A40;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      overscroll-behavior: contain;
+    }
+
+    .ai-settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #373A40;
+      padding-bottom: 10px;
+    }
+
+    .ai-settings-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ai-text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .ai-select {
+      width: 100%;
+      background: #1A1B1E;
+      border: 1px solid #373A40;
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: #FFFFFF;
+      font-size: 13px;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .ai-textarea {
+      width: 100%;
+      background: #1A1B1E;
+      border: 1px solid #373A40;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #C1C2C5;
+      font-family: monospace;
+      font-size: 11px;
+      line-height: 1.4;
+      resize: vertical;
+      min-height: 90px;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .ai-settings-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid #373A40;
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
     /* Toast Notification */
     #ai-toast {
       position: fixed;
@@ -292,7 +493,7 @@
       pointer-events: none;
       transform: translateY(10px);
       transition: all 0.2s ease;
-      z-index: 100;
+      z-index: 1000;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -326,7 +527,12 @@
           <span class="ai-term-sparkle">✦</span>
           <span id="display-term">{{ term }}</span>
         </div>
-        <span class="ai-badge ai-badge-source" id="badge-source">Gemini 3.5 Flash Lite</span>
+        <div class="ai-header-controls">
+          <span class="ai-badge ai-badge-source" id="badge-source">Gemini</span>
+          <button type="button" class="ai-icon-btn" id="btn-settings" onclick="openSettingsModal()" title="AI Dictionary Settings">
+            ⚙
+          </button>
+        </div>
       </div>
 
       <div class="ai-badges" id="header-badges">
@@ -345,6 +551,29 @@
           ↻ Re-query
         </button>
       </div>
+    </div>
+
+    <!-- Onboarding Card (Displayed when no API Key is configured) -->
+    <div id="ai-onboarding" class="ai-onboarding-card" style="display:none;">
+      <div class="ai-onboarding-title">
+        <span class="ai-term-sparkle">✦</span> Setup Gemini API Key
+      </div>
+      <p style="margin: 0; color: var(--ai-text-main); font-size: 12.5px; line-height: 1.45;">
+        To activate the AI dictionary, please enter your Google Gemini API key.
+        It is stored locally on your device in <code>ai_cache.db</code>.
+      </p>
+      <div class="ai-input-group">
+        <div class="ai-input-wrapper">
+          <input type="password" id="onboarding-api-key" class="ai-text-input" placeholder="Paste your Gemini API key (AIzaSy...)" autocomplete="off" />
+          <button type="button" class="ai-toggle-eye" onclick="togglePasswordVisibility('onboarding-api-key', this)" title="Show/Hide">👁</button>
+        </div>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="ai-helper-link">
+          Get a free Gemini API key at Google AI Studio ↗
+        </a>
+      </div>
+      <button type="button" class="ai-btn ai-btn-primary" style="padding: 8px 14px; font-size: 13px;" onclick="saveOnboardingKey()">
+        Save &amp; Start
+      </button>
     </div>
 
     <!-- Skeleton Loader -->
@@ -397,9 +626,76 @@
     <div id="ai-error" class="ai-error-box" style="display:none;">
       <strong id="err-title">Lookup Failed</strong>
       <span id="err-message"></span>
-      <button type="button" class="ai-btn ai-btn-secondary" style="align-self: flex-start; margin-top: 4px;" onclick="fetchDefinition(true)">
-        Try Again
-      </button>
+      <div style="display: flex; gap: 8px; margin-top: 4px;">
+        <button type="button" class="ai-btn ai-btn-secondary" onclick="fetchDefinition(true)">
+          Try Again
+        </button>
+        <button type="button" class="ai-btn ai-btn-secondary" onclick="openSettingsModal()">
+          Open Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal Drawer -->
+  <div id="ai-settings-modal" class="ai-settings-modal" onclick="onModalBackdropClick(event)">
+    <div class="ai-settings-dialog">
+      <div class="ai-settings-header">
+        <div class="ai-settings-title">⚙ AI Dictionary Settings</div>
+        <button type="button" class="ai-icon-btn" onclick="closeSettingsModal()" title="Close">✕</button>
+      </div>
+
+      <!-- API Key Field -->
+      <div>
+        <label class="ai-field-label" for="settings-api-key">Gemini API Key</label>
+        <div class="ai-input-wrapper">
+          <input type="password" id="settings-api-key" class="ai-text-input" placeholder="Enter API key" autocomplete="off" />
+          <button type="button" class="ai-toggle-eye" onclick="togglePasswordVisibility('settings-api-key', this)" title="Show/Hide">👁</button>
+        </div>
+        <span style="font-size: 11px; color: var(--ai-text-muted); margin-top: 4px; display: block;">
+          Stored locally in <code>ai_cache.db</code>.
+        </span>
+      </div>
+
+      <!-- Model Selector -->
+      <div>
+        <label class="ai-field-label" for="settings-model-select">Gemini Model</label>
+        <select id="settings-model-select" class="ai-select">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default - 500 RPD)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="custom">Custom Model...</option>
+        </select>
+        <input type="text" id="settings-custom-model" class="ai-text-input" placeholder="e.g. gemini-1.5-pro" style="display: none; margin-top: 6px;" />
+      </div>
+
+      <!-- System Prompt Customization -->
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+          <label class="ai-field-label" style="margin-bottom: 0;" for="settings-prompt">System Prompt</label>
+          <button type="button" style="background: none; border: none; color: var(--ai-accent); font-size: 11px; cursor: pointer; padding: 0;" onclick="resetDefaultPrompt()">
+            Reset to Default
+          </button>
+        </div>
+        <textarea id="settings-prompt" class="ai-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <!-- Cache Management -->
+      <div style="background: #1A1B1E; border: 1px solid #373A40; border-radius: 6px; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <div style="font-size: 12px; font-weight: 600; color: #FFFFFF;">Local Cache</div>
+          <div style="font-size: 11px; color: var(--ai-text-muted);"><span id="settings-cache-count">0</span> definitions stored</div>
+        </div>
+        <button type="button" class="ai-btn ai-btn-secondary" style="font-size: 11px; padding: 4px 8px;" onclick="clearCacheAction()">
+          Clear Cache
+        </button>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="ai-settings-footer">
+        <button type="button" class="ai-btn ai-btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+        <button type="button" class="ai-btn ai-btn-primary" onclick="saveSettingsModal()">Save Changes</button>
+      </div>
     </div>
   </div>
 
@@ -414,8 +710,10 @@
     const SENTENCE = {{ sentence | tojson }};
     const LANG_ID = {{ langid | tojson }};
     const LANG_NAME = {{ language_name | tojson }};
+    let HAS_API_KEY = {{ has_api_key | tojson }};
 
     let currentData = null;
+    let defaultPrompt = "";
 
     function showToast(msg) {
       const toast = document.getElementById("ai-toast");
@@ -427,11 +725,21 @@
       }, 2200);
     }
 
+    function togglePasswordVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (el.type === "password") {
+        el.type = "text";
+        btn.textContent = "🔒";
+      } else {
+        el.type = "password";
+        btn.textContent = "👁";
+      }
+    }
+
     function renderSentenceWithHighlight(sentence, term) {
       if (!sentence) return "";
       if (!term) return escapeHtml(sentence);
 
-      // Escape regex special chars
       const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(`(${escapedTerm})`, 'gi');
       return escapeHtml(sentence).replace(regex, '<mark>$1</mark>');
@@ -444,8 +752,18 @@
     }
 
     async function fetchDefinition(forceRefresh = false) {
+      if (!HAS_API_KEY) {
+        document.getElementById("ai-skeleton").style.display = "none";
+        document.getElementById("ai-results").style.display = "none";
+        document.getElementById("ai-error").style.display = "none";
+        document.getElementById("ai-onboarding").style.display = "flex";
+        document.getElementById("actions-bar").style.display = "none";
+        return;
+      }
+
       if (!TERM) return;
 
+      document.getElementById("ai-onboarding").style.display = "none";
       document.getElementById("ai-skeleton").style.display = "flex";
       document.getElementById("ai-results").style.display = "none";
       document.getElementById("ai-error").style.display = "none";
@@ -467,7 +785,12 @@
         const data = await resp.json();
 
         if (!resp.ok || data.error) {
-          throw new Error(data.error || `HTTP error ${resp.status}`);
+          if (data.error === "NO_API_KEY") {
+            HAS_API_KEY = false;
+            fetchDefinition(false);
+            return;
+          }
+          throw new Error(data.message || data.error || `HTTP error ${resp.status}`);
         }
 
         currentData = data;
@@ -510,17 +833,17 @@
         sourceBadge.textContent = "✦ Cached";
         sourceBadge.title = "Loaded from local SQLite cache";
       } else {
-        sourceBadge.textContent = "✦ Gemini 3.5 Flash Lite";
+        sourceBadge.textContent = "✦ Gemini";
         sourceBadge.title = "Live generation from Google Gemini";
       }
 
       // Contextual meaning
-      document.getElementById("res-context-meaning").textContent = data.contextual_meaning || "(No definition generated)";
+      document.getElementById("res-context-meaning").textContent = data.contextual_meaning || data.definition || "(No definition generated)";
 
       // Translation chips
       const chipsContainer = document.getElementById("res-translations-chips");
       chipsContainer.innerHTML = "";
-      const transStr = data.short_translation || "";
+      const transStr = data.short_translation || data.translation || "";
       const chips = transStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
       if (chips.length > 0) {
         chips.forEach(chip => {
@@ -563,7 +886,6 @@
           if (transEl) {
             const current = transEl.value ? transEl.value.trim() : '';
             if (current.length > 0) {
-              // Avoid duplicates
               const parts = current.split(';').map(p => p.trim());
               if (!parts.includes(textToInsert)) {
                 transEl.value = current + '; ' + textToInsert;
@@ -581,14 +903,13 @@
         console.warn("DOM copy to translation failed:", e);
       }
 
-      // Fallback
       navigator.clipboard.writeText(textToInsert);
       showToast(`Copied '${textToInsert}' to clipboard`);
     }
 
     function copyTranslation() {
       if (!currentData) return;
-      const textToCopy = currentData.short_translation || currentData.contextual_meaning;
+      const textToCopy = currentData.short_translation || currentData.translation || currentData.contextual_meaning || currentData.definition;
       if (!textToCopy) return;
       insertSpecificTranslation(textToCopy);
     }
@@ -620,6 +941,146 @@
 
       navigator.clipboard.writeText(lemma);
       showToast(`Copied '${lemma}' to clipboard`);
+    }
+
+    /* Onboarding Actions */
+    async function saveOnboardingKey() {
+      const keyInput = document.getElementById("onboarding-api-key");
+      const key = keyInput.value.trim();
+      if (!key) {
+        alert("Please enter a valid Gemini API key.");
+        return;
+      }
+
+      try {
+        const resp = await fetch("/ai/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gemini_api_key: key })
+        });
+        const res = await resp.json();
+        if (resp.ok) {
+          HAS_API_KEY = true;
+          showToast("API key saved!");
+          fetchDefinition(false);
+        } else {
+          alert("Failed to save key: " + (res.message || "Unknown error"));
+        }
+      } catch (e) {
+        alert("Network error saving key: " + e.message);
+      }
+    }
+
+    /* Settings Modal Actions */
+    async function openSettingsModal() {
+      const modal = document.getElementById("ai-settings-modal");
+      modal.classList.add("open");
+
+      try {
+        const resp = await fetch("/ai/api/settings");
+        const s = await resp.json();
+
+        const keyInput = document.getElementById("settings-api-key");
+        keyInput.value = s.api_key_masked || "";
+
+        defaultPrompt = s.default_system_prompt || "";
+        document.getElementById("settings-prompt").value = s.system_prompt || defaultPrompt;
+
+        const modelSelect = document.getElementById("settings-model-select");
+        const customModelInput = document.getElementById("settings-custom-model");
+        const stdModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+
+        if (stdModels.includes(s.model_name)) {
+          modelSelect.value = s.model_name;
+          customModelInput.style.display = "none";
+        } else {
+          modelSelect.value = "custom";
+          customModelInput.style.display = "block";
+          customModelInput.value = s.model_name || "";
+        }
+
+        document.getElementById("settings-cache-count").textContent = s.cache_count || 0;
+      } catch (e) {
+        console.error("Failed to load settings:", e);
+      }
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("ai-settings-modal").classList.remove("open");
+    }
+
+    function onModalBackdropClick(e) {
+      if (e.target.id === "ai-settings-modal") {
+        closeSettingsModal();
+      }
+    }
+
+    document.getElementById("settings-model-select").addEventListener("change", function(e) {
+      const customInput = document.getElementById("settings-custom-model");
+      if (e.target.value === "custom") {
+        customInput.style.display = "block";
+      } else {
+        customInput.style.display = "none";
+      }
+    });
+
+    function resetDefaultPrompt() {
+      if (defaultPrompt) {
+        document.getElementById("settings-prompt").value = defaultPrompt;
+        showToast("Restored default prompt");
+      }
+    }
+
+    async function saveSettingsModal() {
+      const keyVal = document.getElementById("settings-api-key").value.trim();
+      const modelSelect = document.getElementById("settings-model-select").value;
+      const customModelVal = document.getElementById("settings-custom-model").value.trim();
+      const modelName = modelSelect === "custom" ? customModelVal : modelSelect;
+      const promptVal = document.getElementById("settings-prompt").value.trim();
+
+      const payload = {
+        model_name: modelName,
+        system_prompt: promptVal
+      };
+
+      if (!keyVal.startsWith("••••")) {
+        payload.gemini_api_key = keyVal;
+      }
+
+      try {
+        const resp = await fetch("/ai/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        if (resp.ok) {
+          closeSettingsModal();
+          showToast("Settings updated!");
+          if (payload.gemini_api_key !== undefined) {
+            HAS_API_KEY = Boolean(payload.gemini_api_key);
+          }
+          fetchDefinition(true);
+        } else {
+          alert("Error: " + (res.message || "Failed to save settings"));
+        }
+      } catch (e) {
+        alert("Network error: " + e.message);
+      }
+    }
+
+    async function clearCacheAction() {
+      if (!confirm("Are you sure you want to clear all cached definitions?")) return;
+      try {
+        const resp = await fetch("/ai/api/clear_cache", { method: "POST" });
+        const res = await resp.json();
+        if (resp.ok) {
+          document.getElementById("settings-cache-count").textContent = "0";
+          showToast("Cache cleared!");
+        }
+      } catch (e) {
+        alert("Error clearing cache: " + e.message);
+      }
     }
 
     // Auto-fetch on load
