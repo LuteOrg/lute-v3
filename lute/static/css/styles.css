@@ -257,7 +257,8 @@ table#booktable:not(:has(a.completed_book)) a.book-title:before {
     background-color: #f0f0f0;
 }
 
-.book-action-dropdown:hover .book-action-dropdown-content {
+.book-action-dropdown:hover .book-action-dropdown-content,
+.book-action-dropdown.dropdown-open .book-action-dropdown-content {
     display: block;
 }
 

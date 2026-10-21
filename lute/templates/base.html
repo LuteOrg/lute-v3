@@ -177,9 +177,24 @@
       }
     });
 
+    // Toggle for book action dropdowns (three dots)
+    $(document).on('click', '.book-action-dropdown > span', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const $dropdown = $(this).closest('.book-action-dropdown');
+      const isOpen = $dropdown.hasClass('dropdown-open');
+      $('.book-action-dropdown').removeClass('dropdown-open');
+      if (!isOpen) {
+        $dropdown.addClass('dropdown-open');
+      }
+    });
+
     $(document).on('click', function(e) {
       if (!$(e.target).closest('.menu-item').length) {
         $('.menu-item').removeClass('menu-open');
+      }
+      if (!$(e.target).closest('.book-action-dropdown').length) {
+        $('.book-action-dropdown').removeClass('dropdown-open');
       }
       if (!$(e.target).closest('#header-search-container').length) {
         if ($('#header-search-input').val() === '') {

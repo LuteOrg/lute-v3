@@ -2117,7 +2117,8 @@ body.flash-body .flash {
     display: block !important;
 }
 
-.book-action-dropdown:hover .book-action-dropdown-content {
+.book-action-dropdown:hover .book-action-dropdown-content,
+.book-action-dropdown.dropdown-open .book-action-dropdown-content {
     display: flex !important;
     flex-direction: column !important;
     gap: 3px !important;
@@ -2406,7 +2407,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     /* Dropdown Menus: Touch activated & cleanly positioned */
-    .menu-item ul.sub-menu {
+    .menu-item ul.sub-menu,
+    .menu-item:hover ul.sub-menu {
         display: none !important;
         position: absolute !important;
         top: calc(100% + 8px) !important;
@@ -2423,7 +2425,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         margin: 0 !important;
     }
 
-    .menu-item.menu-open ul.sub-menu {
+    .menu-item.menu-open ul.sub-menu,
+    .menu-item.menu-open:hover ul.sub-menu {
         display: block !important;
     }
 
@@ -2625,6 +2628,17 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         justify-content: flex-end !important;
         border: none !important;
     }
+
+    .book-action-dropdown:hover .book-action-dropdown-content {
+        display: none !important;
+    }
+
+    .book-action-dropdown.dropdown-open .book-action-dropdown-content {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+    }
+
     .book-action-dropdown-content {
         right: 0 !important;
         left: auto !important;
@@ -2818,7 +2832,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     /* When audio player is active, give enough bottom clearance (player is 82px) */
     #read_pane_container.sticky-player #read_pane_left {
-        padding-bottom: 92px !important;
+        padding-bottom: 88px !important;
     }
 
     div#read_pane_left div#thetext {
@@ -2834,9 +2848,19 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         padding-left: 10px !important;
         padding-right: 10px !important;
         margin-top: 24px !important;
-        margin-bottom: 12px !important;
+        margin-bottom: 8px !important;
         width: 100% !important;
         box-sizing: border-box !important;
+    }
+
+    /* Completely eliminate ghost bottom spacer from player/dict on mobile */
+    .btm-margin-container,
+    .open-dict.btm-margin-container,
+    .sticky-player .btm-margin-container {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     /* --- Reading Menu (Drawer) --- */
