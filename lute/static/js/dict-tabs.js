@@ -87,6 +87,49 @@ class GeneralLookupButton extends LookupButton {
 }  // end GeneralLookupButton
 
 
+class AILookupButton extends GeneralLookupButton {
+  constructor() {
+    let handler = function(iframe) {
+      if (LookupButton.TERM_FORM_CONTAINER == null)
+        return;
+      const termEl = LookupButton.TERM_FORM_CONTAINER.querySelector("#text");
+      if (!termEl)
+        return;
+      const txt = termEl.value || "";
+      const t = encodeURIComponent(txt).replaceAll('%E2%80%8B', '');
+      const langid = `${LookupButton.LANG_ID ?? 0}`;
+      if (langid == '0' || t == '')
+        return;
+
+      // Extract current context sentence from reader DOM
+      let sentence = "";
+      try {
+        let markedWord = null;
+        if (window.parent && window.parent.document) {
+          markedWord = window.parent.document.querySelector('.kwordmarked');
+        }
+        if (!markedWord) {
+          markedWord = document.querySelector('.kwordmarked');
+        }
+        if (markedWord) {
+          const sentEl = markedWord.closest('.textsentence');
+          if (sentEl) {
+            sentence = sentEl.innerText || "";
+          }
+        }
+      } catch (e) {
+        console.warn("Could not extract sentence context:", e);
+      }
+
+      const s = encodeURIComponent(sentence.trim());
+      iframe.setAttribute("src", `/ai/lookup_page?langid=${langid}&text=${t}&sentence=${s}`);
+    };
+
+    super("dict-ai-btn", "✦ AI", "AI Contextual Dictionary (Gemini)", "dict-ai-btn", handler);
+  }
+}
+
+
 class SentenceLookupButton extends GeneralLookupButton {
   constructor() {
     let handler = function(iframe) {
@@ -315,43 +358,37 @@ function createLookupButtons(tab_count = 5) {
   destroy_existing_dictTab_controls();
   LookupButton.all = [];
 
-  if (LookupButton.TERM_DICTS.length <= 0) return;
+  const termDicts = LookupButton.TERM_DICTS || [];
+  if (termDicts.length > 0) {
+    if (tab_count == (termDicts.length - 1)) {
+      tab_count += 1;
+    }
+    termDicts.forEach((dict, index) => { new DictButton(dict,`dict${index}`); });
+    const tab_buttons = LookupButton.all.slice(0, tab_count);
+    const list_buttons = LookupButton.all.slice(tab_count);
 
-  // const dev_hack_add_dicts = Array.from({ length: 5 }, (_, i) => `a${i}`);
-  // LookupButton.TERM_DICTS.push(...dev_hack_add_dicts);
-
-  if (tab_count == (LookupButton.TERM_DICTS.length - 1)) {
-    // Don't bother making a list with a single item.
-    tab_count += 1;
+    const container = document.getElementById("dicttabslayout");
+    let grid_col_count = tab_buttons.length;
+    tab_buttons.forEach(button => container.appendChild(button.btn));
+    if (list_buttons.length > 0) {
+      const dropdown_div = _create_dict_dropdown_div(list_buttons);
+      container.appendChild(dropdown_div);
+      grid_col_count += 1;
+    }
+    container.style.gridTemplateColumns = `repeat(${grid_col_count}, minmax(2rem, 8rem))`;
   }
 
-  // Make all DictButtons, which loads LookupButton.all.
-  LookupButton.TERM_DICTS.forEach((dict, index) => { new DictButton(dict,`dict${index}`); });
-  const tab_buttons = LookupButton.all.slice(0, tab_count);
-  const list_buttons = LookupButton.all.slice(tab_count);
+  for (let b of [new AILookupButton(), new SentenceLookupButton(), new ImageLookupButton()])
+    document.getElementById("dicttabsstatic").appendChild(b.btn);
 
-  // Add elements to container.
-  const container = document.getElementById("dicttabslayout");
-  let grid_col_count = tab_buttons.length;
-  tab_buttons.forEach(button => container.appendChild(button.btn));
-  if (list_buttons.length > 0) {
-    const dropdown_div = _create_dict_dropdown_div(list_buttons);
-    container.appendChild(dropdown_div);
-    grid_col_count += 1;
-  }
-  container.style.gridTemplateColumns = `repeat(${grid_col_count}, minmax(2rem, 8rem))`;
+  const dictframes = document.getElementById("dictframes");
+  LookupButton.all.forEach((button) => { dictframes.appendChild(button.frame); });
 
   const first_button = LookupButton.all[0];
   if (first_button) {
     first_button.activate();
     first_button.do_lookup();
   }
-
-  for (let b of [new SentenceLookupButton(), new ImageLookupButton()])
-    document.getElementById("dicttabsstatic").appendChild(b.btn);
-
-  const dictframes = document.getElementById("dictframes");
-  LookupButton.all.forEach((button) => { dictframes.appendChild(button.frame); });
 }
 
 

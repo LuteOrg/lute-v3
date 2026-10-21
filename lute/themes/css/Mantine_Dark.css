@@ -806,6 +806,34 @@ input:focus, select:focus, textarea:focus {
     display: none !important;
 }
 
+/* AI Dictionary Tab Button */
+.dict-ai-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #9775FA !important;
+    background: rgba(151, 117, 250, 0.08) !important;
+    border: 1px solid rgba(151, 117, 250, 0.3) !important;
+    border-radius: 4px !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    letter-spacing: 0.02em !important;
+}
+
+.dict-ai-btn:hover {
+    background: rgba(151, 117, 250, 0.18) !important;
+    color: #B197FC !important;
+}
+
+.dict-ai-btn.dict-btn-active {
+    background: rgba(151, 117, 250, 0.25) !important;
+    color: #E599F7 !important;
+    border-bottom: 2px solid #9775FA !important;
+}
+
 /* Fix missing Audio Player Pin Button */
 #pin {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.2 8.4c.5.5.5 1.4 0 1.9l-2.6 2.6c-.5.5-1.4.5-1.9 0l-5.7-5.7c-.5-.5-.5-1.4 0-1.9l2.6-2.6c.5-.5 1.4-.5 1.9 0l5.7 5.7z'%3E%3C/path%3E%3Cpath d='M14.1 6.3L6.3 14.1c-.2.2-.4.4-.6.6l-3.3 3.3c-.2.2-.6.2-.8 0-.2-.2-.2-.6 0-.8l3.3-3.3c.2-.2.4-.4.6-.6l7.8-7.8'%3E%3C/path%3E%3C/svg%3E") !important;

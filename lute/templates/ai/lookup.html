@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Dictionary - {{ term }}</title>
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <link rel="stylesheet" type="text/css" href="/theme/current" />
+  <link rel="stylesheet" type="text/css" href="/theme/custom_styles" />
+  <style>
+    :root {
+      --ai-bg: #1A1B1E;
+      --ai-surface: #25262B;
+      --ai-border: #2C2E33;
+      --ai-text-main: #C1C2C5;
+      --ai-text-heading: #FFFFFF;
+      --ai-text-muted: #909296;
+      --ai-accent: #339AF0;
+      --ai-accent-bg: rgba(51, 154, 240, 0.12);
+      --ai-purple: #9775FA;
+      --ai-purple-bg: rgba(151, 117, 250, 0.12);
+      --ai-green: #51CF66;
+      --ai-green-bg: rgba(81, 207, 102, 0.12);
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background-color: var(--surface-background, var(--ai-bg));
+      color: var(--text-color, var(--ai-text-main));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      box-sizing: border-box;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ai-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Header & Badges */
+    .ai-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color, var(--ai-border));
+    }
+
+    .ai-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-term-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ai-text-heading);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .ai-term-sparkle {
+      color: var(--ai-purple);
+      font-size: 1rem;
+    }
+
+    .ai-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ai-badge-pos {
+      background: var(--ai-accent-bg);
+      color: var(--ai-accent);
+      border: 1px solid rgba(51, 154, 240, 0.3);
+    }
+
+    .ai-badge-lemma {
+      background: var(--ai-purple-bg);
+      color: var(--ai-purple);
+      border: 1px solid rgba(151, 117, 250, 0.3);
+    }
+
+    .ai-badge-source {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ai-text-muted);
+      border: 1px solid var(--ai-border);
+      font-size: 10px;
+      margin-left: auto;
+    }
+
+    /* Action Buttons Bar */
+    .ai-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .ai-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .ai-btn-primary {
+      background: #228BE6;
+      color: #FFFFFF;
+      border-color: #1C7ED6;
+    }
+
+    .ai-btn-primary:active {
+      background: #1C7ED6;
+      transform: scale(0.98);
+    }
+
+    .ai-btn-success {
+      background: rgba(43, 138, 62, 0.25);
+      color: #69DB7C;
+      border-color: rgba(43, 138, 62, 0.5);
+    }
+
+    .ai-btn-success:active {
+      background: rgba(43, 138, 62, 0.45);
+      transform: scale(0.98);
+    }
+
+    .ai-btn-secondary {
+      background: var(--ai-surface);
+      color: var(--ai-text-muted);
+      border-color: var(--ai-border);
+    }
+
+    .ai-btn-secondary:active {
+      background: #2C2E33;
+      color: var(--ai-text-main);
+    }
+
+    /* Section Cards */
+    .ai-card {
+      background: var(--surface, var(--ai-surface));
+      border: 1px solid var(--border-color, var(--ai-border));
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ai-card-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ai-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ai-card-content {
+      font-size: 13px;
+      color: var(--ai-text-main);
+      line-height: 1.45;
+    }
+
+    .ai-contextual-text {
+      font-weight: 500;
+      color: #E9ECEF;
+      font-size: 13.5px;
+    }
+
+    .ai-translations-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .ai-trans-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #E9ECEF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ai-trans-chip:hover {
+      background: rgba(51, 154, 240, 0.2);
+      border-color: var(--ai-accent);
+    }
+
+    .ai-sentence-box {
+      font-style: italic;
+      color: #A6A7AB;
+      border-left: 3px solid var(--ai-purple);
+      padding-left: 8px;
+      margin-top: 2px;
+    }
+
+    .ai-sentence-box mark {
+      background: rgba(250, 176, 5, 0.25);
+      color: #FFE066;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .ai-notes-box {
+      font-size: 12px;
+      color: var(--ai-text-muted);
+    }
+
+    /* Skeleton Loading State */
+    .ai-skeleton-block {
+      background: linear-gradient(90deg, #25262B 25%, #2C2E33 50%, #25262B 75%);
+      background-size: 200% 100%;
+      animation: ai-pulse 1.4s infinite ease-in-out;
+      border-radius: 4px;
+    }
+
+    @keyframes ai-pulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-line {
+      height: 14px;
+      margin-bottom: 6px;
+      width: 100%;
+    }
+
+    .skeleton-line.short {
+      width: 55%;
+    }
+
+    /* Toast Notification */
+    #ai-toast {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      background: #25262B;
+      color: #51CF66;
+      border: 1px solid rgba(81, 207, 102, 0.4);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #ai-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Error View */
+    .ai-error-box {
+      background: rgba(224, 49, 49, 0.1);
+      border: 1px solid rgba(224, 49, 49, 0.3);
+      color: #FFA8A8;
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ai-container">
+    <!-- Header -->
+    <div class="ai-header">
+      <div class="ai-title-row">
+        <div class="ai-term-name">
+          <span class="ai-term-sparkle">✦</span>
+          <span id="display-term">{{ term }}</span>
+        </div>
+        <span class="ai-badge ai-badge-source" id="badge-source">Gemini 3.5 Flash Lite</span>
+      </div>
+
+      <div class="ai-badges" id="header-badges">
+        <span class="ai-badge ai-badge-pos" id="badge-pos" style="display:none;"></span>
+        <span class="ai-badge ai-badge-lemma" id="badge-lemma" style="display:none;"></span>
+      </div>
+
+      <div class="ai-actions-bar" id="actions-bar" style="display:none;">
+        <button type="button" class="ai-btn ai-btn-primary" id="btn-copy-trans" onclick="copyTranslation()">
+          + Copy to Translation
+        </button>
+        <button type="button" class="ai-btn ai-btn-success" id="btn-add-parent" onclick="addParent()" style="display:none;">
+          + Add as Parent
+        </button>
+        <button type="button" class="ai-btn ai-btn-secondary" id="btn-refresh" onclick="fetchDefinition(true)" title="Force re-query Gemini">
+          ↻ Re-query
+        </button>
+      </div>
+    </div>
+
+    <!-- Skeleton Loader -->
+    <div id="ai-skeleton" style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="ai-card">
+        <div class="skeleton-line ai-skeleton-block" style="width: 35%; height: 12px; margin-bottom: 8px;"></div>
+        <div class="skeleton-line ai-skeleton-block"></div>
+        <div class="skeleton-line ai-skeleton-block short"></div>
+      </div>
+      <div class="ai-card">
+        <div class="skeleton-line ai-skeleton-block" style="width: 45%; height: 12px; margin-bottom: 8px;"></div>
+        <div class="skeleton-line ai-skeleton-block"></div>
+      </div>
+    </div>
+
+    <!-- Results Container -->
+    <div id="ai-results" style="display:none; flex-direction: column; gap: 10px;">
+      <!-- Contextual Meaning -->
+      <div class="ai-card">
+        <div class="ai-card-title">Contextual Meaning</div>
+        <div class="ai-card-content ai-contextual-text" id="res-context-meaning"></div>
+      </div>
+
+      <!-- Translation Equivalents -->
+      <div class="ai-card">
+        <div class="ai-card-title">English Translations</div>
+        <div class="ai-card-content">
+          <div class="ai-translations-list" id="res-translations-chips"></div>
+        </div>
+      </div>
+
+      <!-- Sentence Context -->
+      <div class="ai-card" id="card-sentence" style="display:none;">
+        <div class="ai-card-title">Sentence Context</div>
+        <div class="ai-card-content">
+          <div class="ai-sentence-box" id="res-sentence-box"></div>
+        </div>
+      </div>
+
+      <!-- Grammatical / Nuance Notes -->
+      <div class="ai-card" id="card-notes" style="display:none;">
+        <div class="ai-card-title">Grammatical Notes</div>
+        <div class="ai-card-content">
+          <div class="ai-notes-box" id="res-notes-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error View -->
+    <div id="ai-error" class="ai-error-box" style="display:none;">
+      <strong id="err-title">Lookup Failed</strong>
+      <span id="err-message"></span>
+      <button type="button" class="ai-btn ai-btn-secondary" style="align-self: flex-start; margin-top: 4px;" onclick="fetchDefinition(true)">
+        Try Again
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="ai-toast">
+    <span>✓</span>
+    <span id="toast-text">Copied</span>
+  </div>
+
+  <script>
+    const TERM = {{ term | tojson }};
+    const SENTENCE = {{ sentence | tojson }};
+    const LANG_ID = {{ langid | tojson }};
+    const LANG_NAME = {{ language_name | tojson }};
+
+    let currentData = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById("ai-toast");
+      const txt = document.getElementById("toast-text");
+      txt.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function renderSentenceWithHighlight(sentence, term) {
+      if (!sentence) return "";
+      if (!term) return escapeHtml(sentence);
+
+      // Escape regex special chars
+      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedTerm})`, 'gi');
+      return escapeHtml(sentence).replace(regex, '<mark>$1</mark>');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function fetchDefinition(forceRefresh = false) {
+      if (!TERM) return;
+
+      document.getElementById("ai-skeleton").style.display = "flex";
+      document.getElementById("ai-results").style.display = "none";
+      document.getElementById("ai-error").style.display = "none";
+      document.getElementById("actions-bar").style.display = "none";
+
+      try {
+        const resp = await fetch("/ai/api/lookup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            term: TERM,
+            sentence: SENTENCE,
+            lang_id: parseInt(LANG_ID) || 0,
+            language_name: LANG_NAME,
+            force_refresh: forceRefresh
+          })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || data.error) {
+          throw new Error(data.error || `HTTP error ${resp.status}`);
+        }
+
+        currentData = data;
+        displayResults(data);
+      } catch (err) {
+        document.getElementById("ai-skeleton").style.display = "none";
+        document.getElementById("ai-error").style.display = "flex";
+        document.getElementById("err-message").textContent = err.message || "Failed to contact Gemini API.";
+      }
+    }
+
+    function displayResults(data) {
+      document.getElementById("ai-skeleton").style.display = "none";
+      document.getElementById("ai-results").style.display = "flex";
+      document.getElementById("actions-bar").style.display = "flex";
+
+      // Badges
+      const posBadge = document.getElementById("badge-pos");
+      if (data.part_of_speech) {
+        posBadge.textContent = data.part_of_speech;
+        posBadge.style.display = "inline-flex";
+      } else {
+        posBadge.style.display = "none";
+      }
+
+      const lemmaBadge = document.getElementById("badge-lemma");
+      const addParentBtn = document.getElementById("btn-add-parent");
+      if (data.lemma && data.lemma.toLowerCase() !== TERM.toLowerCase()) {
+        lemmaBadge.textContent = "Lemma: " + data.lemma;
+        lemmaBadge.style.display = "inline-flex";
+        addParentBtn.style.display = "inline-flex";
+        addParentBtn.textContent = `+ Add '${data.lemma}' as Parent`;
+      } else {
+        lemmaBadge.style.display = "none";
+        addParentBtn.style.display = "none";
+      }
+
+      const sourceBadge = document.getElementById("badge-source");
+      if (data._cached) {
+        sourceBadge.textContent = "✦ Cached";
+        sourceBadge.title = "Loaded from local SQLite cache";
+      } else {
+        sourceBadge.textContent = "✦ Gemini 3.5 Flash Lite";
+        sourceBadge.title = "Live generation from Google Gemini";
+      }
+
+      // Contextual meaning
+      document.getElementById("res-context-meaning").textContent = data.contextual_meaning || "(No definition generated)";
+
+      // Translation chips
+      const chipsContainer = document.getElementById("res-translations-chips");
+      chipsContainer.innerHTML = "";
+      const transStr = data.short_translation || "";
+      const chips = transStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
+      if (chips.length > 0) {
+        chips.forEach(chip => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ai-trans-chip";
+          btn.innerHTML = `<span>+</span> <span>${escapeHtml(chip)}</span>`;
+          btn.title = `Click to copy '${chip}' into translation`;
+          btn.onclick = () => insertSpecificTranslation(chip);
+          chipsContainer.appendChild(btn);
+        });
+      } else {
+        chipsContainer.textContent = transStr || "(None)";
+      }
+
+      // Sentence context
+      const sentCard = document.getElementById("card-sentence");
+      if (SENTENCE && SENTENCE.trim().length > 0) {
+        sentCard.style.display = "flex";
+        document.getElementById("res-sentence-box").innerHTML = renderSentenceWithHighlight(SENTENCE, TERM);
+      } else {
+        sentCard.style.display = "none";
+      }
+
+      // Notes
+      const notesCard = document.getElementById("card-notes");
+      if (data.notes && data.notes.trim().length > 0) {
+        notesCard.style.display = "flex";
+        document.getElementById("res-notes-box").textContent = data.notes;
+      } else {
+        notesCard.style.display = "none";
+      }
+    }
+
+    function insertSpecificTranslation(textToInsert) {
+      try {
+        const wordFrame = window.parent?.frames['wordframe'];
+        if (wordFrame && wordFrame.document) {
+          const transEl = wordFrame.document.getElementById('translation');
+          if (transEl) {
+            const current = transEl.value ? transEl.value.trim() : '';
+            if (current.length > 0) {
+              // Avoid duplicates
+              const parts = current.split(';').map(p => p.trim());
+              if (!parts.includes(textToInsert)) {
+                transEl.value = current + '; ' + textToInsert;
+              }
+            } else {
+              transEl.value = textToInsert;
+            }
+            transEl.dispatchEvent(new Event('input', { bubbles: true }));
+            transEl.dispatchEvent(new Event('change', { bubbles: true }));
+            showToast(`Added '${textToInsert}' to translation`);
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("DOM copy to translation failed:", e);
+      }
+
+      // Fallback
+      navigator.clipboard.writeText(textToInsert);
+      showToast(`Copied '${textToInsert}' to clipboard`);
+    }
+
+    function copyTranslation() {
+      if (!currentData) return;
+      const textToCopy = currentData.short_translation || currentData.contextual_meaning;
+      if (!textToCopy) return;
+      insertSpecificTranslation(textToCopy);
+    }
+
+    function addParent() {
+      if (!currentData || !currentData.lemma) return;
+      const lemma = currentData.lemma;
+
+      try {
+        const wordFrame = window.parent?.frames['wordframe'];
+        if (wordFrame) {
+          if (wordFrame.parents_tagify) {
+            wordFrame.parents_tagify.addTags([lemma]);
+            showToast(`Added '${lemma}' as Parent`);
+            return;
+          }
+          const pInput = wordFrame.document?.getElementById('parentslist');
+          if (pInput) {
+            pInput.value = lemma;
+            pInput.dispatchEvent(new Event('input', { bubbles: true }));
+            pInput.dispatchEvent(new Event('change', { bubbles: true }));
+            showToast(`Added '${lemma}' as Parent`);
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("DOM add parent failed:", e);
+      }
+
+      navigator.clipboard.writeText(lemma);
+      showToast(`Copied '${lemma}' to clipboard`);
+    }
+
+    // Auto-fetch on load
+    window.addEventListener("DOMContentLoaded", () => {
+      fetchDefinition(false);
+    });
+  </script>
+</body>
+</html>
