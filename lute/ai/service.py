@@ -143,12 +143,27 @@ def get_cache_stats():
         return row[0] if row else 0
 
 
+def get_cache_db_size():
+    """Return human-readable formatted file size of ai_cache.db."""
+    db_path = get_cache_db_path()
+    if os.path.exists(db_path):
+        size_bytes = os.path.getsize(db_path)
+        if size_bytes < 1024:
+            return f"{size_bytes} B"
+        elif size_bytes < 1024 * 1024:
+            return f"{size_bytes / 1024:.1f} KB"
+        else:
+            return f"{size_bytes / (1024 * 1024):.2f} MB"
+    return "0 B"
+
+
 def clear_cache():
-    """Clear all cached entries from ai_cache."""
+    """Clear all cached entries from ai_cache and vacuum the database."""
     db_path = get_cache_db_path()
     _init_cache_db(db_path)
     with sqlite3.connect(db_path, timeout=10.0) as conn:
         conn.execute("DELETE FROM ai_cache")
+        conn.execute("VACUUM")
         conn.commit()
 
 

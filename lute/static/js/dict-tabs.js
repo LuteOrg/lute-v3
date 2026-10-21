@@ -125,7 +125,7 @@ class AILookupButton extends GeneralLookupButton {
       iframe.setAttribute("src", `/ai/lookup_page?langid=${langid}&text=${t}&sentence=${s}`);
     };
 
-    super("dict-ai-btn", "✦ AI", "AI Contextual Dictionary (Gemini)", "dict-ai-btn", handler);
+    super("dict-ai-btn", null, "AI Contextual Dictionary (Gemini)", "dict-ai-btn", handler);
   }
 }
 
@@ -378,7 +378,7 @@ function createLookupButtons(tab_count = 5) {
     container.style.gridTemplateColumns = `repeat(${grid_col_count}, minmax(2rem, 8rem))`;
   }
 
-  for (let b of [new AILookupButton(), new SentenceLookupButton(), new ImageLookupButton()])
+  for (let b of [new SentenceLookupButton(), new AILookupButton(), new ImageLookupButton()])
     document.getElementById("dicttabsstatic").appendChild(b.btn);
 
   const dictframes = document.getElementById("dictframes");

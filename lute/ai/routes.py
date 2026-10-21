@@ -13,6 +13,7 @@ from lute.ai.service import (
     get_all_settings,
     set_setting,
     get_cache_stats,
+    get_cache_db_size,
     clear_cache,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_MODEL,
@@ -116,6 +117,7 @@ def get_settings():
         "system_prompt": settings.get("system_prompt", DEFAULT_SYSTEM_PROMPT),
         "default_system_prompt": DEFAULT_SYSTEM_PROMPT,
         "cache_count": get_cache_stats(),
+        "cache_size": get_cache_db_size(),
     })
 
 
@@ -151,7 +153,12 @@ def save_settings():
 @bp.route("/api/clear_cache", methods=["POST"])
 def clear_ai_cache():
     """
-    Clear all cached definitions.
+    Clear all cached definitions and vacuum database.
     """
     clear_cache()
-    return jsonify({"status": "ok", "message": "AI Cache cleared successfully.", "cache_count": 0})
+    return jsonify({
+        "status": "ok",
+        "message": "AI Cache cleared successfully.",
+        "cache_count": 0,
+        "cache_size": get_cache_db_size(),
+    })

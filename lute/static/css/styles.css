@@ -1540,7 +1540,7 @@ input[type="checkbox"][disabled] + label {
     gap: 0.3rem;
 }
 
-.dict-btn:not(#dict-image-btn) {
+.dict-btn:not(#dict-image-btn):not(#dict-ai-btn) {
     width: 100%;
 }
 
@@ -1640,7 +1640,7 @@ input[type="checkbox"][disabled] + label {
     z-index: 2;
 }
 
-.dict-btn:not(.dict-btn-select):not(#dict-image-btn) {
+.dict-btn:not(.dict-btn-select):not(#dict-image-btn):not(#dict-ai-btn) {
     border: 1px solid #aaceea;
     border-bottom: none;
     border-right: none;
@@ -1652,11 +1652,11 @@ input[type="checkbox"][disabled] + label {
     border-bottom: none;
 }
 
-.dict-btn:not(#dict-image-btn):not(.dict-btn-select):last-of-type {
+.dict-btn:not(#dict-image-btn):not(#dict-ai-btn):not(.dict-btn-select):last-of-type {
     border-right: 1px solid #aaceea;
 }
 
-.dict-btn-active:not(.dict-btn-select):not(#dict-image-btn) {
+.dict-btn-active:not(.dict-btn-select):not(#dict-image-btn):not(#dict-ai-btn) {
     /* border: 2px solid #68ace0; */
     box-shadow: inset 0 0 0 2px #68ace0;
 }

@@ -7,7 +7,7 @@
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}" />
   <link rel="stylesheet" type="text/css" href="/theme/current" />
   <link rel="stylesheet" type="text/css" href="/theme/custom_styles" />
-  <style>
+  <style id="ai-modal-global-styles">
     :root {
       --ai-bg: #1A1B1E;
       --ai-surface: #25262B;
@@ -323,10 +323,82 @@
       gap: 8px;
     }
 
-    .ai-input-group {
+    /* Global Full-Screen Settings Modal (Mounts over window.parent) */
+    .ai-settings-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 999999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .ai-settings-modal.open {
+      display: flex !important;
+    }
+
+    .ai-settings-dialog {
+      background: #25262B;
+      border: 1px solid #373A40;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      color: #C1C2C5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      overscroll-behavior: contain;
+    }
+
+    @media screen and (max-width: 768px) {
+      .ai-settings-dialog {
+        max-width: 95%;
+        max-height: 90vh;
+        padding: 16px;
+      }
+    }
+
+    .ai-settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #373A40;
+      padding-bottom: 12px;
+    }
+
+    .ai-settings-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ai-text-muted);
+      margin-bottom: 5px;
+      display: block;
     }
 
     .ai-input-wrapper {
@@ -363,87 +435,12 @@
       padding: 4px;
     }
 
-    .ai-helper-link {
-      font-size: 11.5px;
-      color: var(--ai-accent);
-      text-decoration: none;
-    }
-
-    .ai-helper-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Settings Panel / Modal Drawer */
-    .ai-settings-modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(2px);
-      z-index: 500;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      box-sizing: border-box;
-    }
-
-    .ai-settings-modal.open {
-      display: flex;
-    }
-
-    .ai-settings-dialog {
-      background: #25262B;
-      border: 1px solid #373A40;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 16px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      overscroll-behavior: contain;
-    }
-
-    .ai-settings-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #373A40;
-      padding-bottom: 10px;
-    }
-
-    .ai-settings-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ai-field-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ai-text-muted);
-      margin-bottom: 4px;
-      display: block;
-    }
-
     .ai-select {
       width: 100%;
       background: #1A1B1E;
       border: 1px solid #373A40;
       border-radius: 6px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       color: #FFFFFF;
       font-size: 13px;
       box-sizing: border-box;
@@ -461,7 +458,7 @@
       font-size: 11px;
       line-height: 1.4;
       resize: vertical;
-      min-height: 90px;
+      min-height: 95px;
       box-sizing: border-box;
       outline: none;
     }
@@ -484,16 +481,16 @@
       background: #25262B;
       color: #51CF66;
       border: 1px solid rgba(81, 207, 102, 0.4);
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
       opacity: 0;
       pointer-events: none;
       transform: translateY(10px);
       transition: all 0.2s ease;
-      z-index: 1000;
+      z-index: 1000000;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -556,23 +553,14 @@
     <!-- Onboarding Card (Displayed when no API Key is configured) -->
     <div id="ai-onboarding" class="ai-onboarding-card" style="display:none;">
       <div class="ai-onboarding-title">
-        <span class="ai-term-sparkle">✦</span> Setup Gemini API Key
+        <span class="ai-term-sparkle">✦</span> Welcome to AI Dictionary
       </div>
       <p style="margin: 0; color: var(--ai-text-main); font-size: 12.5px; line-height: 1.45;">
-        To activate the AI dictionary, please enter your Google Gemini API key.
+        To activate contextual AI dictionary lookups, please configure your Google Gemini API key.
         It is stored locally on your device in <code>ai_cache.db</code>.
       </p>
-      <div class="ai-input-group">
-        <div class="ai-input-wrapper">
-          <input type="password" id="onboarding-api-key" class="ai-text-input" placeholder="Paste your Gemini API key (AIzaSy...)" autocomplete="off" />
-          <button type="button" class="ai-toggle-eye" onclick="togglePasswordVisibility('onboarding-api-key', this)" title="Show/Hide">👁</button>
-        </div>
-        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="ai-helper-link">
-          Get a free Gemini API key at Google AI Studio ↗
-        </a>
-      </div>
-      <button type="button" class="ai-btn ai-btn-primary" style="padding: 8px 14px; font-size: 13px;" onclick="saveOnboardingKey()">
-        Save &amp; Start
+      <button type="button" class="ai-btn ai-btn-primary" style="padding: 8px 14px; font-size: 13px; align-self: flex-start;" onclick="openSettingsModal()">
+        ⚙ Configure Gemini API Key
       </button>
     </div>
 
@@ -637,68 +625,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal Drawer -->
-  <div id="ai-settings-modal" class="ai-settings-modal" onclick="onModalBackdropClick(event)">
-    <div class="ai-settings-dialog">
-      <div class="ai-settings-header">
-        <div class="ai-settings-title">⚙ AI Dictionary Settings</div>
-        <button type="button" class="ai-icon-btn" onclick="closeSettingsModal()" title="Close">✕</button>
-      </div>
-
-      <!-- API Key Field -->
-      <div>
-        <label class="ai-field-label" for="settings-api-key">Gemini API Key</label>
-        <div class="ai-input-wrapper">
-          <input type="password" id="settings-api-key" class="ai-text-input" placeholder="Enter API key" autocomplete="off" />
-          <button type="button" class="ai-toggle-eye" onclick="togglePasswordVisibility('settings-api-key', this)" title="Show/Hide">👁</button>
-        </div>
-        <span style="font-size: 11px; color: var(--ai-text-muted); margin-top: 4px; display: block;">
-          Stored locally in <code>ai_cache.db</code>.
-        </span>
-      </div>
-
-      <!-- Model Selector -->
-      <div>
-        <label class="ai-field-label" for="settings-model-select">Gemini Model</label>
-        <select id="settings-model-select" class="ai-select">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default - 500 RPD)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-          <option value="custom">Custom Model...</option>
-        </select>
-        <input type="text" id="settings-custom-model" class="ai-text-input" placeholder="e.g. gemini-1.5-pro" style="display: none; margin-top: 6px;" />
-      </div>
-
-      <!-- System Prompt Customization -->
-      <div>
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-          <label class="ai-field-label" style="margin-bottom: 0;" for="settings-prompt">System Prompt</label>
-          <button type="button" style="background: none; border: none; color: var(--ai-accent); font-size: 11px; cursor: pointer; padding: 0;" onclick="resetDefaultPrompt()">
-            Reset to Default
-          </button>
-        </div>
-        <textarea id="settings-prompt" class="ai-textarea" spellcheck="false"></textarea>
-      </div>
-
-      <!-- Cache Management -->
-      <div style="background: #1A1B1E; border: 1px solid #373A40; border-radius: 6px; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
-        <div>
-          <div style="font-size: 12px; font-weight: 600; color: #FFFFFF;">Local Cache</div>
-          <div style="font-size: 11px; color: var(--ai-text-muted);"><span id="settings-cache-count">0</span> definitions stored</div>
-        </div>
-        <button type="button" class="ai-btn ai-btn-secondary" style="font-size: 11px; padding: 4px 8px;" onclick="clearCacheAction()">
-          Clear Cache
-        </button>
-      </div>
-
-      <!-- Footer Buttons -->
-      <div class="ai-settings-footer">
-        <button type="button" class="ai-btn ai-btn-secondary" onclick="closeSettingsModal()">Cancel</button>
-        <button type="button" class="ai-btn ai-btn-primary" onclick="saveSettingsModal()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="ai-toast">
     <span>✓</span>
@@ -716,17 +642,25 @@
     let defaultPrompt = "";
 
     function showToast(msg) {
-      const toast = document.getElementById("ai-toast");
-      const txt = document.getElementById("toast-text");
-      txt.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2200);
+      const targetDoc = getTargetDocument();
+      let toast = targetDoc.getElementById("ai-toast");
+      if (!toast) {
+        toast = document.getElementById("ai-toast");
+      }
+      const txt = toast ? toast.querySelector("#toast-text") : null;
+      if (txt) txt.textContent = msg;
+      if (toast) {
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2400);
+      }
     }
 
     function togglePasswordVisibility(inputId, btn) {
-      const el = document.getElementById(inputId);
+      const targetDoc = getTargetDocument();
+      const el = targetDoc.getElementById(inputId) || document.getElementById(inputId);
+      if (!el) return;
       if (el.type === "password") {
         el.type = "text";
         btn.textContent = "🔒";
@@ -943,51 +877,152 @@
       showToast(`Copied '${lemma}' to clipboard`);
     }
 
-    /* Onboarding Actions */
-    async function saveOnboardingKey() {
-      const keyInput = document.getElementById("onboarding-api-key");
-      const key = keyInput.value.trim();
-      if (!key) {
-        alert("Please enter a valid Gemini API key.");
-        return;
-      }
+    /* =========================================================================
+       GLOBAL FULL-SCREEN SETTINGS MODAL (Attached to window.parent document)
+       ========================================================================= */
 
+    function getTargetDocument() {
       try {
-        const resp = await fetch("/ai/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gemini_api_key: key })
-        });
-        const res = await resp.json();
-        if (resp.ok) {
-          HAS_API_KEY = true;
-          showToast("API key saved!");
-          fetchDefinition(false);
-        } else {
-          alert("Failed to save key: " + (res.message || "Unknown error"));
+        if (window.parent && window.parent.document && window.parent.document.body) {
+          return window.parent.document;
         }
       } catch (e) {
-        alert("Network error saving key: " + e.message);
+        console.warn("Could not access parent document:", e);
       }
+      return document;
     }
 
-    /* Settings Modal Actions */
+    function ensureGlobalModalDOM() {
+      const targetDoc = getTargetDocument();
+
+      // 1. Inject styles into target document head if not present
+      if (!targetDoc.getElementById("ai-modal-global-styles-injected")) {
+        const styleEl = targetDoc.createElement("style");
+        styleEl.id = "ai-modal-global-styles-injected";
+        const srcStyles = document.getElementById("ai-modal-global-styles");
+        styleEl.textContent = srcStyles ? srcStyles.textContent : "";
+        targetDoc.head.appendChild(styleEl);
+      }
+
+      // 2. Inject modal into target document body if not present
+      let modal = targetDoc.getElementById("ai-global-settings-modal");
+      if (!modal) {
+        modal = targetDoc.createElement("div");
+        modal.id = "ai-global-settings-modal";
+        modal.className = "ai-settings-modal";
+        modal.innerHTML = `
+          <div class="ai-settings-dialog" onclick="event.stopPropagation()">
+            <div class="ai-settings-header">
+              <div class="ai-settings-title">⚙ AI Dictionary Settings</div>
+              <button type="button" class="ai-icon-btn" id="ai-modal-close-btn" title="Close">✕</button>
+            </div>
+
+            <!-- API Key -->
+            <div>
+              <label class="ai-field-label" for="settings-api-key">Gemini API Key</label>
+              <div class="ai-input-wrapper">
+                <input type="password" id="settings-api-key" class="ai-text-input" placeholder="Paste your Gemini API key (AIzaSy...)" autocomplete="off" />
+                <button type="button" class="ai-toggle-eye" id="settings-eye-btn" title="Show/Hide">👁</button>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+                <span style="font-size: 11px; color: #909296;">Stored locally in <code>ai_cache.db</code>.</span>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: #339AF0; text-decoration: none;">
+                  Get free key ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Model Selection -->
+            <div>
+              <label class="ai-field-label" for="settings-model-select">Gemini Model</label>
+              <select id="settings-model-select" class="ai-select">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="custom">Custom Model...</option>
+              </select>
+              <input type="text" id="settings-custom-model" class="ai-text-input" placeholder="e.g. gemini-1.5-pro" style="display: none; margin-top: 6px;" />
+            </div>
+
+            <!-- System Prompt -->
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                <label class="ai-field-label" style="margin-bottom: 0;" for="settings-prompt">System Prompt</label>
+                <button type="button" id="settings-reset-prompt-btn" style="background: none; border: none; color: #339AF0; font-size: 11px; cursor: pointer; padding: 0;">
+                  Reset to Default
+                </button>
+              </div>
+              <textarea id="settings-prompt" class="ai-textarea" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Local Cache Stats & Clear -->
+            <div style="background: #1A1B1E; border: 1px solid #373A40; border-radius: 6px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div>
+                <div style="font-size: 12px; font-weight: 600; color: #FFFFFF;">Local Cache Database</div>
+                <div style="font-size: 11.5px; color: #909296; margin-top: 2px;">
+                  <span id="settings-cache-count">0</span> definitions cached &bull; <strong id="settings-cache-size" style="color: #9775FA;">0 B</strong>
+                </div>
+              </div>
+              <button type="button" class="ai-btn ai-btn-secondary" id="settings-clear-cache-btn" style="font-size: 11px; padding: 5px 9px;">
+                Clear Cache
+              </button>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="ai-settings-footer">
+              <button type="button" class="ai-btn ai-btn-secondary" id="ai-modal-cancel-btn">Cancel</button>
+              <button type="button" class="ai-btn ai-btn-primary" id="ai-modal-save-btn">Save Changes</button>
+            </div>
+          </div>
+        `;
+
+        // Backdrop click
+        modal.addEventListener("click", () => closeSettingsModal());
+
+        // Buttons listeners
+        modal.querySelector("#ai-modal-close-btn").addEventListener("click", () => closeSettingsModal());
+        modal.querySelector("#ai-modal-cancel-btn").addEventListener("click", () => closeSettingsModal());
+        modal.querySelector("#ai-modal-save-btn").addEventListener("click", () => saveSettingsAction());
+        modal.querySelector("#settings-reset-prompt-btn").addEventListener("click", () => resetPromptAction());
+        modal.querySelector("#settings-clear-cache-btn").addEventListener("click", () => clearCacheAction());
+
+        // Eye toggle
+        const eyeBtn = modal.querySelector("#settings-eye-btn");
+        eyeBtn.addEventListener("click", () => togglePasswordVisibility("settings-api-key", eyeBtn));
+
+        // Model select change
+        const modelSelect = modal.querySelector("#settings-model-select");
+        const customInput = modal.querySelector("#settings-custom-model");
+        modelSelect.addEventListener("change", (e) => {
+          if (e.target.value === "custom") {
+            customInput.style.display = "block";
+          } else {
+            customInput.style.display = "none";
+          }
+        });
+
+        targetDoc.body.appendChild(modal);
+      }
+
+      return modal;
+    }
+
     async function openSettingsModal() {
-      const modal = document.getElementById("ai-settings-modal");
-      modal.classList.add("open");
+      const modal = ensureGlobalModalDOM();
+      const targetDoc = getTargetDocument();
 
       try {
         const resp = await fetch("/ai/api/settings");
         const s = await resp.json();
 
-        const keyInput = document.getElementById("settings-api-key");
+        const keyInput = targetDoc.getElementById("settings-api-key");
         keyInput.value = s.api_key_masked || "";
 
         defaultPrompt = s.default_system_prompt || "";
-        document.getElementById("settings-prompt").value = s.system_prompt || defaultPrompt;
+        targetDoc.getElementById("settings-prompt").value = s.system_prompt || defaultPrompt;
 
-        const modelSelect = document.getElementById("settings-model-select");
-        const customModelInput = document.getElementById("settings-custom-model");
+        const modelSelect = targetDoc.getElementById("settings-model-select");
+        const customModelInput = targetDoc.getElementById("settings-custom-model");
         const stdModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
 
         if (stdModels.includes(s.model_name)) {
@@ -999,44 +1034,42 @@
           customModelInput.value = s.model_name || "";
         }
 
-        document.getElementById("settings-cache-count").textContent = s.cache_count || 0;
+        targetDoc.getElementById("settings-cache-count").textContent = s.cache_count || 0;
+        targetDoc.getElementById("settings-cache-size").textContent = s.cache_size || "0 B";
+
+        modal.classList.add("open");
       } catch (e) {
         console.error("Failed to load settings:", e);
+        alert("Failed to load settings: " + e.message);
       }
     }
 
     function closeSettingsModal() {
-      document.getElementById("ai-settings-modal").classList.remove("open");
-    }
-
-    function onModalBackdropClick(e) {
-      if (e.target.id === "ai-settings-modal") {
-        closeSettingsModal();
+      const targetDoc = getTargetDocument();
+      const modal = targetDoc.getElementById("ai-global-settings-modal");
+      if (modal) {
+        modal.classList.remove("open");
       }
     }
 
-    document.getElementById("settings-model-select").addEventListener("change", function(e) {
-      const customInput = document.getElementById("settings-custom-model");
-      if (e.target.value === "custom") {
-        customInput.style.display = "block";
-      } else {
-        customInput.style.display = "none";
-      }
-    });
-
-    function resetDefaultPrompt() {
+    function resetPromptAction() {
       if (defaultPrompt) {
-        document.getElementById("settings-prompt").value = defaultPrompt;
-        showToast("Restored default prompt");
+        const targetDoc = getTargetDocument();
+        const pInput = targetDoc.getElementById("settings-prompt");
+        if (pInput) {
+          pInput.value = defaultPrompt;
+          showToast("Restored default prompt");
+        }
       }
     }
 
-    async function saveSettingsModal() {
-      const keyVal = document.getElementById("settings-api-key").value.trim();
-      const modelSelect = document.getElementById("settings-model-select").value;
-      const customModelVal = document.getElementById("settings-custom-model").value.trim();
+    async function saveSettingsAction() {
+      const targetDoc = getTargetDocument();
+      const keyVal = (targetDoc.getElementById("settings-api-key")?.value || "").trim();
+      const modelSelect = targetDoc.getElementById("settings-model-select")?.value || "gemini-3.5-flash-lite";
+      const customModelVal = (targetDoc.getElementById("settings-custom-model")?.value || "").trim();
       const modelName = modelSelect === "custom" ? customModelVal : modelSelect;
-      const promptVal = document.getElementById("settings-prompt").value.trim();
+      const promptVal = (targetDoc.getElementById("settings-prompt")?.value || "").trim();
 
       const payload = {
         model_name: modelName,
@@ -1075,7 +1108,11 @@
         const resp = await fetch("/ai/api/clear_cache", { method: "POST" });
         const res = await resp.json();
         if (resp.ok) {
-          document.getElementById("settings-cache-count").textContent = "0";
+          const targetDoc = getTargetDocument();
+          const countEl = targetDoc.getElementById("settings-cache-count");
+          const sizeEl = targetDoc.getElementById("settings-cache-size");
+          if (countEl) countEl.textContent = "0";
+          if (sizeEl) sizeEl.textContent = res.cache_size || "0 B";
           showToast("Cache cleared!");
         }
       } catch (e) {
