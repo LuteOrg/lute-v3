@@ -3,6 +3,19 @@
   <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
     <title>Form</title>
+    <script type="text/javascript">
+      (function() {
+        try {
+          var pref = localStorage.getItem('lute-color-scheme') || 'auto';
+          var scheme = (pref === 'light' || pref === 'dark')
+            ? pref
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-color-scheme', scheme);
+          document.documentElement.setAttribute('data-color-scheme-pref', pref);
+          document.documentElement.style.colorScheme = scheme;
+        } catch (e) {}
+      })();
+    </script>
     
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='vendor/jquery/jquery-ui.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='vendor/tagify/tagify.css') }}" />
@@ -18,6 +31,37 @@
     <script type="text/javascript" src="{{ url_for('static', filename='vendor/jquery/jquery.jeditable.mini.js') }}" charset="utf-8"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='vendor/tagify/tagify.min.js') }}" charset="utf-8"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='vendor/tagify/tagify.polyfills.min.js') }}" charset="utf-8"></script>
+    <script type="text/javascript" src="/static/js/never_cache/theme-manager.js" charset="utf-8"></script>
+    <script type="text/javascript">
+      (function() {
+        function updateMobileMode() {
+          var isMobile = false;
+          try {
+            if (window.top && window.top.innerWidth <= 768) {
+              isMobile = true;
+            } else if (window.parent && window.parent.innerWidth <= 768) {
+              isMobile = true;
+            }
+          } catch (e) {
+            if (window.innerWidth <= 768) {
+              isMobile = true;
+            }
+          }
+          if (isMobile) {
+            document.documentElement.classList.add('mobile-term-form');
+          } else {
+            document.documentElement.classList.remove('mobile-term-form');
+          }
+        }
+        updateMobileMode();
+        window.addEventListener('resize', updateMobileMode);
+        try {
+          if (window.top && window.top !== window) {
+            window.top.addEventListener('resize', updateMobileMode);
+          }
+        } catch(e) {}
+      })();
+    </script>
 
   </head>
 

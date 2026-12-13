@@ -327,7 +327,8 @@ div#read_pane_right {
     top: 0;
 }
 
-.read-pane-right-close-btn {
+.read-pane-right-close-btn,
+.read-pane-top-handle {
     display: none;
 }
 
@@ -1064,6 +1065,7 @@ div.code pre {
     height: 4px;
     width: 100%;
     cursor: row-resize;
+    z-index: 10;
 }
 
 .dictcontainer {
@@ -1671,14 +1673,13 @@ input[type="checkbox"][disabled] + label {
 }
 
 .dictframe {
-    display: none;
+    display: none !important;
     border: none;
     border-top: 3px solid #68ace0;
 }
 
-.dict-active {
-    display: block;
-
+.dictframe.dict-active {
+    display: block !important;
     width: 100%;
     height: 100%;
 }
@@ -2039,12 +2040,12 @@ input[name='status']:disabled + label {
         transition: transform 0.2s cubic-bezier(0.77,0.2,0.05,1.0), 
                     opacity 0.2s cubic-bezier(0.77,0.2,0.05,1.0);
         width: 100% !important;
-        height: 100vh !important; /* unset height set when player is sticky */
+        height: 64vh;
         bottom: 0;
         left: 0;
         opacity: 0;
-        /* for touch drag resize to work */
-        touch-action: none;
+        /* allow touch interactions and scrolling inside pane */
+        touch-action: auto;
     }
 
     #read_pane_right::after {

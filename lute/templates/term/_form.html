@@ -263,6 +263,35 @@
     // because this form is opened in a frame.
     window.parent.postMessage({ event: "LuteTermFormOpened" }, "*");
 
+    // Auto-colon formatting for parenthesized tags in #translation
+    const $trans = $('#translation');
+    $trans.on('paste', function(e) {
+      const el = this;
+      const current = el.value.trim();
+      const match = current.match(/^\(([^)]+)\)$/);
+      if (match) {
+        const pasted = (e.originalEvent || e).clipboardData?.getData('text/plain');
+        if (pasted && !pasted.trim().startsWith(':')) {
+          const selStart = el.selectionStart;
+          if (selStart >= current.length) {
+            e.preventDefault();
+            el.value = `${current}: ${pasted.trim()}`;
+            $(el).trigger('input').trigger('change');
+          }
+        }
+      }
+    });
+
+    $trans.on('blur', function() {
+      const el = this;
+      const val = el.value.trim();
+      const match = val.match(/^(\([^)]+\))\s+([^:].*)$/s);
+      if (match) {
+        el.value = `${match[1]}: ${match[2]}`;
+        $(el).trigger('input').trigger('change');
+      }
+    });
+
     enable_disable_sync_status_checkbox();
   });  // end $(document).ready
 

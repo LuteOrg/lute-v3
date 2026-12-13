@@ -386,16 +386,20 @@ function jumpToBookmark(oper) {
 
 window.addEventListener("keydown", function (e) {
   // console.log(e.code);
+  const tag = (e.target?.tagName || "").toUpperCase();
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.target?.isContentEditable) {
+    return;
+  }
+  const modal = document.getElementById("ai-global-settings-modal");
+  if (modal && modal.classList.contains("open")) {
+    return;
+  }
   if (e.code == "Space") {
     // prevent scrolling when space is pressed
     // and it seems this fixes the issue where there's flashing
     // where one keydown event continuously makes the button play and pause
     e.preventDefault();
     togglePlayPause();
-    // if (e.target == document.body) {
-    //   // prevent scrolling when space is pressed
-    //   e.preventDefault()
-    // };
   }
 });
 

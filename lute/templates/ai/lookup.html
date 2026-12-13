@@ -4,56 +4,161 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Dictionary - {{ term }}</title>
+  <script type="text/javascript">
+    (function() {
+      try {
+        var pref = localStorage.getItem('lute-color-scheme') || 'auto';
+        var scheme = (pref === 'light' || pref === 'dark')
+          ? pref
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-color-scheme', scheme);
+        document.documentElement.setAttribute('data-color-scheme-pref', pref);
+        document.documentElement.style.colorScheme = scheme;
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}" />
   <link rel="stylesheet" type="text/css" href="/theme/current" />
   <link rel="stylesheet" type="text/css" href="/theme/custom_styles" />
+  <script type="text/javascript" src="/static/js/never_cache/theme-manager.js" charset="utf-8"></script>
   <style id="ai-modal-global-styles">
     :root {
       --ai-bg: #1A1B1E;
       --ai-surface: #25262B;
       --ai-surface-hover: #2C2E33;
       --ai-border: #2C2E33;
+      --ai-border-strong: #5C5F66;
       --ai-text-main: #C1C2C5;
       --ai-text-heading: #FFFFFF;
       --ai-text-muted: #909296;
+      --ai-text-body: #F1F3F5;
+      --ai-text-sentence: #CED4DA;
       --ai-accent: #339AF0;
       --ai-accent-bg: rgba(51, 154, 240, 0.12);
+      --ai-accent-bg-hover: rgba(51, 154, 240, 0.20);
+      --ai-accent-border: rgba(51, 154, 240, 0.30);
       --ai-purple: #9775FA;
       --ai-purple-bg: rgba(151, 117, 250, 0.12);
+      --ai-purple-bg-hover: rgba(151, 117, 250, 0.25);
+      --ai-purple-border: rgba(151, 117, 250, 0.35);
       --ai-green: #51CF66;
       --ai-green-bg: rgba(81, 207, 102, 0.12);
+      --ai-green-border: rgba(81, 207, 102, 0.40);
+      --ai-btn-bg: rgba(255, 255, 255, 0.05);
+      --ai-btn-border: rgba(255, 255, 255, 0.12);
+      --ai-btn-hover-bg: rgba(255, 255, 255, 0.14);
+      --ai-btn-hover-border: rgba(255, 255, 255, 0.25);
+      --ai-chip-bg: rgba(255, 255, 255, 0.07);
+      --ai-chip-border: rgba(255, 255, 255, 0.12);
+      --ai-chip-text: #E9ECEF;
+      --ai-mark-bg: rgba(250, 176, 5, 0.25);
+      --ai-mark-text: #FFE066;
+      --ai-tooltip-bg: #141517;
+      --ai-tooltip-text: #FFFFFF;
+      --ai-tooltip-border: #373A40;
+      --ai-tooltip-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+      --ai-toast-bg: #25262B;
+      --ai-toast-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      --ai-skeleton-a: #25262B;
+      --ai-skeleton-b: #2C2E33;
+      --ai-error-bg: rgba(224, 49, 49, 0.10);
+      --ai-error-border: rgba(224, 49, 49, 0.30);
+      --ai-error-text: #FFA8A8;
+      --ai-on-accent: #FFFFFF;
+    }
+
+    html[data-color-scheme="light"] {
+      --ai-bg: #F8F9FA;
+      --ai-surface: #FFFFFF;
+      --ai-surface-hover: #F1F3F5;
+      --ai-border: #DEE2E6;
+      --ai-border-strong: #ADB5BD;
+      --ai-text-main: #343A40;
+      --ai-text-heading: #1A1B1E;
+      --ai-text-muted: #6C757D;
+      --ai-text-body: #1A1B1E;
+      --ai-text-sentence: #495057;
+      --ai-accent: #1971C2;
+      --ai-accent-bg: rgba(25, 113, 194, 0.10);
+      --ai-accent-bg-hover: rgba(25, 113, 194, 0.18);
+      --ai-accent-border: rgba(25, 113, 194, 0.32);
+      --ai-purple: #6741D9;
+      --ai-purple-bg: rgba(103, 65, 217, 0.09);
+      --ai-purple-bg-hover: rgba(103, 65, 217, 0.18);
+      --ai-purple-border: rgba(103, 65, 217, 0.32);
+      --ai-green: #2B8A3E;
+      --ai-green-bg: rgba(43, 138, 62, 0.10);
+      --ai-green-border: rgba(43, 138, 62, 0.35);
+      --ai-btn-bg: #F1F3F5;
+      --ai-btn-border: #DEE2E6;
+      --ai-btn-hover-bg: #E9ECEF;
+      --ai-btn-hover-border: #ADB5BD;
+      --ai-chip-bg: #F1F3F5;
+      --ai-chip-border: #DEE2E6;
+      --ai-chip-text: #212529;
+      --ai-mark-bg: rgba(252, 196, 25, 0.38);
+      --ai-mark-text: #1A1B1E;
+      --ai-tooltip-bg: #212529;
+      --ai-tooltip-text: #FFFFFF;
+      --ai-tooltip-border: #343A40;
+      --ai-tooltip-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+      --ai-toast-bg: #FFFFFF;
+      --ai-toast-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      --ai-skeleton-a: #E9ECEF;
+      --ai-skeleton-b: #F8F9FA;
+      --ai-error-bg: rgba(201, 42, 42, 0.08);
+      --ai-error-border: rgba(201, 42, 42, 0.30);
+      --ai-error-text: #C92A2A;
+      --ai-on-accent: #FFFFFF;
+    }
+
+    html {
+      margin: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
     }
 
     body {
-      margin: 0;
-      padding: 12px;
-      background-color: var(--surface-background, var(--ai-bg));
-      color: var(--text-color, var(--ai-text-main));
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 100% !important;
+      height: auto !important;
+      overflow-x: hidden !important;
+      overflow-y: visible !important;
+      touch-action: pan-y !important;
+      background-color: var(--ai-bg);
+      color: var(--ai-text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 13px;
       line-height: 1.45;
-      box-sizing: border-box;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
       -webkit-font-smoothing: antialiased;
     }
 
     .ai-container {
+      box-sizing: border-box !important;
+      padding: 10px 12px 50px 12px !important;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 600px;
+      gap: 8px;
+      max-width: 900px;
       margin: 0 auto;
+      word-break: break-word;
+      overflow-wrap: break-word;
       position: relative;
+      touch-action: pan-y !important;
     }
 
     /* Header & Badges */
     .ai-header {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-color, var(--ai-border));
+      gap: 4px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--ai-border);
+      margin-bottom: 0;
     }
 
     .ai-title-row {
@@ -61,6 +166,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .ai-term-header-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
     }
 
     .ai-term-name {
@@ -81,28 +194,80 @@
     .ai-header-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .ai-icon-btn {
       background: transparent;
-      border: 1px solid var(--border-color, var(--ai-border));
+      border: 1px solid var(--ai-border);
       color: var(--ai-text-muted);
-      border-radius: 4px;
-      padding: 4px 7px;
-      font-size: 13px;
+      border-radius: 5px;
+      padding: 0;
+      width: 28px;
+      height: 28px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: all 0.15s ease;
       touch-action: manipulation;
+      box-sizing: border-box;
+      flex-shrink: 0;
     }
 
     .ai-icon-btn:hover, .ai-icon-btn:active {
       color: var(--ai-text-heading);
       background: var(--ai-surface-hover);
-      border-color: #42454a;
+      border-color: var(--ai-border-strong);
+    }
+
+    .ai-audio-speaker-btn {
+      color: var(--ai-text-muted);
+      border: 1px solid var(--ai-border);
+      background: transparent;
+      border-radius: 5px;
+      padding: 0;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+
+    .ai-audio-speaker-btn:hover {
+      color: var(--ai-accent) !important;
+      border-color: var(--ai-accent) !important;
+      background: var(--ai-accent-bg) !important;
+    }
+
+    .ai-audio-speaker-btn.playing {
+      color: var(--ai-green) !important;
+      border-color: var(--ai-green) !important;
+      background: var(--ai-green-bg) !important;
+      animation: audioPulse 0.9s infinite alternate;
+    }
+
+    @keyframes audioPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.15); }
+    }
+
+    .ai-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      pointer-events: none;
     }
 
     .ai-badges {
@@ -126,38 +291,146 @@
     .ai-badge-pos {
       background: var(--ai-accent-bg);
       color: var(--ai-accent);
-      border: 1px solid rgba(51, 154, 240, 0.3);
+      border: 1px solid var(--ai-accent-border);
     }
 
     .ai-badge-lemma {
       background: var(--ai-purple-bg);
       color: var(--ai-purple);
-      border: 1px solid rgba(151, 117, 250, 0.3);
+      border: 1px solid var(--ai-purple-border);
+    }
+
+    button.ai-badge-lemma {
+      cursor: pointer;
+      border: 1px solid var(--ai-purple-border);
+      background: var(--ai-purple-bg);
+      color: var(--ai-purple);
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    button.ai-badge-lemma:hover {
+      background: var(--ai-purple-bg-hover);
+      border-color: var(--ai-purple);
+      color: var(--ai-text-heading);
+    }
+
+    button.ai-badge-lemma:active {
+      transform: scale(0.96);
     }
 
     .ai-badge-source {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--ai-btn-bg);
       color: var(--ai-text-muted);
       border: 1px solid var(--ai-border);
-      font-size: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: default;
+      transition: all 0.15s ease;
+      height: 28px;
+      padding: 0 8px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      flex-shrink: 0;
     }
 
-    /* Action Buttons Bar */
-    .ai-actions-bar {
+    .ai-badge-source.is-cached {
+      color: var(--ai-text-muted);
+      border-color: var(--ai-border);
+    }
+
+    .ai-badge-source.is-live {
+      color: var(--ai-purple);
+      border-color: var(--ai-purple-border);
+    }
+
+    .source-icon {
+      font-size: 11px;
+      line-height: 1;
+      margin-right: 3px;
+    }
+
+    .source-text {
+      display: inline;
+    }
+
+    /* Contextual Meaning Card with Corner Actions */
+    .ai-meaning-card {
+      position: relative;
+      min-height: 84px;
+    }
+
+    .ai-meaning-actions {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 2px;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      z-index: 5;
     }
 
+    .ai-card-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: 6px;
+      background: var(--ai-btn-bg);
+      border: 1px solid var(--ai-btn-border);
+      color: var(--ai-text-main);
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .ai-card-action-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .ai-card-action-btn:hover {
+      background: var(--ai-btn-hover-bg);
+      border-color: var(--ai-btn-hover-border);
+      color: var(--ai-text-heading);
+    }
+
+    .ai-card-action-btn:active {
+      background: var(--ai-btn-hover-bg);
+      color: var(--ai-text-heading);
+      transform: scale(0.92);
+    }
+
+    /* Standard Button (Fallback / Onboarding / Errors) */
     .ai-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 6px 11px;
+      gap: 6px;
+      padding: 7px 12px;
       border-radius: 6px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
@@ -167,25 +440,14 @@
     }
 
     .ai-btn-primary {
-      background: #228BE6;
-      color: #FFFFFF;
-      border-color: #1C7ED6;
+      background: var(--ai-surface);
+      color: var(--ai-text-heading);
+      border-color: var(--ai-border);
     }
 
-    .ai-btn-primary:active {
-      background: #1C7ED6;
-      transform: scale(0.98);
-    }
-
-    .ai-btn-success {
-      background: rgba(43, 138, 62, 0.25);
-      color: #69DB7C;
-      border-color: rgba(43, 138, 62, 0.5);
-    }
-
-    .ai-btn-success:active {
-      background: rgba(43, 138, 62, 0.45);
-      transform: scale(0.98);
+    .ai-btn-primary:hover, .ai-btn-primary:active {
+      background: var(--ai-surface-hover);
+      border-color: var(--ai-border-strong);
     }
 
     .ai-btn-secondary {
@@ -194,24 +456,49 @@
       border-color: var(--ai-border);
     }
 
-    .ai-btn-secondary:active {
-      background: #2C2E33;
+    .ai-btn-secondary:hover, .ai-btn-secondary:active {
+      background: var(--ai-surface-hover);
       color: var(--ai-text-main);
     }
 
-    /* Section Cards */
+    /* Android / Mihon Style Floating Tooltip */
+    .ai-tooltip-pill {
+      position: fixed;
+      background: var(--ai-tooltip-bg);
+      color: var(--ai-tooltip-text);
+      border: 1px solid var(--ai-tooltip-border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: var(--ai-tooltip-shadow);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 4px) scale(0.95);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 100000;
+      white-space: nowrap;
+    }
+
+    .ai-tooltip-pill.visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* Section Cards & Typography */
     .ai-card {
-      background: var(--surface, var(--ai-surface));
-      border: 1px solid var(--border-color, var(--ai-border));
+      background: var(--ai-surface);
+      border: 1px solid var(--ai-border);
       border-radius: 8px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .ai-card-title {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -222,53 +509,70 @@
     }
 
     .ai-card-content {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--ai-text-main);
       line-height: 1.45;
     }
 
     .ai-contextual-text {
       font-weight: 500;
-      color: #E9ECEF;
-      font-size: 13.5px;
+      color: var(--ai-text-body);
+      font-size: 15px;
+      line-height: 1.5;
+      padding-right: 42px;
+      min-height: 52px;
+      box-sizing: border-box;
     }
 
     .ai-translations-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
+      gap: 7px;
+      margin-top: 2px;
     }
 
     .ai-trans-chip {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      color: #E9ECEF;
+      background: var(--ai-chip-bg);
+      border: 1px solid var(--ai-chip-border);
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ai-chip-text);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      line-height: 1.3;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .ai-trans-chip:hover {
-      background: rgba(51, 154, 240, 0.2);
+      background: var(--ai-accent-bg-hover);
       border-color: var(--ai-accent);
+      color: var(--ai-text-heading);
+    }
+
+    .ai-trans-chip:active {
+      transform: scale(0.96);
     }
 
     .ai-sentence-box {
       font-style: italic;
-      color: #A6A7AB;
+      color: var(--ai-text-sentence);
       border-left: 3px solid var(--ai-purple);
-      padding-left: 8px;
+      padding-left: 10px;
       margin-top: 2px;
+      font-size: 14px;
+      line-height: 1.5;
     }
 
     .ai-sentence-box mark {
-      background: rgba(250, 176, 5, 0.25);
-      color: #FFE066;
+      background: var(--ai-mark-bg);
+      color: var(--ai-mark-text);
       padding: 1px 4px;
       border-radius: 3px;
       font-weight: 600;
@@ -276,13 +580,14 @@
     }
 
     .ai-notes-box {
-      font-size: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
       color: var(--ai-text-muted);
     }
 
     /* Skeleton Loading State */
     .ai-skeleton-block {
-      background: linear-gradient(90deg, #25262B 25%, #2C2E33 50%, #25262B 75%);
+      background: linear-gradient(90deg, var(--ai-skeleton-a) 25%, var(--ai-skeleton-b) 50%, var(--ai-skeleton-a) 75%);
       background-size: 200% 100%;
       animation: ai-pulse 1.4s infinite ease-in-out;
       border-radius: 4px;
@@ -305,8 +610,8 @@
 
     /* Onboarding Card (No Key) */
     .ai-onboarding-card {
-      background: var(--surface, var(--ai-surface));
-      border: 1px solid var(--border-color, var(--ai-border));
+      background: var(--ai-surface);
+      border: 1px solid var(--ai-border);
       border-radius: 8px;
       padding: 16px;
       display: flex;
@@ -317,160 +622,10 @@
     .ai-onboarding-title {
       font-size: 1.1rem;
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--ai-text-heading);
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    /* Global Full-Screen Settings Modal (Mounts over window.parent) */
-    .ai-settings-modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 999999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      box-sizing: border-box;
-    }
-
-    .ai-settings-modal.open {
-      display: flex !important;
-    }
-
-    .ai-settings-dialog {
-      background: #25262B;
-      border: 1px solid #373A40;
-      border-radius: 12px;
-      width: 100%;
-      max-width: 520px;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 20px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
-      color: #C1C2C5;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 13px;
-      line-height: 1.45;
-      overscroll-behavior: contain;
-    }
-
-    @media screen and (max-width: 768px) {
-      .ai-settings-dialog {
-        max-width: 95%;
-        max-height: 90vh;
-        padding: 16px;
-      }
-    }
-
-    .ai-settings-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #373A40;
-      padding-bottom: 12px;
-    }
-
-    .ai-settings-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ai-field-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ai-text-muted);
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .ai-input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .ai-text-input {
-      width: 100%;
-      background: #1A1B1E;
-      border: 1px solid #373A40;
-      border-radius: 6px;
-      padding: 8px 36px 8px 10px;
-      color: #FFFFFF;
-      font-size: 13px;
-      box-sizing: border-box;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .ai-text-input:focus {
-      border-color: var(--ai-accent);
-    }
-
-    .ai-toggle-eye {
-      position: absolute;
-      right: 8px;
-      background: transparent;
-      border: none;
-      color: var(--ai-text-muted);
-      cursor: pointer;
-      font-size: 14px;
-      padding: 4px;
-    }
-
-    .ai-select {
-      width: 100%;
-      background: #1A1B1E;
-      border: 1px solid #373A40;
-      border-radius: 6px;
-      padding: 8px 10px;
-      color: #FFFFFF;
-      font-size: 13px;
-      box-sizing: border-box;
-      outline: none;
-    }
-
-    .ai-textarea {
-      width: 100%;
-      background: #1A1B1E;
-      border: 1px solid #373A40;
-      border-radius: 6px;
-      padding: 8px 10px;
-      color: #C1C2C5;
-      font-family: monospace;
-      font-size: 11px;
-      line-height: 1.4;
-      resize: vertical;
-      min-height: 95px;
-      box-sizing: border-box;
-      outline: none;
-    }
-
-    .ai-settings-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      border-top: 1px solid #373A40;
-      padding-top: 12px;
-      margin-top: 4px;
     }
 
     /* Toast Notification */
@@ -478,14 +633,14 @@
       position: fixed;
       bottom: 12px;
       right: 12px;
-      background: #25262B;
-      color: #51CF66;
-      border: 1px solid rgba(81, 207, 102, 0.4);
+      background: var(--ai-toast-bg);
+      color: var(--ai-green);
+      border: 1px solid var(--ai-green-border);
       padding: 7px 14px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      box-shadow: var(--ai-toast-shadow);
       opacity: 0;
       pointer-events: none;
       transform: translateY(10px);
@@ -503,14 +658,169 @@
 
     /* Error View */
     .ai-error-box {
-      background: rgba(224, 49, 49, 0.1);
-      border: 1px solid rgba(224, 49, 49, 0.3);
-      color: #FFA8A8;
+      background: var(--ai-error-bg);
+      border: 1px solid var(--ai-error-border);
+      color: var(--ai-error-text);
       padding: 12px;
       border-radius: 8px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    /* Mobile Compact Layout */
+    @media (max-width: 600px) {
+      .ai-container {
+        padding: 8px 10px 40px 10px !important;
+        gap: 8px !important;
+      }
+
+      .ai-header {
+        gap: 5px !important;
+        padding-bottom: 6px !important;
+      }
+
+      .ai-title-row {
+        gap: 6px !important;
+      }
+
+      .ai-term-header-left {
+        gap: 6px !important;
+      }
+
+      .ai-term-name {
+        font-size: 1.25rem !important;
+        gap: 5px !important;
+      }
+
+      .ai-badges {
+        gap: 5px !important;
+      }
+
+      .ai-badge {
+        padding: 2px 6px !important;
+        font-size: 11px !important;
+      }
+
+      .ai-header-controls {
+        gap: 4px !important;
+        margin-left: auto !important;
+        flex-shrink: 0 !important;
+      }
+
+      .ai-icon-btn {
+        width: 28px !important;
+        height: 28px !important;
+        padding: 0 !important;
+      }
+
+      .ai-meaning-card {
+        min-height: 80px !important;
+      }
+
+      .ai-meaning-actions {
+        right: 6px !important;
+        bottom: 6px !important;
+        gap: 4px !important;
+      }
+
+      .ai-card-action-btn {
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        min-height: 30px !important;
+      }
+
+      .ai-card {
+        padding: 9px 11px !important;
+        gap: 5px !important;
+        border-radius: 8px !important;
+      }
+
+      .ai-card-title {
+        font-size: 11px !important;
+        margin-bottom: 2px !important;
+      }
+
+      .ai-card-content {
+        font-size: 14px !important;
+        line-height: 1.45 !important;
+      }
+
+      .ai-contextual-text {
+        font-size: 15px !important;
+        line-height: 1.5 !important;
+        padding-right: 38px !important;
+      }
+
+      .ai-translations-list {
+        gap: 6px !important;
+        margin-top: 2px !important;
+      }
+
+      .ai-trans-chip {
+        padding: 4px 9px !important;
+        font-size: 13px !important;
+      }
+
+      .ai-sentence-box {
+        font-size: 13.5px !important;
+        line-height: 1.45 !important;
+      }
+    }
+
+    /* Mobile-only compact source badge (applied on mobile viewports / touch devices) */
+    @media (max-width: 600px) and (pointer: coarse) {
+      .source-text {
+        display: none !important;
+      }
+
+      .source-icon {
+        margin-right: 0 !important;
+        font-size: 13px !important;
+        line-height: 1 !important;
+      }
+
+      .ai-badge-source {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 5px !important;
+        flex-shrink: 0 !important;
+        box-sizing: border-box !important;
+        cursor: default !important;
+      }
+    }
+
+    /* Programmatic mobile UI class override */
+    .is-mobile-ui .source-text {
+      display: none !important;
+    }
+
+    .is-mobile-ui .source-icon {
+      margin-right: 0 !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+    }
+
+    .is-mobile-ui .ai-badge-source {
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      min-height: 28px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 5px !important;
+      flex-shrink: 0 !important;
+      box-sizing: border-box !important;
+      cursor: default !important;
     }
   </style>
 </head>
@@ -520,33 +830,44 @@
     <!-- Header -->
     <div class="ai-header">
       <div class="ai-title-row">
-        <div class="ai-term-name">
-          <span class="ai-term-sparkle">✦</span>
-          <span id="display-term">{{ term }}</span>
+        <div class="ai-term-header-left">
+          <div class="ai-term-name">
+            <span class="ai-term-sparkle">✦</span>
+            <span id="display-term">{{ term }}</span>
+            <button type="button" class="ai-audio-speaker-btn" id="btn-term-audio" onclick="playTermAudio()" data-tooltip="Escuchar pronunciación" aria-label="Escuchar pronunciación">
+              <svg id="audio-icon-speaker" viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="ai-badges" id="header-badges">
+            <span class="ai-badge ai-badge-pos" id="badge-pos" style="display:none;"></span>
+            <button type="button" class="ai-badge ai-badge-lemma" id="btn-add-parent" onclick="addParent()" style="display:none;" data-tooltip="Add as Parent" aria-label="Add as Parent">
+              <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px;"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+              <span id="badge-lemma-text">Lemma</span>
+            </button>
+          </div>
         </div>
         <div class="ai-header-controls">
-          <span class="ai-badge ai-badge-source" id="badge-source">Gemini</span>
-          <button type="button" class="ai-icon-btn" id="btn-settings" onclick="openSettingsModal()" title="AI Dictionary Settings">
-            ⚙
+          <span class="ai-badge ai-badge-source" id="badge-source" data-tooltip="Source">
+            <span class="source-icon" id="badge-source-icon">✦</span>
+            <span class="source-text" id="badge-source-text">Gemini</span>
+          </span>
+          <button type="button" class="ai-icon-btn" id="btn-refresh" onclick="fetchDefinition(true)" data-tooltip="Re-query Gemini" aria-label="Re-query Gemini">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 4v6h-6"></path>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button type="button" class="ai-icon-btn" id="btn-settings" onclick="openSettingsModal()" data-tooltip="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
           </button>
         </div>
-      </div>
-
-      <div class="ai-badges" id="header-badges">
-        <span class="ai-badge ai-badge-pos" id="badge-pos" style="display:none;"></span>
-        <span class="ai-badge ai-badge-lemma" id="badge-lemma" style="display:none;"></span>
-      </div>
-
-      <div class="ai-actions-bar" id="actions-bar" style="display:none;">
-        <button type="button" class="ai-btn ai-btn-primary" id="btn-copy-trans" onclick="copyTranslation()">
-          + Copy to Translation
-        </button>
-        <button type="button" class="ai-btn ai-btn-success" id="btn-add-parent" onclick="addParent()" style="display:none;">
-          + Add as Parent
-        </button>
-        <button type="button" class="ai-btn ai-btn-secondary" id="btn-refresh" onclick="fetchDefinition(true)" title="Force re-query Gemini">
-          ↻ Re-query
-        </button>
       </div>
     </div>
 
@@ -580,25 +901,39 @@
     <!-- Results Container -->
     <div id="ai-results" style="display:none; flex-direction: column; gap: 10px;">
       <!-- Contextual Meaning -->
-      <div class="ai-card">
+      <div class="ai-card ai-meaning-card" id="card-context-meaning">
         <div class="ai-card-title">Contextual Meaning</div>
         <div class="ai-card-content ai-contextual-text" id="res-context-meaning"></div>
+        <div class="ai-meaning-actions" id="meaning-actions">
+          <button type="button" class="ai-card-action-btn" id="btn-new-sense" onclick="startNewSense()" style="display:none;" data-tooltip="Add New Meaning" aria-label="Add New Meaning">
+            <svg viewBox="0 0 24 24"><line x1="11" y1="6" x2="21" y2="6"></line><line x1="11" y1="12" x2="21" y2="12"></line><line x1="11" y1="18" x2="21" y2="18"></line><path d="M3 12h6"></path><path d="M6 9v6"></path></svg>
+          </button>
+          <button type="button" class="ai-card-action-btn" id="btn-copy-trans" onclick="copyTranslation()" data-tooltip="Copy to Translation" aria-label="Copy to Translation">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Translation Equivalents -->
-      <div class="ai-card">
-        <div class="ai-card-title">English Translations</div>
+      <!-- Translations (Native Language) -->
+      <div class="ai-card" id="card-translations" style="display:none;">
+        <div class="ai-card-title" id="title-translations">Translations</div>
         <div class="ai-card-content">
           <div class="ai-translations-list" id="res-translations-chips"></div>
         </div>
       </div>
 
-      <!-- Sentence Context -->
-      <div class="ai-card" id="card-sentence" style="display:none;">
-        <div class="ai-card-title">Sentence Context</div>
+      <!-- Synonyms (Target Language) -->
+      <div class="ai-card" id="card-synonyms" style="display:none;">
+        <div class="ai-card-title">Synonyms</div>
         <div class="ai-card-content">
-          <div class="ai-sentence-box" id="res-sentence-box"></div>
+          <div class="ai-translations-list" id="res-synonyms-chips"></div>
         </div>
+      </div>
+
+      <!-- Examples (Target Language) -->
+      <div class="ai-card" id="card-examples" style="display:none;">
+        <div class="ai-card-title">Examples</div>
+        <div class="ai-card-content" style="display: flex; flex-direction: column; gap: 8px;" id="res-examples-list"></div>
       </div>
 
       <!-- Grammatical / Nuance Notes -->
@@ -636,30 +971,66 @@
     const SENTENCE = {{ sentence | tojson }};
     const LANG_ID = {{ langid | tojson }};
     const LANG_NAME = {{ language_name | tojson }};
+    const NATIVE_LANG = {{ native_language | default('Spanish') | tojson }};
     let HAS_API_KEY = {{ has_api_key | tojson }};
+    const AUDIO_AUTOPLAY = {{ audio_autoplay | default(false) | tojson }};
+
+    let currentAudioObj = null;
+
+    async function playTermAudio() {
+      const btn = document.getElementById("btn-term-audio");
+      if (!TERM) return;
+      try {
+        if (btn) btn.classList.add("playing");
+        if (currentAudioObj) {
+          currentAudioObj.pause();
+          currentAudioObj.currentTime = 0;
+        }
+        const audioUrl = `/ai/api/audio?term=${encodeURIComponent(TERM)}&lang=${encodeURIComponent(LANG_NAME)}`;
+        currentAudioObj = new Audio(audioUrl);
+        currentAudioObj.onended = () => {
+          if (btn) btn.classList.remove("playing");
+        };
+        currentAudioObj.onerror = (e) => {
+          console.warn("Audio error:", e);
+          if (btn) btn.classList.remove("playing");
+        };
+        await currentAudioObj.play();
+      } catch (err) {
+        console.warn("Audio playback issue:", err);
+        if (btn) btn.classList.remove("playing");
+      }
+    }
+
+    if (AUDIO_AUTOPLAY && TERM) {
+      setTimeout(() => {
+        playTermAudio();
+      }, 150);
+    }
 
     let currentData = null;
     let defaultPrompt = "";
 
     function showToast(msg) {
-      const targetDoc = getTargetDocument();
-      let toast = targetDoc.getElementById("ai-toast");
-      if (!toast) {
-        toast = document.getElementById("ai-toast");
-      }
-      const txt = toast ? toast.querySelector("#toast-text") : null;
-      if (txt) txt.textContent = msg;
-      if (toast) {
-        toast.classList.add("show");
-        setTimeout(() => {
-          toast.classList.remove("show");
-        }, 2400);
-      }
+      let toast = document.getElementById("ai-toast");
+      try {
+        if (window.parent && window.parent.document && window.parent.document.getElementById("ai-toast")) {
+          toast = window.parent.document.getElementById("ai-toast");
+        }
+      } catch (e) {}
+      if (!toast) toast = document.getElementById("ai-toast");
+      if (!toast) return;
+
+      const txt = toast.querySelector("#toast-text") || toast;
+      txt.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
     }
 
     function togglePasswordVisibility(inputId, btn) {
-      const targetDoc = getTargetDocument();
-      const el = targetDoc.getElementById(inputId) || document.getElementById(inputId);
+      const el = document.getElementById(inputId);
       if (!el) return;
       if (el.type === "password") {
         el.type = "text";
@@ -670,13 +1041,14 @@
       }
     }
 
-    function renderSentenceWithHighlight(sentence, term) {
+    function renderSentenceWithHighlight(sentence, term, lemma) {
       if (!sentence) return "";
-      if (!term) return escapeHtml(sentence);
+      const wordsToHighlight = [term, lemma].filter(w => w && typeof w === 'string' && w.trim().length > 0);
+      if (wordsToHighlight.length === 0) return escapeHtml(sentence);
 
-      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(`(${escapedTerm})`, 'gi');
-      return escapeHtml(sentence).replace(regex, '<mark>$1</mark>');
+      const patterns = wordsToHighlight.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const regex = new RegExp(`\\b(${patterns.join('|')})\\b|(${patterns.join('|')})`, 'gi');
+      return escapeHtml(sentence).replace(regex, '<mark>$&</mark>');
     }
 
     function escapeHtml(str) {
@@ -685,13 +1057,236 @@
       return div.innerHTML;
     }
 
+    function formatTag(w) {
+      if (!w) return "";
+      let clean = String(w).trim().replace(/^["']|["']$/g, '').trim();
+      if (!clean) return "";
+      // If the string is in ALL CAPS and longer than 1 character, convert to lowercase first
+      if (clean === clean.toUpperCase() && clean.length > 1) {
+        clean = clean.toLowerCase();
+      }
+      // If the tag starts with 'to ' (infinitive English verb), keep 'to ' in lowercase
+      if (/^to\s+/i.test(clean)) {
+        return "to " + clean.slice(3).trim();
+      }
+      return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
+
+    function updateNewSenseBtnVisibility() {
+      const btn = document.getElementById("btn-new-sense");
+      if (!btn) return;
+      let transVal = "";
+      try {
+        const wordFrame = window.parent?.frames['wordframe'];
+        if (wordFrame && wordFrame.document) {
+          const transEl = wordFrame.document.getElementById('translation');
+          if (transEl) transVal = (transEl.value || "").trim();
+        }
+      } catch (e) {}
+
+      if (transVal.length > 0) {
+        btn.style.display = "inline-flex";
+        const matches = [...transVal.matchAll(/(?:^|\n)\s*(\d+)\./g)];
+        let nextNum = 2;
+        if (matches.length > 0) {
+          let maxNum = 1;
+          matches.forEach(m => {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          });
+          nextNum = maxNum + 1;
+        }
+        btn.setAttribute("data-tooltip", `Add New Meaning (${nextNum}.)`);
+        btn.setAttribute("aria-label", `Add New Meaning (${nextNum}.)`);
+      } else {
+        btn.style.display = "none";
+      }
+    }
+
+    function startNewSense() {
+      let transEl = null;
+      try {
+        const wordFrame = window.parent?.frames['wordframe'];
+        if (wordFrame && wordFrame.document) {
+          transEl = wordFrame.document.getElementById('translation');
+        }
+      } catch (e) {
+        console.warn("Could not access wordframe:", e);
+      }
+
+      if (!transEl) {
+        showToast("Could not access word form");
+        return;
+      }
+
+      let text = (transEl.value || "").trim();
+
+      if (!text) {
+        transEl.value = "1. ()";
+        showToast("Meaning 1 started");
+      } else {
+        const matches = [...text.matchAll(/(?:^|\n)\s*(\d+)\./g)];
+        if (matches.length === 0) {
+          transEl.value = `1. ${text}\n2. ()`;
+          showToast("Meaning 2 started");
+        } else {
+          let maxNum = 1;
+          matches.forEach(m => {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          });
+          const nextNum = maxNum + 1;
+          transEl.value = `${text}\n${nextNum}. ()`;
+          showToast(`Meaning ${nextNum} started`);
+        }
+      }
+
+      transEl.dispatchEvent(new Event('input', { bubbles: true }));
+      transEl.dispatchEvent(new Event('change', { bubbles: true }));
+      updateNewSenseBtnVisibility();
+    }
+
+    function insertTagIntoTranslation(rawWord) {
+      const word = formatTag(rawWord);
+      if (!word) return;
+
+      let transEl = null;
+      try {
+        const wordFrame = window.parent?.frames['wordframe'];
+        if (wordFrame && wordFrame.document) {
+          transEl = wordFrame.document.getElementById('translation');
+        }
+      } catch (e) {
+        console.warn("Could not access wordframe:", e);
+      }
+
+      if (!transEl) {
+        navigator.clipboard.writeText(word);
+        showToast(`Copied '${word}' to clipboard`);
+        return;
+      }
+
+      let current = (transEl.value || "").trim();
+      let lines = current.length > 0 ? current.split('\n') : [];
+      let targetIndex = lines.length > 0 ? lines.length - 1 : -1;
+      let targetLine = targetIndex >= 0 ? lines[targetIndex].trim() : "";
+
+      const match = targetLine.match(/^(\s*\d+\.\s*)?\(([^)]*)\)(.*)$/s);
+
+      if (match) {
+        const prefix = match[1] || "";
+        let tags = match[2].split(',').map(s => s.trim()).filter(Boolean);
+        const isDuplicate = tags.some(t => t.toLowerCase() === word.toLowerCase());
+        if (isDuplicate) {
+          showToast(`'${word}' is already in translation`);
+          return;
+        }
+        tags.push(word);
+        const newTags = `(${tags.join(', ')})`;
+
+        let rest = (match[3] || "").trim();
+        if (rest.startsWith(':')) {
+          rest = rest.substring(1).trim();
+        }
+
+        let newLine = "";
+        if (rest.length > 0) {
+          newLine = `${prefix}${newTags}: ${rest}`;
+        } else {
+          newLine = `${prefix}${newTags}`;
+        }
+        lines[targetIndex] = newLine;
+        transEl.value = lines.join('\n');
+      } else {
+        if (targetIndex >= 0 && targetLine.length > 0) {
+          const numMatch = targetLine.match(/^(\s*\d+\.\s*)(.*)$/);
+          if (numMatch) {
+            const prefix = numMatch[1];
+            const rest = numMatch[2].trim();
+            if (rest.length > 0) {
+              lines[targetIndex] = `${prefix}(${word}): ${rest}`;
+            } else {
+              lines[targetIndex] = `${prefix}(${word})`;
+            }
+          } else {
+            lines[targetIndex] = `(${word}): ${targetLine}`;
+          }
+          transEl.value = lines.join('\n');
+        } else {
+          transEl.value = `(${word})`;
+        }
+      }
+
+      transEl.dispatchEvent(new Event('input', { bubbles: true }));
+      transEl.dispatchEvent(new Event('change', { bubbles: true }));
+      updateNewSenseBtnVisibility();
+      showToast(`Added '${word}' to translation`);
+    }
+
+    function copyTranslation() {
+      if (!currentData) return;
+      const def = currentData.contextual_meaning || currentData.definition || "";
+      if (!def) return;
+
+      let transEl = null;
+      try {
+        const wordFrame = window.parent?.frames['wordframe'];
+        if (wordFrame && wordFrame.document) {
+          transEl = wordFrame.document.getElementById('translation');
+        }
+      } catch (e) {
+        console.warn("DOM copy to translation failed:", e);
+      }
+
+      if (!transEl) {
+        navigator.clipboard.writeText(def);
+        showToast(`Copied definition to clipboard`);
+        return;
+      }
+
+      const current = (transEl.value || '').trim();
+      let lines = current.length > 0 ? current.split('\n') : [];
+      let targetIndex = lines.length > 0 ? lines.length - 1 : -1;
+      let targetLine = targetIndex >= 0 ? lines[targetIndex].trim() : "";
+
+      const match = targetLine.match(/^(\s*\d+\.\s*)?\(([^)]*)\)(.*)$/s);
+      if (match) {
+        const prefix = match[1] || "";
+        const tags = match[2].trim();
+        let newLine = "";
+        if (tags.length > 0) {
+          newLine = `${prefix}(${tags}): ${def.trim()}`;
+        } else {
+          newLine = `${prefix}${def.trim()}`;
+        }
+        lines[targetIndex] = newLine;
+        transEl.value = lines.join('\n');
+      } else {
+        if (targetIndex >= 0 && targetLine.length > 0) {
+          const numMatch = targetLine.match(/^(\s*\d+\.\s*)(.*)$/);
+          if (numMatch) {
+            lines[targetIndex] = `${numMatch[1]}${def.trim()}`;
+          } else {
+            lines[targetIndex] = def.trim();
+          }
+          transEl.value = lines.join('\n');
+        } else {
+          transEl.value = def.trim();
+        }
+      }
+
+      transEl.dispatchEvent(new Event('input', { bubbles: true }));
+      transEl.dispatchEvent(new Event('change', { bubbles: true }));
+      updateNewSenseBtnVisibility();
+      showToast(`Updated translation`);
+    }
+
     async function fetchDefinition(forceRefresh = false) {
       if (!HAS_API_KEY) {
         document.getElementById("ai-skeleton").style.display = "none";
         document.getElementById("ai-results").style.display = "none";
         document.getElementById("ai-error").style.display = "none";
         document.getElementById("ai-onboarding").style.display = "flex";
-        document.getElementById("actions-bar").style.display = "none";
         return;
       }
 
@@ -701,7 +1296,6 @@
       document.getElementById("ai-skeleton").style.display = "flex";
       document.getElementById("ai-results").style.display = "none";
       document.getElementById("ai-error").style.display = "none";
-      document.getElementById("actions-bar").style.display = "none";
 
       try {
         const resp = await fetch("/ai/api/lookup", {
@@ -739,7 +1333,7 @@
     function displayResults(data) {
       document.getElementById("ai-skeleton").style.display = "none";
       document.getElementById("ai-results").style.display = "flex";
-      document.getElementById("actions-bar").style.display = "flex";
+      updateNewSenseBtnVisibility();
 
       // Badges
       const posBadge = document.getElementById("badge-pos");
@@ -750,59 +1344,117 @@
         posBadge.style.display = "none";
       }
 
-      const lemmaBadge = document.getElementById("badge-lemma");
       const addParentBtn = document.getElementById("btn-add-parent");
+      const lemmaText = document.getElementById("badge-lemma-text");
       if (data.lemma && data.lemma.toLowerCase() !== TERM.toLowerCase()) {
-        lemmaBadge.textContent = "Lemma: " + data.lemma;
-        lemmaBadge.style.display = "inline-flex";
-        addParentBtn.style.display = "inline-flex";
-        addParentBtn.textContent = `+ Add '${data.lemma}' as Parent`;
+        if (lemmaText) lemmaText.textContent = "Base: " + data.lemma;
+        if (addParentBtn) {
+          addParentBtn.style.display = "inline-flex";
+          addParentBtn.setAttribute("data-tooltip", `Add '${data.lemma}' as Parent`);
+          addParentBtn.setAttribute("aria-label", `Add '${data.lemma}' as Parent`);
+        }
       } else {
-        lemmaBadge.style.display = "none";
-        addParentBtn.style.display = "none";
+        if (addParentBtn) addParentBtn.style.display = "none";
       }
 
       const sourceBadge = document.getElementById("badge-source");
+      const sourceIcon = document.getElementById("badge-source-icon");
+      const sourceText = document.getElementById("badge-source-text");
       if (data._cached) {
-        sourceBadge.textContent = "✦ Cached";
-        sourceBadge.title = "Loaded from local SQLite cache";
+        if (sourceText) sourceText.textContent = "Cached";
+        if (sourceIcon) sourceIcon.textContent = "✦";
+        if (sourceBadge) {
+          sourceBadge.className = "ai-badge ai-badge-source is-cached";
+          sourceBadge.setAttribute("data-tooltip", "✦ Cached (Loaded from local database)");
+        }
       } else {
-        sourceBadge.textContent = "✦ Gemini";
-        sourceBadge.title = "Live generation from Google Gemini";
+        if (sourceText) sourceText.textContent = "Gemini";
+        if (sourceIcon) sourceIcon.textContent = "✦";
+        if (sourceBadge) {
+          sourceBadge.className = "ai-badge ai-badge-source is-live";
+          sourceBadge.setAttribute("data-tooltip", "✦ Gemini (Live generation)");
+        }
       }
 
-      // Contextual meaning
+      // 1. Contextual meaning (Target Language)
       document.getElementById("res-context-meaning").textContent = data.contextual_meaning || data.definition || "(No definition generated)";
 
-      // Translation chips
-      const chipsContainer = document.getElementById("res-translations-chips");
-      chipsContainer.innerHTML = "";
-      const transStr = data.short_translation || data.translation || "";
-      const chips = transStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
-      if (chips.length > 0) {
-        chips.forEach(chip => {
+      // 2. Translations (Native Language)
+      const titleTrans = document.getElementById("title-translations");
+      const nativeLabel = NATIVE_LANG ? `${NATIVE_LANG} Translations` : "Translations";
+      if (titleTrans) titleTrans.textContent = nativeLabel;
+
+      const transCard = document.getElementById("card-translations");
+      const transChipsContainer = document.getElementById("res-translations-chips");
+      transChipsContainer.innerHTML = "";
+      let transList = data.translations;
+      if (!transList && data.short_translation) {
+        transList = data.short_translation.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if (typeof transList === 'string') {
+        transList = transList.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if (Array.isArray(transList) && transList.length > 0) {
+        transList.forEach(rawWord => {
+          const formatted = formatTag(rawWord);
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "ai-trans-chip";
-          btn.innerHTML = `<span>+</span> <span>${escapeHtml(chip)}</span>`;
-          btn.title = `Click to copy '${chip}' into translation`;
-          btn.onclick = () => insertSpecificTranslation(chip);
-          chipsContainer.appendChild(btn);
+          btn.innerHTML = `<span>+</span> <span>${escapeHtml(formatted)}</span>`;
+          btn.title = `Click to add '(${formatted})' into translation`;
+          btn.onclick = () => insertTagIntoTranslation(formatted);
+          transChipsContainer.appendChild(btn);
         });
+        transCard.style.display = "flex";
       } else {
-        chipsContainer.textContent = transStr || "(None)";
+        transCard.style.display = "none";
       }
 
-      // Sentence context
-      const sentCard = document.getElementById("card-sentence");
-      if (SENTENCE && SENTENCE.trim().length > 0) {
-        sentCard.style.display = "flex";
-        document.getElementById("res-sentence-box").innerHTML = renderSentenceWithHighlight(SENTENCE, TERM);
+      // 3. Synonyms (Target Language)
+      const synCard = document.getElementById("card-synonyms");
+      const synChipsContainer = document.getElementById("res-synonyms-chips");
+      synChipsContainer.innerHTML = "";
+      let synList = data.synonyms;
+      if (typeof synList === 'string') {
+        synList = synList.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if (Array.isArray(synList) && synList.length > 0) {
+        synList.forEach(rawWord => {
+          const formatted = formatTag(rawWord);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ai-trans-chip";
+          btn.innerHTML = `<span>+</span> <span>${escapeHtml(formatted)}</span>`;
+          btn.title = `Click to add '(${formatted})' into translation`;
+          btn.onclick = () => insertTagIntoTranslation(formatted);
+          synChipsContainer.appendChild(btn);
+        });
+        synCard.style.display = "flex";
       } else {
-        sentCard.style.display = "none";
+        synCard.style.display = "none";
       }
 
-      // Notes
+      // 4. Examples (Target Language)
+      const exCard = document.getElementById("card-examples");
+      const exListContainer = document.getElementById("res-examples-list");
+      exListContainer.innerHTML = "";
+      let exList = data.examples;
+      if (typeof exList === 'string') {
+        exList = [exList];
+      }
+      if (Array.isArray(exList) && exList.length > 0) {
+        exList.forEach(exSentence => {
+          const div = document.createElement("div");
+          div.className = "ai-sentence-box";
+          div.innerHTML = renderSentenceWithHighlight(exSentence, TERM, data.lemma);
+          exListContainer.appendChild(div);
+        });
+        exCard.style.display = "flex";
+      } else {
+        exCard.style.display = "none";
+      }
+
+      // 5. Notes (Target Language)
       const notesCard = document.getElementById("card-notes");
       if (data.notes && data.notes.trim().length > 0) {
         notesCard.style.display = "flex";
@@ -810,42 +1462,6 @@
       } else {
         notesCard.style.display = "none";
       }
-    }
-
-    function insertSpecificTranslation(textToInsert) {
-      try {
-        const wordFrame = window.parent?.frames['wordframe'];
-        if (wordFrame && wordFrame.document) {
-          const transEl = wordFrame.document.getElementById('translation');
-          if (transEl) {
-            const current = transEl.value ? transEl.value.trim() : '';
-            if (current.length > 0) {
-              const parts = current.split(';').map(p => p.trim());
-              if (!parts.includes(textToInsert)) {
-                transEl.value = current + '; ' + textToInsert;
-              }
-            } else {
-              transEl.value = textToInsert;
-            }
-            transEl.dispatchEvent(new Event('input', { bubbles: true }));
-            transEl.dispatchEvent(new Event('change', { bubbles: true }));
-            showToast(`Added '${textToInsert}' to translation`);
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn("DOM copy to translation failed:", e);
-      }
-
-      navigator.clipboard.writeText(textToInsert);
-      showToast(`Copied '${textToInsert}' to clipboard`);
-    }
-
-    function copyTranslation() {
-      if (!currentData) return;
-      const textToCopy = currentData.short_translation || currentData.translation || currentData.contextual_meaning || currentData.definition;
-      if (!textToCopy) return;
-      insertSpecificTranslation(textToCopy);
     }
 
     function addParent() {
@@ -878,251 +1494,181 @@
     }
 
     /* =========================================================================
-       GLOBAL FULL-SCREEN SETTINGS MODAL (Attached to window.parent document)
+       GLOBAL SETTINGS MODAL DELEGATION TO PARENT WINDOW
        ========================================================================= */
 
-    function getTargetDocument() {
-      try {
-        if (window.parent && window.parent.document && window.parent.document.body) {
-          return window.parent.document;
-        }
-      } catch (e) {
-        console.warn("Could not access parent document:", e);
+    function openSettingsModal() {
+      if (window.parent && typeof window.parent.openAiSettingsModal === "function") {
+        window.parent.openAiSettingsModal();
+      } else {
+        alert("Settings can be accessed from the main reading window.");
       }
-      return document;
     }
 
-    function ensureGlobalModalDOM() {
-      const targetDoc = getTargetDocument();
-
-      // 1. Inject styles into target document head if not present
-      if (!targetDoc.getElementById("ai-modal-global-styles-injected")) {
-        const styleEl = targetDoc.createElement("style");
-        styleEl.id = "ai-modal-global-styles-injected";
-        const srcStyles = document.getElementById("ai-modal-global-styles");
-        styleEl.textContent = srcStyles ? srcStyles.textContent : "";
-        targetDoc.head.appendChild(styleEl);
+    // Listen for settings update or cache clear messages from parent
+    window.addEventListener("message", (event) => {
+      if (!event.data) return;
+      if (event.data.type === "ai_settings_saved") {
+        showToast("Settings updated!");
+        HAS_API_KEY = true;
+        fetchDefinition(true);
+      } else if (event.data.type === "ai_cache_cleared") {
+        showToast("Cache cleared!");
       }
+    });
 
-      // 2. Inject modal into target document body if not present
-      let modal = targetDoc.getElementById("ai-global-settings-modal");
-      if (!modal) {
-        modal = targetDoc.createElement("div");
-        modal.id = "ai-global-settings-modal";
-        modal.className = "ai-settings-modal";
-        modal.innerHTML = `
-          <div class="ai-settings-dialog" onclick="event.stopPropagation()">
-            <div class="ai-settings-header">
-              <div class="ai-settings-title">⚙ AI Dictionary Settings</div>
-              <button type="button" class="ai-icon-btn" id="ai-modal-close-btn" title="Close">✕</button>
-            </div>
+    /* =========================================================================
+       TOOLTIP SYSTEM (DESKTOP HOVER + MOBILE TOUCH LONG-PRESS)
+       ========================================================================= */
 
-            <!-- API Key -->
-            <div>
-              <label class="ai-field-label" for="settings-api-key">Gemini API Key</label>
-              <div class="ai-input-wrapper">
-                <input type="password" id="settings-api-key" class="ai-text-input" placeholder="Paste your Gemini API key (AIzaSy...)" autocomplete="off" />
-                <button type="button" class="ai-toggle-eye" id="settings-eye-btn" title="Show/Hide">👁</button>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
-                <span style="font-size: 11px; color: #909296;">Stored locally in <code>ai_cache.db</code>.</span>
-                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: #339AF0; text-decoration: none;">
-                  Get free key ↗
-                </a>
-              </div>
-            </div>
+    let tooltipTimeout = null;
+    let isLongPress = false;
+    let tooltipEl = null;
+    let activeTarget = null;
 
-            <!-- Model Selection -->
-            <div>
-              <label class="ai-field-label" for="settings-model-select">Gemini Model</label>
-              <select id="settings-model-select" class="ai-select">
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default)</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                <option value="custom">Custom Model...</option>
-              </select>
-              <input type="text" id="settings-custom-model" class="ai-text-input" placeholder="e.g. gemini-1.5-pro" style="display: none; margin-top: 6px;" />
-            </div>
+    function setupTooltips() {
+      tooltipEl = document.createElement("div");
+      tooltipEl.id = "ai-floating-tooltip";
+      tooltipEl.className = "ai-tooltip-pill";
+      document.body.appendChild(tooltipEl);
 
-            <!-- System Prompt -->
-            <div>
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
-                <label class="ai-field-label" style="margin-bottom: 0;" for="settings-prompt">System Prompt</label>
-                <button type="button" id="settings-reset-prompt-btn" style="background: none; border: none; color: #339AF0; font-size: 11px; cursor: pointer; padding: 0;">
-                  Reset to Default
-                </button>
-              </div>
-              <textarea id="settings-prompt" class="ai-textarea" spellcheck="false"></textarea>
-            </div>
+      // Desktop Hover
+      document.addEventListener("mouseover", (e) => {
+        const target = e.target.closest("[data-tooltip]");
+        if (target) {
+          activeTarget = target;
+          showTooltip(target);
+        }
+      });
 
-            <!-- Local Cache Stats & Clear -->
-            <div style="background: #1A1B1E; border: 1px solid #373A40; border-radius: 6px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-              <div>
-                <div style="font-size: 12px; font-weight: 600; color: #FFFFFF;">Local Cache Database</div>
-                <div style="font-size: 11.5px; color: #909296; margin-top: 2px;">
-                  <span id="settings-cache-count">0</span> definitions cached &bull; <strong id="settings-cache-size" style="color: #9775FA;">0 B</strong>
-                </div>
-              </div>
-              <button type="button" class="ai-btn ai-btn-secondary" id="settings-clear-cache-btn" style="font-size: 11px; padding: 5px 9px;">
-                Clear Cache
-              </button>
-            </div>
+      document.addEventListener("mouseout", (e) => {
+        const target = e.target.closest("[data-tooltip]");
+        if (target && target === activeTarget) {
+          activeTarget = null;
+          hideTooltip();
+        }
+      });
 
-            <!-- Footer Buttons -->
-            <div class="ai-settings-footer">
-              <button type="button" class="ai-btn ai-btn-secondary" id="ai-modal-cancel-btn">Cancel</button>
-              <button type="button" class="ai-btn ai-btn-primary" id="ai-modal-save-btn">Save Changes</button>
-            </div>
-          </div>
-        `;
-
-        // Backdrop click
-        modal.addEventListener("click", () => closeSettingsModal());
-
-        // Buttons listeners
-        modal.querySelector("#ai-modal-close-btn").addEventListener("click", () => closeSettingsModal());
-        modal.querySelector("#ai-modal-cancel-btn").addEventListener("click", () => closeSettingsModal());
-        modal.querySelector("#ai-modal-save-btn").addEventListener("click", () => saveSettingsAction());
-        modal.querySelector("#settings-reset-prompt-btn").addEventListener("click", () => resetPromptAction());
-        modal.querySelector("#settings-clear-cache-btn").addEventListener("click", () => clearCacheAction());
-
-        // Eye toggle
-        const eyeBtn = modal.querySelector("#settings-eye-btn");
-        eyeBtn.addEventListener("click", () => togglePasswordVisibility("settings-api-key", eyeBtn));
-
-        // Model select change
-        const modelSelect = modal.querySelector("#settings-model-select");
-        const customInput = modal.querySelector("#settings-custom-model");
-        modelSelect.addEventListener("change", (e) => {
-          if (e.target.value === "custom") {
-            customInput.style.display = "block";
-          } else {
-            customInput.style.display = "none";
+      // Mobile Touch Long-Press (Mihon / Android Style)
+      let startX = 0, startY = 0;
+      document.addEventListener("touchstart", (e) => {
+        const target = e.target.closest("[data-tooltip]");
+        if (!target) return;
+        activeTarget = target;
+        isLongPress = false;
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        clearTimeout(tooltipTimeout);
+        tooltipTimeout = setTimeout(() => {
+          isLongPress = true;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch(err) {}
           }
-        });
+          showTooltip(target);
+        }, 350);
+      }, { passive: true });
 
-        targetDoc.body.appendChild(modal);
-      }
-
-      return modal;
-    }
-
-    async function openSettingsModal() {
-      const modal = ensureGlobalModalDOM();
-      const targetDoc = getTargetDocument();
-
-      try {
-        const resp = await fetch("/ai/api/settings");
-        const s = await resp.json();
-
-        const keyInput = targetDoc.getElementById("settings-api-key");
-        keyInput.value = s.api_key_masked || "";
-
-        defaultPrompt = s.default_system_prompt || "";
-        targetDoc.getElementById("settings-prompt").value = s.system_prompt || defaultPrompt;
-
-        const modelSelect = targetDoc.getElementById("settings-model-select");
-        const customModelInput = targetDoc.getElementById("settings-custom-model");
-        const stdModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-
-        if (stdModels.includes(s.model_name)) {
-          modelSelect.value = s.model_name;
-          customModelInput.style.display = "none";
-        } else {
-          modelSelect.value = "custom";
-          customModelInput.style.display = "block";
-          customModelInput.value = s.model_name || "";
+      document.addEventListener("touchmove", (e) => {
+        if (!activeTarget) return;
+        const touch = e.touches[0];
+        if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
+          clearTimeout(tooltipTimeout);
+          hideTooltip();
+          activeTarget = null;
         }
+      }, { passive: true });
 
-        targetDoc.getElementById("settings-cache-count").textContent = s.cache_count || 0;
-        targetDoc.getElementById("settings-cache-size").textContent = s.cache_size || "0 B";
-
-        modal.classList.add("open");
-      } catch (e) {
-        console.error("Failed to load settings:", e);
-        alert("Failed to load settings: " + e.message);
-      }
-    }
-
-    function closeSettingsModal() {
-      const targetDoc = getTargetDocument();
-      const modal = targetDoc.getElementById("ai-global-settings-modal");
-      if (modal) {
-        modal.classList.remove("open");
-      }
-    }
-
-    function resetPromptAction() {
-      if (defaultPrompt) {
-        const targetDoc = getTargetDocument();
-        const pInput = targetDoc.getElementById("settings-prompt");
-        if (pInput) {
-          pInput.value = defaultPrompt;
-          showToast("Restored default prompt");
+      document.addEventListener("touchend", (e) => {
+        clearTimeout(tooltipTimeout);
+        if (isLongPress) {
+          e.preventDefault();
+          setTimeout(hideTooltip, 1200);
+          isLongPress = false;
         }
-      }
-    }
+        activeTarget = null;
+      });
 
-    async function saveSettingsAction() {
-      const targetDoc = getTargetDocument();
-      const keyVal = (targetDoc.getElementById("settings-api-key")?.value || "").trim();
-      const modelSelect = targetDoc.getElementById("settings-model-select")?.value || "gemini-3.5-flash-lite";
-      const customModelVal = (targetDoc.getElementById("settings-custom-model")?.value || "").trim();
-      const modelName = modelSelect === "custom" ? customModelVal : modelSelect;
-      const promptVal = (targetDoc.getElementById("settings-prompt")?.value || "").trim();
+      document.addEventListener("touchcancel", () => {
+        clearTimeout(tooltipTimeout);
+        hideTooltip();
+        activeTarget = null;
+      });
 
-      const payload = {
-        model_name: modelName,
-        system_prompt: promptVal
-      };
-
-      if (!keyVal.startsWith("••••")) {
-        payload.gemini_api_key = keyVal;
-      }
-
-      try {
-        const resp = await fetch("/ai/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const res = await resp.json();
-        if (resp.ok) {
-          closeSettingsModal();
-          showToast("Settings updated!");
-          if (payload.gemini_api_key !== undefined) {
-            HAS_API_KEY = Boolean(payload.gemini_api_key);
-          }
-          fetchDefinition(true);
-        } else {
-          alert("Error: " + (res.message || "Failed to save settings"));
+      document.addEventListener("contextmenu", (e) => {
+        if (e.target.closest("[data-tooltip]")) {
+          e.preventDefault();
         }
-      } catch (e) {
-        alert("Network error: " + e.message);
+      });
+
+      // Tap on status badge shows tooltip briefly
+      document.addEventListener("click", (e) => {
+        const badge = e.target.closest("#badge-source");
+        if (badge) {
+          showTooltip(badge);
+          setTimeout(hideTooltip, 2200);
+        }
+      });
+    }
+
+    function showTooltip(el) {
+      if (!tooltipEl) return;
+      const text = el.getAttribute("data-tooltip");
+      if (!text) return;
+
+      tooltipEl.textContent = text;
+      tooltipEl.classList.add("visible");
+
+      const rect = el.getBoundingClientRect();
+      const tipRect = tooltipEl.getBoundingClientRect();
+
+      let top = rect.top - tipRect.height - 6;
+      if (top < 6) {
+        top = rect.bottom + 6;
+      }
+
+      let left = rect.left + (rect.width / 2);
+      const halfTip = tipRect.width / 2;
+      if (left - halfTip < 8) {
+        left = halfTip + 8;
+      } else if (left + halfTip > window.innerWidth - 8) {
+        left = window.innerWidth - 8 - halfTip;
+      }
+
+      tooltipEl.style.top = `${top}px`;
+      tooltipEl.style.left = `${left}px`;
+    }
+
+    function hideTooltip() {
+      if (tooltipEl) {
+        tooltipEl.classList.remove("visible");
       }
     }
 
-    async function clearCacheAction() {
-      if (!confirm("Are you sure you want to clear all cached definitions?")) return;
-      try {
-        const resp = await fetch("/ai/api/clear_cache", { method: "POST" });
-        const res = await resp.json();
-        if (resp.ok) {
-          const targetDoc = getTargetDocument();
-          const countEl = targetDoc.getElementById("settings-cache-count");
-          const sizeEl = targetDoc.getElementById("settings-cache-size");
-          if (countEl) countEl.textContent = "0";
-          if (sizeEl) sizeEl.textContent = res.cache_size || "0 B";
-          showToast("Cache cleared!");
-        }
-      } catch (e) {
-        alert("Error clearing cache: " + e.message);
+    function checkDeviceMode() {
+      const isMobilePhone = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+                            (window.screen && window.screen.width <= 768) ||
+                            (window.top && window.top.innerWidth <= 768) ||
+                            (window.parent && window.parent.innerWidth <= 768);
+      if (isMobilePhone) {
+        document.documentElement.classList.add("is-mobile-ui");
+      } else {
+        document.documentElement.classList.remove("is-mobile-ui");
       }
     }
+    checkDeviceMode();
 
     // Auto-fetch on load
     window.addEventListener("DOMContentLoaded", () => {
+      checkDeviceMode();
+      setupTooltips();
       fetchDefinition(false);
+    });
+
+    window.addEventListener("focus", updateNewSenseBtnVisibility);
+    document.addEventListener("mouseenter", updateNewSenseBtnVisibility);
+    window.addEventListener("resize", () => {
+      checkDeviceMode();
     });
   </script>
 </body>

@@ -100,7 +100,7 @@
     <p>
       <span
         id="footerMarkRestAsKnownNextPage"
-        style="cursor: pointer; color: #4CBB17;"
+        style="cursor: pointer; color: var(--success, #4CBB17);"
         onclick="handle_page_done(true, 1)"
         title="Mark rest as known, mark page as read, then go to next page">
         &#x2714;
@@ -119,7 +119,7 @@
       <p>
         <span
           id="footerMarkRestAsKnown"
-          style="cursor: pointer; color: #4CBB17;"
+          style="cursor: pointer; color: var(--success, #4CBB17);"
           onclick="handle_page_done(true, 0)"
           title="Mark rest as known, mark page as read">
           &#x2714;
@@ -157,6 +157,9 @@
 </div>
 
 <div id="read_pane_right">
+  <div id="read_pane_top_handle" class="read-pane-top-handle" title="Drag to move, tap to expand/collapse">
+    <div class="sheet-handle-pill"></div>
+  </div>
   <button class="read-pane-right-close-btn" onclick="closeRightPane()" title="Close pane"></button>
   <div class="wordframecontainer">
   <iframe
@@ -233,10 +236,14 @@
 
   let _close_slide_in_menu_on_click_away = function(event) {
     const tgt = event.target;
+    if (tgt.closest("#ai-global-settings-modal"))
+      return;
     if (!tgt.closest("#reading_menu") && !tgt.closest(".hamburger-btn"))
       closeMenu();
-    if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.classList.contains("textitem")) {
-      closeRightPane();
+    if (mediaTablet.matches) {
+      if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.closest(".textitem") && !tgt.closest(".word")) {
+        closeRightPane();
+      }
     }
   };
 
@@ -244,28 +251,22 @@
     if (event.data.event === "LuteTermFormOpened") {
       LookupButton.TERM_FORM_CONTAINER = wordFrame.contentDocument.getElementById("term-form-container");
       loadDictionaries();
-    }
 
-    if (event.data.event === "LuteTermFormOpened" && mediaTablet.matches) {
-      readPaneRight.classList.add("open-dict");
-      btmMarginCont.classList.add("open-dict");
+      if (mediaTablet.matches) {
+        readPaneRight.classList.add("open-dict");
+        btmMarginCont.classList.add("open-dict");
 
-      const isMobilePhone = window.matchMedia("(max-width: 768px)").matches;
-      if (isMobilePhone) {
-        document.querySelector("#read_pane_right.open-dict").style.transform = "translateY(36%)";
+        readPaneRight.style.setProperty("height", "64vh", "important");
+        readPaneRight.style.setProperty("transform", "translateY(0)", "important");
+        readPaneRight.style.opacity = "1";
+
+        // Sometimes there's an unnecessary text scroll when clicking on
+        // a word. Return to the previous scroll position
+        window.scrollTo(0, scrollY);
       } else {
-        const viewportHeight = document.documentElement.clientHeight;
-        const mousePosPercent = mouseY / viewportHeight * 100;
-        const dict_transform = `translateY(${Math.round(mousePosPercent) + 10}%)`;
-        document.querySelector("#read_pane_right.open-dict").style.transform = dict_transform;
-        const mt = `calc(${viewportHeight - mouseY + 70}px - var(--player-height))`;
-        document.querySelector(".open-dict.btm-margin-container").style.marginTop = mt;
+        readPaneRight.style.removeProperty("transform");
+        readPaneRight.style.removeProperty("opacity");
       }
-      readPaneRight.style.opacity = "1";
-
-      // Sometimes there's an unnecessary text scroll when clicking on
-      // a word. Return to the previous scroll position
-      window.scrollTo(0, scrollY);
     }
 
     // When term form posts data (either updating or deleting terms),
@@ -519,10 +520,15 @@
   }
 
   function closeRightPane() {
+      if (!mediaTablet.matches) {
+        readPaneRight.style.removeProperty("transform");
+        readPaneRight.style.removeProperty("opacity");
+        return;
+      }
       readPaneRight.classList.remove("open-dict");
       btmMarginCont.classList.remove("open-dict");
       btmMarginCont.style.removeProperty("margin-top");
-      readPaneRight.style.removeProperty("transform");
+      readPaneRight.style.transform = "translateY(105%)";
       readPaneRight.style.removeProperty("opacity");
   }
 

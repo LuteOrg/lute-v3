@@ -93,7 +93,7 @@ const _isUserUsingMobile = () => {
   // The original method in the SO post had width, height < 768,
   // but that broke playwright tests which opens a smaller browser window.
   if (!isMobile) {
-    isMobile = (window.screen < 980);
+    isMobile = (window.matchMedia("(max-width: 980px)").matches || (window.screen && window.screen.width < 980));
   }
 
   // Disabling this check - see https://stackoverflow.com/a/4819886/1695066
@@ -195,8 +195,28 @@ function _show_wordframe_url(url) {
 }
 
 function show_term_edit_form(el) {
+  try {
+    const sentEl = el.closest('.textsentence');
+    if (sentEl && sentEl.length) {
+      const s = (sentEl.text() || "").trim();
+      window.LUTE_ACTIVE_SENTENCE = s;
+      if (window.top && window.top !== window) {
+        window.top.LUTE_ACTIVE_SENTENCE = s;
+      }
+    }
+  } catch (e) {
+    console.warn("Could not record active sentence:", e);
+  }
+
   const wid = parseInt(el.data('wid'));
-  _show_wordframe_url(`/read/edit_term/${wid}`);
+  if (!isNaN(wid) && wid > 0) {
+    _show_wordframe_url(`/read/edit_term/${wid}`);
+  } else {
+    const lid = parseInt(el.data('lang-id')) || (typeof LookupButton !== "undefined" && LookupButton.LANG_ID) || 1;
+    const text = (el.data('text') || el.text()).trim().replace(/\u200b/g, '');
+    const sendtext = encodeURIComponent(text.replace(/\//g, "LUTESLASH"));
+    _show_wordframe_url(`/read/termform/${lid}/${sendtext}`);
+  }
 }
 
 function show_bulk_term_edit_form(count_of_terms) {
@@ -239,6 +259,18 @@ function _hide_term_edit_form() {
 function show_multiword_term_edit_form(selected) {
   if (selected.length == 0)
     return;
+  try {
+    const sentEl = selected.eq(0).closest('.textsentence');
+    if (sentEl && sentEl.length) {
+      const s = (sentEl.text() || "").trim();
+      window.LUTE_ACTIVE_SENTENCE = s;
+      if (window.top && window.top !== window) {
+        window.top.LUTE_ACTIVE_SENTENCE = s;
+      }
+    }
+  } catch (e) {
+    console.warn("Could not record active sentence:", e);
+  }
   const textparts = selected.toArray().map((el) => $(el).text());
   const text = textparts.join('').trim();
   if (text == "")
@@ -540,6 +572,8 @@ function touch_ended(e) {
   }
   else if (is_double_click) {
     _double_tap(el);
+    _last_touched_element_id = this_id;
+    el.addClass('kwordmarked');
   }
   else {
     _single_tap(el);
@@ -567,6 +601,7 @@ function _double_tap(el, e) {
   // console.log('double tap');
   $(".ui-tooltip").css("display", "none");
   clear_newmultiterm_elements();
+  el.addClass('kwordmarked');
   show_term_edit_form(el);
 }
 
@@ -576,23 +611,21 @@ function _double_tap(el, e) {
 function _single_tap(el, e) {
   clear_newmultiterm_elements();
 
-  const term_is_status_0 = (el.data("status-class") == "status0");
-  if (!term_is_status_0) {
-    return;
-  }
-
   const _tap_sets_status = () => {
     const s = localStorage.getItem('tap_sets_status');
     return (s === "true");
-  }
+  };
 
   if (_tap_sets_status()) {
-    el.addClass('kwordmarked');
-    update_status_for_marked_elements(1);
+    const term_is_status_0 = (el.data("status-class") == "status0");
+    if (term_is_status_0) {
+      el.addClass('kwordmarked');
+      update_status_for_marked_elements(1);
+      return;
+    }
   }
-  else {
-    show_term_edit_form(el);
-  }
+
+  show_term_edit_form(el);
 }
 
 
@@ -1012,6 +1045,16 @@ function _lang_is_left_to_right() {
 
 
 function handle_keydown (e) {
+  // Never intercept keys when typing in an input, textarea, select, or if a modal is open
+  const tag = (e.target?.tagName || "").toUpperCase();
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.target?.isContentEditable) {
+    return;
+  }
+  const modal = document.getElementById("ai-global-settings-modal");
+  if (modal && modal.classList.contains("open")) {
+    return;
+  }
+
   if ($('span.word').length == 0) {
     return; // Nothing to do.
   }

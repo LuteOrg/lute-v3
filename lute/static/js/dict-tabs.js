@@ -20,6 +20,7 @@ class LookupButton {
       const f = document.createElement("iframe");
       f.name = name;
       f.src = "about:blank";
+      f.setAttribute("scrolling", "auto");
       f.classList.add("dictframe");
       return f;
     };
@@ -48,13 +49,21 @@ class LookupButton {
     this.is_active = false;
     this.btn.classList.remove("dict-btn-active");
     this.frame.classList.remove("dict-active");
+    this.frame.style.removeProperty("display");
   }
 
   activate() {
-    DictButton.all.forEach(button => button.deactivate());
+    LookupButton.all.forEach(button => button.deactivate());
     this.is_active = true;
     this.btn.classList.add("dict-btn-active");
     this.frame.classList.add("dict-active");
+    this.frame.style.removeProperty("display");
+    try {
+      this.frame.focus();
+      if (this.frame.contentWindow) {
+        this.frame.contentWindow.focus();
+      }
+    } catch(e) {}
   }
 
 };
@@ -104,18 +113,37 @@ class AILookupButton extends GeneralLookupButton {
       // Extract current context sentence from reader DOM
       let sentence = "";
       try {
-        let markedWord = null;
-        if (window.parent && window.parent.document) {
-          markedWord = window.parent.document.querySelector('.kwordmarked');
-        }
-        if (!markedWord) {
-          markedWord = document.querySelector('.kwordmarked');
-        }
-        if (markedWord) {
-          const sentEl = markedWord.closest('.textsentence');
-          if (sentEl) {
-            sentence = sentEl.innerText || "";
+        const docs = [];
+        try {
+          if (window.top && window.top.document) docs.push(window.top.document);
+        } catch (e) {}
+        try {
+          if (window.parent && window.parent.document && !docs.includes(window.parent.document)) {
+            docs.push(window.parent.document);
           }
+        } catch (e) {}
+        if (!docs.includes(document)) {
+          docs.push(document);
+        }
+
+        for (const doc of docs) {
+          const markedWord = doc.querySelector('.kwordmarked') || doc.querySelector('.wordhover');
+          if (markedWord) {
+            const sentEl = markedWord.closest('.textsentence');
+            if (sentEl) {
+              const txt = (sentEl.innerText || "").trim();
+              if (txt) {
+                sentence = txt;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!sentence) {
+          try {
+            sentence = (window.LUTE_ACTIVE_SENTENCE || window.parent?.LUTE_ACTIVE_SENTENCE || window.top?.LUTE_ACTIVE_SENTENCE || "").trim();
+          } catch (e) {}
         }
       } catch (e) {
         console.warn("Could not extract sentence context:", e);
@@ -225,11 +253,20 @@ class DictButton extends LookupButton {
     }
     catch(err) {}
 
-    this.btn.textContent = this.label;
+    this.btn.textContent = "";
+    if (fimg != null) {
+      this.btn.appendChild(fimg);
+    } else {
+      const fallbackIcon = document.createElement("span");
+      fallbackIcon.classList.add("dict-btn-fallback-icon");
+      fallbackIcon.textContent = (this.label.length >= 2 ? this.label.substring(0, 2).toUpperCase() : "D");
+      this.btn.appendChild(fallbackIcon);
+    }
 
-    // Must prepend after the textContent is set, or it is overwritten/lost.
-    if (fimg != null)
-      this.btn.prepend(fimg);
+    const labelSpan = document.createElement("span");
+    labelSpan.classList.add("dict-btn-label");
+    labelSpan.textContent = this.label;
+    this.btn.appendChild(labelSpan);
 
     this.btn.setAttribute("title", this.label);
 

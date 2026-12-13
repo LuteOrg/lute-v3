@@ -261,6 +261,26 @@ def _add_base_routes(app, app_config):
         ] = "no-store, no-cache, must-revalidate, max-age=0"
         return response
 
+    @app.route("/manifest.json")
+    @app.route("/static/manifest.json")
+    def manifest():
+        """Serve PWA manifest."""
+        response = make_response(send_from_directory("static", "manifest.json"))
+        response.headers["Content-Type"] = "application/manifest+json"
+        response.headers[
+            "Cache-Control"
+        ] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
+
+    @app.route("/sw.js")
+    def service_worker():
+        """Serve PWA Service Worker from root scope."""
+        response = make_response(send_from_directory("static", "sw.js"))
+        response.headers["Content-Type"] = "application/javascript"
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.errorhandler(500)
     def _internal_server_error(e):  # pylint: disable=unused-argument
         """
@@ -316,6 +336,7 @@ def _create_app(app_config, extra_config):
         # ref https://stackoverflow.com/questions/5207160/
         #   what-is-a-csrf-token-what-is-its-importance-and-how-does-it-work
         "WTF_CSRF_ENABLED": False,
+        "TEMPLATES_AUTO_RELOAD": True,
     }
 
     final_config = {**config, **extra_config}

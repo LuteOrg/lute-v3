@@ -12,11 +12,28 @@
   {% endif %}
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon-57x57.png') }}" />
-  <link rel="apple-touch-icon" sizes="72x72" href="{{ url_for('static', filename='img/apple-touch-icon-72x72.png') }}" />
-  <link rel="apple-touch-icon" sizes="114x114" href="{{ url_for('static', filename='img/apple-touch-icon-114x114.png') }}" />
-  <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='img/apple-touch-startup.png') }}" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a1b1e"/>
+  <script type="text/javascript">
+    (function() {
+      try {
+        var pref = localStorage.getItem('lute-color-scheme') || 'auto';
+        var scheme = (pref === 'light' || pref === 'dark')
+          ? pref
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-color-scheme', scheme);
+        document.documentElement.setAttribute('data-color-scheme-pref', pref);
+        document.documentElement.style.colorScheme = scheme;
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Lute"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon-192.png') }}"/>
+  <link rel="apple-touch-icon" sizes="192x192" href="{{ url_for('static', filename='img/icon-192.png') }}"/>
+  <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='img/icon-512.png') }}"/>
     
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='vendor/jquery/jquery-ui.css') }}" />
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='vendor/tagify/tagify.css') }}" />
@@ -45,10 +62,61 @@
   <script type="text/javascript" src="/static/js/never_cache/lute-popups.js" charset="utf-8"></script>
   <script type="text/javascript" src="/static/js/never_cache/lute.js" charset="utf-8"></script>
   <script type="text/javascript" src="/static/js/never_cache/lute-anki.js" charset="utf-8"></script>
+  <script type="text/javascript" src="/static/js/never_cache/theme-manager.js" charset="utf-8"></script>
+  <script type="text/javascript">
+    (function() {
+      function updateMobileMode() {
+        if (window.innerWidth <= 768) {
+          document.documentElement.classList.add('mobile-term-form');
+        } else {
+          document.documentElement.classList.remove('mobile-term-form');
+        }
+      }
+      updateMobileMode();
+      window.addEventListener('resize', updateMobileMode);
+    })();
+  </script>
 
   <script type="text/javascript">
     const LUTE_USER_SETTINGS = {{ user_settings | safe }}
     const LUTE_USER_HOTKEYS = {{ user_hotkeys | safe }}
+  </script>
+  <script type="text/javascript">
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .catch(function() {
+            return navigator.serviceWorker.register('/static/sw.js');
+          })
+          .catch(function(err) {
+            console.debug('ServiceWorker notice:', err);
+          });
+      });
+    }
+  </script>
+  <script type="text/javascript">
+    (function() {
+      // Lock orientation strictly to portrait on mobile/PWA devices
+      function lockPortraitOrientation() {
+        try {
+          if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
+            window.screen.orientation.lock('portrait').catch(function() {
+              // Ignore if browser restricts lock outside of fullscreen/standalone
+            });
+          }
+        } catch (e) {
+          // Ignore platforms without Screen Orientation API
+        }
+      }
+      lockPortraitOrientation();
+      window.addEventListener('load', lockPortraitOrientation);
+      document.addEventListener('touchstart', lockPortraitOrientation, { passive: true });
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') {
+          lockPortraitOrientation();
+        }
+      });
+    })();
   </script>
 </head>
 <body>
@@ -80,6 +148,22 @@
         <button id="header-search-btn" class="header-search-btn" type="button" title="Search"></button>
         <input type="search" id="header-search-input" class="header-search-input" placeholder="Search..." autocomplete="off" />
       </div>
+      <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" title="Switch Light / Dark mode" aria-label="Switch Light / Dark mode" onclick="window.LuteTheme && window.LuteTheme.toggle()">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
     </div>
     <div class="menu">
       {% if not hide_homelink %}
@@ -152,6 +236,9 @@
   {% block body %}{% endblock %}
 
 </div>
+
+{% include 'ai/_settings_modal.html' %}
+
 </body>
 
 <script>

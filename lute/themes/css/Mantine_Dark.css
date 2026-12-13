@@ -1,17 +1,53 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-/* Global Variables */
+/* Global Variables (Dark Default - Pixel-Identical) */
 :root, body {
     --bg-color: #1a1b1e;
     --surface: #25262b;
+    --surface-elevated: #2c2e33;
+    --surface-hover: #2c2e33;
+    --surface-glass: rgba(26, 27, 30, 0.95);
+    --surface-glass-strong: rgba(26, 27, 30, 0.96);
     --border: #373A40;
+    --border-subtle: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.25);
     --text-main: #C1C2C5;
     --text-bright: #FFFFFF;
+    --text-muted: #909296;
+    --text-subtle: #a6a7ad;
+    --text-disabled: rgba(255, 255, 255, 0.25);
     --font-color: #E0E0E0 !important;
     --primary: #339af0;
     --primary-hover: #1c7ed6;
+    --primary-soft: rgba(51, 154, 240, 0.12);
+    --primary-soft-hover: rgba(51, 154, 240, 0.20);
+    --primary-border: rgba(51, 154, 240, 0.40);
+    --ai-purple: #9775fa;
+    --ai-purple-bright: #b197fc;
+    --ai-purple-soft: rgba(151, 117, 250, 0.15);
+    --ai-purple-soft-hover: rgba(151, 117, 250, 0.25);
+    --danger: #f03e3e;
+    --danger-soft: rgba(240, 62, 62, 0.15);
+    --danger-border: rgba(240, 62, 62, 0.40);
+    --success: #40c057;
+    --success-soft: rgba(64, 192, 87, 0.15);
+    --success-border: rgba(64, 192, 87, 0.60);
+
+    --hover-tint-xs: rgba(255, 255, 255, 0.02);
+    --hover-tint-sm: rgba(255, 255, 255, 0.05);
+    --hover-tint: rgba(255, 255, 255, 0.08);
+    --hover-tint-md: rgba(255, 255, 255, 0.12);
+    --hover-tint-lg: rgba(255, 255, 255, 0.20);
+    --track-bg: rgba(255, 255, 255, 0.12);
+    --thumb-bg: #ffffff;
+    --scrollbar-thumb: #4a4d53;
+    --scrollbar-thumb-hover: #6a6d73;
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.30);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.65);
 
     --status-0-color: #4dabf7;  /* blue for unknown */
+    --status-0-bg: transparent;
     --status-1-color: #f03e3e;  /* red */
     --status-2-color: #f59f00;  /* orange */
     --status-3-color: #fcc419;  /* yellow */
@@ -19,10 +55,113 @@
     --status-5-color: #40c057;  /* green */
     --status-98-color: #f03e3e; /* ignored */
     --status-99-color: #40c057; /* well known */
-    
+
+    --status-1-bg: rgba(240, 62, 62, 0.35);
+    --status-2-bg: rgba(245, 159, 0, 0.25);
+    --status-3-bg: rgba(252, 196, 25, 0.15);
+    --status-4-bg: rgba(140, 226, 0, 0.15);
+    --status-5-bg: rgba(64, 192, 87, 0.15);
+    --status-text: #ffffff;
+    --selection-bg: rgba(51, 154, 240, 0.45);
+    --selection-text: #ffffff;
+
+    --icon-filter: brightness(0) invert(1);
+    --icon-filter-muted: brightness(0) invert(1) opacity(0.85);
+    --icon-filter-gear: invert(1) brightness(0.9);
+    --icon-filter-gear-hover: invert(1) brightness(1);
+
+    --tag-bg-token: #2C2E33;
+    --tag-hover-token: #373A40;
+    --tag-placeholder: #909296;
+    --tag-placeholder-focus: #5c5f66;
+
+    --modal-backdrop: rgba(0, 0, 0, 0.75);
+
     background-color: var(--bg-color) !important;
     color: var(--text-main) !important;
     font-family: 'Poppins', sans-serif !important;
+}
+
+/* Global Variables (Light Mode - Mantine Light Palette) */
+html[data-color-scheme="light"],
+html[data-color-scheme="light"] body {
+    --bg-color: #F8F9FA;
+    --surface: #FFFFFF;
+    --surface-elevated: #F1F3F5;
+    --surface-hover: #F1F3F5;
+    --surface-glass: rgba(255, 255, 255, 0.94);
+    --surface-glass-strong: rgba(255, 255, 255, 0.97);
+    --border: #DEE2E6;
+    --border-subtle: #E9ECEF;
+    --border-strong: #ADB5BD;
+    --text-main: #343A40;
+    --text-bright: #1A1B1E;
+    --text-muted: #6C757D;
+    --text-subtle: #495057;
+    --text-disabled: #ADB5BD;
+    --font-color: #1A1B1E !important;
+    --primary: #1971C2;
+    --primary-hover: #1864AB;
+    --primary-soft: rgba(25, 113, 194, 0.10);
+    --primary-soft-hover: rgba(25, 113, 194, 0.18);
+    --primary-border: rgba(25, 113, 194, 0.35);
+    --ai-purple: #6741D9;
+    --ai-purple-bright: #5F3DC4;
+    --ai-purple-soft: rgba(103, 65, 217, 0.09);
+    --ai-purple-soft-hover: rgba(103, 65, 217, 0.16);
+    --danger: #C92A2A;
+    --danger-soft: rgba(201, 42, 42, 0.10);
+    --danger-border: rgba(201, 42, 42, 0.35);
+    --success: #2B8A3E;
+    --success-soft: rgba(43, 138, 62, 0.12);
+    --success-border: rgba(43, 138, 62, 0.45);
+
+    --hover-tint-xs: rgba(0, 0, 0, 0.025);
+    --hover-tint-sm: rgba(0, 0, 0, 0.04);
+    --hover-tint: rgba(0, 0, 0, 0.06);
+    --hover-tint-md: rgba(0, 0, 0, 0.10);
+    --hover-tint-lg: rgba(0, 0, 0, 0.15);
+    --track-bg: #DEE2E6;
+    --thumb-bg: #1971C2;
+    --scrollbar-thumb: #CED4DA;
+    --scrollbar-thumb-hover: #ADB5BD;
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --shadow-lg: 0 10px 32px rgba(15, 23, 42, 0.16);
+
+    --status-0-color: #1971C2;
+    --status-0-bg: rgba(25, 113, 194, 0.08);
+    --status-1-color: #C92A2A;
+    --status-2-color: #D9480F;
+    --status-3-color: #B08900;
+    --status-4-color: #5C940D;
+    --status-5-color: #2B8A3E;
+    --status-98-color: #C92A2A;
+    --status-99-color: #2B8A3E;
+
+    --status-1-bg: rgba(240, 62, 62, 0.22);
+    --status-2-bg: rgba(245, 159, 0, 0.24);
+    --status-3-bg: rgba(252, 196, 25, 0.30);
+    --status-4-bg: rgba(130, 201, 30, 0.24);
+    --status-5-bg: rgba(64, 192, 87, 0.22);
+    --status-text: #1A1B1E;
+    --selection-bg: rgba(25, 113, 194, 0.24);
+    --selection-text: #1A1B1E;
+
+    --icon-filter: brightness(0) opacity(0.80);
+    --icon-filter-muted: brightness(0) opacity(0.68);
+    --icon-filter-gear: brightness(0) opacity(0.72);
+    --icon-filter-gear-hover: brightness(0) opacity(1);
+
+    --tag-bg-token: #E9ECEF;
+    --tag-hover-token: #DEE2E6;
+    --tag-placeholder: #868E96;
+    --tag-placeholder-focus: #ADB5BD;
+
+    --modal-backdrop: rgba(15, 23, 42, 0.45);
+
+    background-color: var(--bg-color) !important;
+    color: var(--text-main) !important;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -73,7 +212,7 @@ div.dt-container .dt-length select {
 }
 
 #datatables_config_toggle {
-    filter: invert(1) brightness(0.9) !important;
+    filter: var(--icon-filter-gear) !important;
     opacity: 0.8 !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
@@ -81,7 +220,7 @@ div.dt-container .dt-length select {
 }
 
 #datatables_config_toggle:hover {
-    filter: invert(1) brightness(1) !important;
+    filter: var(--icon-filter-gear-hover) !important;
     opacity: 1 !important;
 }
 
@@ -102,7 +241,7 @@ div.dt-container .dt-length select {
 #datatables_config_items button.dt-button,
 div.dt-buttons > .dt-button,
 button.buttons-colvis {
-    background-color: rgba(255, 255, 255, 0.06) !important;
+    background-color: var(--hover-tint) !important;
     border: 1px solid var(--border) !important;
     color: var(--text-bright) !important;
     border-radius: 6px !important;
@@ -116,9 +255,9 @@ button.buttons-colvis {
 #datatables_config_items button.dt-button:hover,
 div.dt-buttons > .dt-button:hover,
 button.buttons-colvis:hover {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+    background-color: var(--hover-tint-md) !important;
     color: var(--primary) !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
+    border-color: var(--border-strong) !important;
 }
 
 /* ================================================================
@@ -133,7 +272,7 @@ div.dt-button-collection {
     padding: 6px !important;
     width: auto !important;
     min-width: 180px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: var(--shadow-md) !important;
     z-index: 2002 !important;
     display: flex !important;
     flex-direction: column !important;
@@ -171,13 +310,13 @@ div.dt-button-collection .dt-button {
 }
 
 div.dt-button-collection .dt-button:hover {
-    background-color: rgba(255, 255, 255, 0.06) !important;
+    background-color: var(--hover-tint) !important;
     color: var(--primary) !important;
 }
 
 /* Active column item (currently visible in the table) */
 div.dt-button-collection .dt-button.dt-button-active {
-    background-color: rgba(51, 154, 240, 0.12) !important;
+    background-color: var(--primary-soft) !important;
     color: var(--text-bright) !important;
 }
 
@@ -225,7 +364,7 @@ div.dataTables_paginate .paginate_button {
 /* Pagination buttons hover */
 div.dt-container .dt-paging .dt-paging-button:hover,
 div.dataTables_paginate .paginate_button:hover {
-    background-color: rgba(255, 255, 255, 0.08) !important;
+    background-color: var(--hover-tint) !important;
     border: 1px solid var(--border) !important;
     color: var(--text-bright) !important;
 }
@@ -240,7 +379,7 @@ div.dataTables_paginate .paginate_button.current:hover {
     border: 1px solid var(--primary) !important;
     color: var(--text-bright) !important;
     font-weight: 600 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: var(--shadow-sm) !important;
 }
 
 /* Disabled buttons (e.g. arrows when on first/last page) */
@@ -251,7 +390,7 @@ div.dataTables_paginate .paginate_button.disabled,
 div.dataTables_paginate .paginate_button.disabled:hover,
 div.dataTables_paginate .paginate_button.disabled:active {
     cursor: default !important;
-    color: rgba(255, 255, 255, 0.25) !important;
+    color: var(--text-disabled) !important;
     border-color: transparent !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -288,7 +427,7 @@ div.dataTables_paginate .ellipsis {
     background-color: var(--surface) !important;
     border-bottom: 1px solid var(--border) !important;
     padding: 10px 30px !important;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2) !important;
+    box-shadow: var(--shadow-sm) !important;
     height: 60px !important;
 }
 .header { display: flex !important; align-items: center !important; gap: 15px !important; }
@@ -310,7 +449,7 @@ ul.sub-menu {
     border: 1px solid var(--border) !important;
     border-radius: 8px !important;
     padding: 8px 0 !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--shadow-md) !important;
     z-index: 1000 !important;
     list-style: none !important;
     text-transform: none !important;
@@ -365,7 +504,7 @@ ul.sub-menu li a {
 }
 
 ul.sub-menu li a:hover {
-    background-color: rgba(255, 255, 255, 0.06) !important;
+    background-color: var(--hover-tint) !important;
     color: var(--primary) !important;
 }
 
@@ -387,7 +526,7 @@ table.dataTable thead th {
     font-weight: 600 !important;
 }
 table.dataTable tbody tr { border-bottom: 1px solid var(--border) !important; }
-table.dataTable tbody tr:hover { background-color: rgba(255,255,255,0.02) !important; }
+table.dataTable tbody tr:hover { background-color: var(--hover-tint-xs) !important; }
 table.dataTable tbody td { padding: 15px !important; color: var(--text-main) !important; }
 table.dataTable tbody td a { color: var(--primary) !important; font-weight: 500 !important; }
 
@@ -402,21 +541,21 @@ div#read_pane_left div#thetext {
     max-width: none !important;
     margin: 0 auto !important;
 }
-span.status0 { color: var(--status-0-color) !important; border-bottom: none !important; background: transparent !important;}
-span.status1 { background-color: rgba(240, 62, 62, 0.35) !important; color: #fff !important; }
-span.status2 { background-color: rgba(245, 159, 0, 0.25) !important; color: #fff !important; }
-span.status3 { background-color: rgba(252, 196, 25, 0.15) !important; color: #fff !important; }
-span.status4 { background-color: rgba(140, 226, 0, 0.15) !important; color: #fff !important; }
-span.status5 { background-color: rgba(64, 192, 87, 0.15) !important; color: #fff !important; }
+span.status0 { color: var(--status-0-color) !important; border-bottom: none !important; background-color: var(--status-0-bg) !important; border-radius: 2px !important; }
+span.status1 { background-color: var(--status-1-bg) !important; color: var(--status-text) !important; }
+span.status2 { background-color: var(--status-2-bg) !important; color: var(--status-text) !important; }
+span.status3 { background-color: var(--status-3-bg) !important; color: var(--status-text) !important; }
+span.status4 { background-color: var(--status-4-bg) !important; color: var(--status-text) !important; }
+span.status5 { background-color: var(--status-5-bg) !important; color: var(--status-text) !important; }
 
 /* Text Selection & Multi-Word Selection Overhaul (Dark Mode) */
 ::selection {
-    background-color: rgba(51, 154, 240, 0.45) !important;
-    color: #FFFFFF !important;
+    background-color: var(--selection-bg) !important;
+    color: var(--selection-text) !important;
 }
 ::-moz-selection {
-    background-color: rgba(51, 154, 240, 0.45) !important;
-    color: #FFFFFF !important;
+    background-color: var(--selection-bg) !important;
+    color: var(--selection-text) !important;
 }
 
 /* Multi-word drag selection in reading pane (replaces glaring yellow) */
@@ -424,15 +563,15 @@ span.status5 { background-color: rgba(64, 192, 87, 0.15) !important; color: #fff
 span.newmultiterm,
 span.textitem.newmultiterm,
 span[class*="status"].newmultiterm {
-    background-color: rgba(51, 154, 240, 0.45) !important;
-    color: #FFFFFF !important;
+    background-color: var(--selection-bg) !important;
+    color: var(--selection-text) !important;
     border-radius: 2px !important;
 }
 
 /* Flash text copy highlight (replaces glaring yellow) */
 span.flashtextcopy {
-    background-color: rgba(51, 154, 240, 0.5) !important;
-    color: #FFFFFF !important;
+    background-color: var(--selection-bg) !important;
+    color: var(--selection-text) !important;
     border-radius: 2px !important;
 }
 
@@ -445,7 +584,7 @@ span.wordhover {
 .kwordmarked,
 span.kwordmarked {
     border-bottom: 2px solid var(--primary) !important;
-    background-color: rgba(51, 154, 240, 0.18) !important;
+    background-color: var(--primary-soft-hover) !important;
     border-radius: 2px !important;
 }
 
@@ -484,7 +623,7 @@ div#read_pane_left div#thetext {
 }
 
 .text-options-btn-container:hover, .reading-menu-item:hover, .dict-menu-item:hover {
-    background-color: rgba(255, 255, 255, 0.05) !important;
+    background-color: var(--hover-tint-sm) !important;
     color: var(--primary) !important;
 }
 
@@ -519,7 +658,7 @@ div#read_pane_left div#thetext {
 }
 
 .word:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: var(--track-bg) !important;
     cursor: pointer !important;
     border-radius: 4px;
 }
@@ -540,19 +679,19 @@ input:focus, select:focus, textarea:focus {
 /* Audio Player */
 .audio-player-container {
   --audio-color-1: var(--primary) !important;
-  --audio-color-2: #f03e3e !important;
+  --audio-color-2: var(--danger) !important;
   --audio-color-3: var(--bg-color) !important;
-  --audio-color-4: #228be6 !important;
-  --audio-color-5: rgba(255,255,255,0.05) !important;
+  --audio-color-4: var(--primary) !important;
+  --audio-color-5: var(--hover-tint-sm) !important;
   border-color: var(--border) !important;
   background-color: var(--bg-color) !important;
 }
 .audio-player-controls-container, .audio-player-top-container, .rewind-container {
   background-color: transparent !important;
 }
-.audio-button { filter: brightness(0) invert(1) opacity(1) !important; }
+.audio-button { filter: var(--icon-filter) !important; }
 .audio-button:hover {
-  filter: brightness(0) invert(1) opacity(1) !important;
+  filter: var(--icon-filter) !important;
 }
 .current-time, .duration {
   color: var(--text-main) !important;
@@ -569,24 +708,24 @@ input:focus, select:focus, textarea:focus {
 .close-btn {
     background-color: transparent !important;
     border-radius: 6px !important;
-    filter: brightness(0) invert(1) !important;
+    filter: var(--icon-filter) !important;
     opacity: 0.8 !important;
     transition: all 0.2s ease !important;
 }
 
 .close-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    filter: brightness(0) invert(1) !important;
+    background-color: var(--track-bg) !important;
+    filter: var(--icon-filter) !important;
     opacity: 1 !important;
 }
 .text-options-button {
-    filter: brightness(0) invert(1) !important;
+    filter: var(--icon-filter) !important;
     
 }
 
 /* Fix Status Buttons in Term Form */
 .status-radio-container input[type="radio"]:checked + span {
-    border: 2px solid #FFFFFF !important;
+    border: 2px solid var(--text-bright) !important;
 }
 
 /* Dictionary tabs */
@@ -599,7 +738,7 @@ input:focus, select:focus, textarea:focus {
     border: 1px solid var(--border) !important;
 }
 .dict-btn-active {
-    background-color: rgba(51, 154, 240, 0.1) !important;
+    background-color: var(--primary-soft) !important;
     color: var(--primary) !important;
 }
 
@@ -608,15 +747,15 @@ input:focus, select:focus, textarea:focus {
     --tags-border-color: var(--border) !important;
     --tags-hover-border-color: var(--border) !important;
     --tags-focus-border-color: var(--primary) !important;
-    --tag-bg: #2C2E33 !important;
-    --tag-hover: #373A40 !important;
+    --tag-bg: var(--tag-bg-token) !important;
+    --tag-hover: var(--tag-hover-token) !important;
     --tag-text-color: var(--text-bright) !important;
     --tag-text-color--edit: var(--text-bright) !important;
     --tag-remove-btn-color: var(--text-main) !important;
     --tag-remove-btn-bg: transparent !important;
     --tag-remove-btn-bg--hover: var(--status-1-color) !important;
-    --placeholder-color: #909296 !important;
-    --placeholder-color-focus: #5c5f66 !important;
+    --placeholder-color: var(--tag-placeholder) !important;
+    --placeholder-color-focus: var(--tag-placeholder-focus) !important;
     --input-color: var(--text-bright) !important;
     border: 1px solid var(--border) !important;
     background-color: var(--bg-color) !important;
@@ -642,8 +781,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .tagify__tag > div::before {
-    box-shadow: 0 0 0 var(--tag-inset-shadow-size) #2C2E33 inset !important;
-    background-color: #2C2E33 !important;
+    box-shadow: 0 0 0 var(--tag-inset-shadow-size) var(--tag-bg-token) inset !important;
+    background-color: var(--surface-elevated) !important;
     border: 1px solid var(--border) !important;
     border-radius: 4px !important;
     transition: all 0.15s ease !important;
@@ -651,8 +790,8 @@ input:focus, select:focus, textarea:focus {
 
 .tagify__tag:hover:not([readonly]) div::before,
 .tagify__tag:focus div::before {
-    box-shadow: 0 0 0 var(--tag-inset-shadow-size) #373A40 inset !important;
-    background-color: #373A40 !important;
+    box-shadow: 0 0 0 var(--tag-inset-shadow-size) var(--tag-hover-token) inset !important;
+    background-color: var(--border) !important;
     border-color: var(--primary) !important;
 }
 
@@ -670,7 +809,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .tagify__tag__removeBtn:hover {
-    color: #FFFFFF !important;
+    color: var(--text-bright) !important;
     background-color: var(--status-1-color) !important;
 }
 
@@ -679,7 +818,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .tagify__input:empty::before {
-    color: #909296 !important;
+    color: var(--text-muted) !important;
     opacity: 0.7 !important;
 }
 
@@ -689,7 +828,7 @@ input:focus, select:focus, textarea:focus {
     color: var(--text-bright) !important;
     border: 1px solid var(--border) !important;
     border-radius: 6px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--shadow-md) !important;
 }
 
 .tagify__dropdown__wrapper {
@@ -707,7 +846,7 @@ input:focus, select:focus, textarea:focus {
 .tagify__dropdown__item:hover,
 .tagify__dropdown__item--active {
     background-color: var(--primary) !important;
-    color: #FFFFFF !important;
+    color: var(--text-bright) !important;
 }
 
 .tagify__dropdown__footer {
@@ -726,22 +865,22 @@ input:focus, select:focus, textarea:focus {
 .text-options-button {
     background-color: transparent !important;
     border: none !important;
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 .text-options-button:hover {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 
 /* Fix audio player buttons turning into gray circles */
 .audio-button {
     background-color: transparent !important;
     border: none !important;
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 
 /* Fix Audio Player Timeline empty track */
 .timeline {
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: var(--track-bg) !important;
 }
 
 /* Fix Header Progress Bar (#read-slider) */
@@ -749,7 +888,7 @@ input:focus, select:focus, textarea:focus {
     --read-slider-color: var(--primary) !important;
 }
 #read-slider {
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: var(--track-bg) !important;
 }
 #read-slider::-moz-range-thumb {
     background-color: var(--bg-color) !important;
@@ -772,7 +911,7 @@ input:focus, select:focus, textarea:focus {
     color: var(--text-main) !important;
 }
 #reading_menu .reading-menu-sublist .reading-menu-item:hover {
-    background-color: rgba(255, 255, 255, 0.05) !important;
+    background-color: var(--hover-tint-sm) !important;
 }
 
 /* Fix Status Form Numbers (1, 2, 3, 4, 5) */
@@ -795,10 +934,10 @@ input:focus, select:focus, textarea:focus {
     border: 1px solid var(--border) !important;
 }
 .dict-btn:hover {
-    background-color: rgba(255,255,255,0.05) !important;
+    background-color: var(--hover-tint-sm) !important;
 }
 .dict-btn.dict-btn-active {
-    background-color: rgba(51, 154, 240, 0.2) !important;
+    background-color: var(--primary-soft-hover) !important;
     color: var(--text-bright) !important;
     border-bottom: 2px solid var(--primary) !important;
 }
@@ -806,39 +945,57 @@ input:focus, select:focus, textarea:focus {
     display: none !important;
 }
 
+/* Dictionary Static Tabs Container (Sentences, AI, Images) */
+#dicttabsstatic {
+    display: flex !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    margin-left: 1rem !important;
+}
+
+#dict-ai-btn,
+.dict-ai-btn,
+#dict-image-btn {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    aspect-ratio: 1 / 1 !important;
+    align-self: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    border-radius: 4px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+}
+
 /* AI Dictionary Tab Icon Button (Monochromatic Gemini Sparkle) */
 #dict-ai-btn,
 .dict-ai-btn {
-    width: 2.2rem !important;
-    min-width: 2.2rem !important;
-    max-width: 2.2rem !important;
-    height: 1.6rem !important;
-    padding: 0 !important;
-    margin-inline: 0.3rem !important;
     background-color: transparent !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239775FA'%3E%3Cpath d='M12 0C12 6.627 6.627 12 0 12c6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12z'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: center !important;
-    background-size: 15px 15px !important;
-    border: 1px solid rgba(151, 117, 250, 0.7) !important;
-    border-radius: 4px !important;
-    cursor: pointer !important;
-    box-sizing: border-box !important;
-    display: inline-block !important;
-    vertical-align: middle !important;
+    background-size: 16px 16px !important;
+    border: 1px solid var(--ai-purple) !important;
 }
 
 #dict-ai-btn:hover,
 .dict-ai-btn:hover {
-    background-color: rgba(151, 117, 250, 0.15) !important;
-    border-color: #9775FA !important;
+    background-color: var(--ai-purple-soft) !important;
+    border-color: var(--ai-purple) !important;
 }
 
 #dict-ai-btn.dict-btn-active,
 .dict-ai-btn.dict-btn-active {
-    background-color: rgba(151, 117, 250, 0.25) !important;
-    border-color: #B197FC !important;
-    box-shadow: 0 0 0 1px #9775FA !important;
+    background-color: var(--ai-purple-soft-hover) !important;
+    border-color: var(--ai-purple-bright) !important;
+    box-shadow: 0 0 0 1px var(--ai-purple) !important;
 }
 
 /* Fix missing Audio Player Pin Button */
@@ -849,13 +1006,13 @@ input:focus, select:focus, textarea:focus {
     background-color: transparent !important;
     border: none !important;
     border-radius: 0 !important;
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
     width: 20px !important;
     height: 20px !important;
     display: block !important;
 }
 #pin:hover {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 
 /* Scrollbars */
@@ -867,22 +1024,28 @@ input:focus, select:focus, textarea:focus {
     background: var(--bg-color); 
 }
 ::-webkit-scrollbar-thumb {
-    background: #4a4d53; 
+    background: var(--scrollbar-thumb); 
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #6a6d73; 
+    background: var(--scrollbar-thumb-hover); 
 }
 
 /* Dictionary Image Button */
 #dict-image-btn {
     background-color: transparent !important;
+    border: 1px solid var(--border) !important;
 }
 #dict-image-btn img {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
+}
+#dict-image-btn:hover {
+    background-color: var(--hover-tint-sm) !important;
+    border-color: var(--border-subtle) !important;
 }
 #dict-image-btn.dict-btn-active {
-    background-color: rgba(255,255,255,0.1) !important;
+    background-color: var(--track-bg) !important;
+    border-color: var(--primary) !important;
 }
 
 /* Resize Gutters (Separators) */
@@ -954,42 +1117,42 @@ input:focus, select:focus, textarea:focus {
 #status label[for="status-5"] { border: 1px solid var(--status-99-color) !important; color: var(--status-99-color) !important; }
 #status label[for="status-6"] { border: 1px solid var(--border) !important; color: var(--text-main) !important; }
 
-#status input:checked + label[for="status-0"] { background-color: rgba(240, 62, 62, 0.35) !important; }
-#status input:checked + label[for="status-1"] { background-color: rgba(245, 159, 0, 0.25) !important; }
-#status input:checked + label[for="status-2"] { background-color: rgba(252, 196, 25, 0.15) !important; }
-#status input:checked + label[for="status-3"] { background-color: rgba(140, 226, 0, 0.15) !important; }
-#status input:checked + label[for="status-4"] { background-color: rgba(64, 192, 87, 0.15) !important; }
-#status input:checked + label[for="status-5"] { background-color: rgba(64, 192, 87, 0.15) !important; }
-#status input:checked + label[for="status-6"] { background-color: rgba(240, 62, 62, 0.15) !important; }
+#status input:checked + label[for="status-0"] { background-color: var(--status-1-bg) !important; color: var(--text-bright) !important; }
+#status input:checked + label[for="status-1"] { background-color: var(--status-2-bg) !important; color: var(--text-bright) !important; }
+#status input:checked + label[for="status-2"] { background-color: var(--status-3-bg) !important; color: var(--text-bright) !important; }
+#status input:checked + label[for="status-3"] { background-color: var(--status-4-bg) !important; color: var(--text-bright) !important; }
+#status input:checked + label[for="status-4"] { background-color: var(--status-5-bg) !important; color: var(--text-bright) !important; }
+#status input:checked + label[for="status-5"] { background-color: var(--status-5-bg) !important; color: var(--text-bright) !important; }
+#status input:checked + label[for="status-6"] { background-color: var(--danger-soft) !important; color: var(--text-bright) !important; }
 
 #status label:hover {
     box-shadow: none !important;
-    background-color: rgba(255,255,255,0.05) !important;
+    background-color: var(--hover-tint-sm) !important;
 }
 
 /* Fix Status 5 and 6 SVG Icons (Checkmark and Cross) */
 #status label[for="status-5"]::after, 
 #status label[for="status-6"]::after {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 #status input:checked + label[for="status-5"]::after, 
 #status input:checked + label[for="status-6"]::after {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 
 /* Left Menu Text Options (Spotify Icon Style) */
 .text-options-button {
     background-color: transparent !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid var(--border-subtle) !important;
     border-radius: 6px !important; 
-    filter: brightness(0) invert(1) !important;
+    filter: var(--icon-filter) !important;
     opacity: 1 !important;
     transition: all 0.2s;
 }
 .text-options-button:hover {
-    filter: brightness(0) invert(1) !important;
-    border-color: rgba(255, 255, 255, 0.8) !important;
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    filter: var(--icon-filter) !important;
+    border-color: var(--border-strong) !important;
+    background-color: var(--track-bg) !important;
 }
 
 /* Audio Player: True YouTube Music Layout */
@@ -1024,7 +1187,7 @@ input:focus, select:focus, textarea:focus {
     height: 4px !important;
     border-radius: 0 !important;
     margin: 0 !important;
-    background-color: rgba(255,255,255,0.1) !important;
+    background-color: var(--track-bg) !important;
 }
 /* Hide thumb handle until hover for cleaner look */
 .timeline::-webkit-slider-thumb { opacity: 1 !important; cursor: pointer !important; transition: opacity 0.2s; }
@@ -1098,10 +1261,10 @@ input:focus, select:focus, textarea:focus {
 
 /* Fix Bookmark Button SVG invert if needed */
 .bookmark-buttons-container .audio-button {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 .bookmark-buttons-container .audio-button:hover {
-    filter: brightness(0) invert(1) opacity(1) !important;
+    filter: var(--icon-filter) !important;
 }
 
 /* Left Menu fixes */
@@ -1166,7 +1329,7 @@ input:focus, select:focus, textarea:focus {
     cursor: pointer !important;
     height: 10px !important;
     margin-top: 0 !important;
-    background-color: rgba(255,255,255,0.2) !important;
+    background-color: var(--hover-tint-lg) !important;
     background-image: linear-gradient(var(--primary), var(--primary)) !important;
     transition: height 0.1s, margin-top 0.1s;
 }
@@ -1320,7 +1483,10 @@ select {
 
 #read_pane_container:not(.sticky-player) #play-btn {
     margin-left: 0 !important;
-    width: 100% !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    flex-shrink: 0 !important;
 }
 #read_pane_container:not(.sticky-player) #pin {
     bottom: 15px !important;
@@ -1552,7 +1718,7 @@ div.ui-tooltip {
     color: var(--text-main) !important;
     border: 1px solid var(--border) !important;
     border-radius: 8px !important;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.5) !important;
+    box-shadow: var(--shadow-md) !important;
     padding: 15px !important;
     font-family: 'Poppins', sans-serif !important;
 }
@@ -1562,11 +1728,11 @@ div.ui-tooltip b {
 }
 
 div.ui-tooltip i {
-    color: #a6a7ab !important;
+    color: var(--text-subtle) !important;
 }
 
 div.ui-tooltip .termpopup-tag {
-    background-color: rgba(255, 255, 255, 0.05) !important;
+    background-color: var(--hover-tint-sm) !important;
     color: var(--text-bright) !important;
     border: 1px solid var(--border) !important;
     padding: 2px 6px !important;
@@ -1676,7 +1842,7 @@ div.ui-tooltip .tooltip-image {
     bottom: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
-    background: #1A1B1E;
+    background: var(--bg-color);
     color: #C1C2C5;
     padding: 3px 8px;
     border-radius: 4px;
@@ -1752,7 +1918,7 @@ div.ui-tooltip .tooltip-image {
 #reading-footer {
     padding-top: 10px !important;
     padding-bottom: 10px !important;
-    border-top: 1px solid rgba(255,255,255,0.05) !important;
+    border-top: 1px solid var(--border-subtle) !important;
     margin-top: 10px !important;
     background-color: var(--surface) !important;
 }
@@ -1782,8 +1948,8 @@ div.ui-tooltip .tooltip-image {
 }
 
 #reading-footer span[id^="footer"]:hover {
-    background-color: rgba(255, 255, 255, 0.05) !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
+    background-color: var(--hover-tint-sm) !important;
+    border-color: var(--border-strong) !important;
     transform: translateY(-2px);
 }
 
@@ -1814,7 +1980,7 @@ div.ui-tooltip .tooltip-image {
 }
 
 /* 2. Just Next Page (Right Arrow) */
-#footerNextPage { border-color: rgba(255,255,255,0.2) !important; }
+#footerNextPage { border-color: var(--border-subtle) !important; }
 #footerNextPage::after {
     content: "";
     display: inline-block;
@@ -1848,7 +2014,7 @@ div.ui-tooltip .tooltip-image {
 }
 
 /* 4. Final Page: Done (Single Check) */
-#footerDone { border-color: rgba(255,255,255,0.2) !important; }
+#footerDone { border-color: var(--border-subtle) !important; }
 #footerDone::after {
     content: "";
     display: inline-block;
@@ -1965,7 +2131,7 @@ div.dataTables_filter input {
     line-height: 1.4 !important;
     font-family: inherit !important;
     box-sizing: border-box !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: var(--shadow-sm) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
     background-position: 12px center !important;
@@ -1979,8 +2145,8 @@ div.dt-container div.dt-search input:focus,
 div.dt-search input:focus,
 div.dataTables_filter input:focus {
     border-color: var(--primary) !important;
-    background-color: #1A1B1E !important;
-    box-shadow: 0 0 0 2px rgba(51, 154, 240, 0.25) !important;
+    background-color: var(--bg-color) !important;
+    box-shadow: 0 0 0 2px var(--primary-soft-hover) !important;
     width: 280px !important;
     transition: none !important;
     outline: none !important;
@@ -2122,7 +2288,7 @@ body.flash-body .flash {
 
 .book-action-dropdown:hover > span,
 .book-action-dropdown > span:hover {
-    background-color: rgba(255, 255, 255, 0.08) !important;
+    background-color: var(--hover-tint) !important;
     color: var(--text-bright) !important;
 }
 
@@ -2174,7 +2340,7 @@ table.dataTable tbody td .book-action-dropdown-content a,
 
 table.dataTable tbody td .book-action-dropdown-content a:hover,
 .book-action-dropdown-content a:hover {
-    background-color: rgba(255, 255, 255, 0.06) !important;
+    background-color: var(--hover-tint) !important;
     color: var(--primary) !important;
 }
 
@@ -2206,7 +2372,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     height: auto !important;
     border-radius: 8px !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid var(--border-subtle) !important;
     object-fit: contain !important;
     vertical-align: middle !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
@@ -2215,7 +2381,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 .book-illustration:hover {
     transform: scale(1.01) !important;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6) !important;
-    border-color: rgba(51, 154, 240, 0.35) !important;
+    border-color: var(--primary-border) !important;
 }
 
 /* ================================================================
@@ -2244,7 +2410,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         flex-direction: column !important;
         gap: 6px !important;
         border-radius: 0 0 16px 16px !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+        box-shadow: var(--shadow-md) !important;
         overflow: visible !important;
     }
 
@@ -2300,7 +2466,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     .header-search-btn:active {
-        background-color: rgba(255, 255, 255, 0.08) !important;
+        background-color: var(--hover-tint) !important;
     }
 
     .header-search-input {
@@ -2313,7 +2479,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: block !important;
         width: 140px !important;
         height: 30px !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
+        background-color: var(--hover-tint) !important;
         border: 1px solid var(--border) !important;
         border-radius: 8px !important;
         color: var(--text-bright) !important;
@@ -2362,7 +2528,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: block !important;
         width: 22px !important;
         height: 22px !important;
-        background-color: #a6a7ad !important;
+        background-color: var(--text-subtle) !important;
         -webkit-mask-size: contain !important;
         mask-size: contain !important;
         -webkit-mask-repeat: no-repeat !important;
@@ -2376,7 +2542,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     .menu-item > span a {
         font-size: 10.5px !important;
         font-weight: 500 !important;
-        color: #909296 !important;
+        color: var(--text-muted) !important;
         line-height: 1.15 !important;
         text-align: center !important;
         text-decoration: none !important;
@@ -2388,7 +2554,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     .menu-item:active,
     .menu-item.menu-open {
-        background: rgba(51, 154, 240, 0.1) !important;
+        background: var(--primary-soft) !important;
     }
 
     .menu-item:active::before,
@@ -2454,7 +2620,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
         border-radius: 12px !important;
-        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.7) !important;
+        box-shadow: var(--shadow-lg) !important;
         z-index: 10050 !important;
         padding: 6px 0 !important;
         margin: 0 !important;
@@ -2489,7 +2655,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     .menu-item ul.sub-menu li a:active,
     .menu-item ul.sub-menu li a:hover {
-        background-color: rgba(51, 154, 240, 0.15) !important;
+        background-color: var(--primary-soft) !important;
         color: var(--primary) !important;
     }
 
@@ -2549,12 +2715,12 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         white-space: nowrap !important;
         cursor: pointer !important;
         user-select: none !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+        box-shadow: var(--shadow-sm) !important;
         transition: all 0.15s ease !important;
     }
 
     table#booktable thead th:active {
-        background-color: rgba(51, 154, 240, 0.15) !important;
+        background-color: var(--primary-soft) !important;
         border-color: var(--primary) !important;
         color: var(--primary) !important;
     }
@@ -2600,7 +2766,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         padding: 14px 16px !important;
         margin-bottom: 12px !important;
         gap: 8px 8px !important;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+        box-shadow: var(--shadow-sm) !important;
         box-sizing: border-box !important;
         width: 100% !important;
         position: relative !important;
@@ -2608,8 +2774,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     table#booktable tbody tr:hover,
     table#booktable tbody tr:active {
-        background-color: rgba(255, 255, 255, 0.04) !important;
-        border-color: rgba(51, 154, 240, 0.4) !important;
+        background-color: var(--hover-tint-sm) !important;
+        border-color: var(--primary-border) !important;
     }
 
     /* Card Language (Badge) */
@@ -2726,7 +2892,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         justify-content: flex-end !important;
         align-items: center !important;
         font-size: 12px !important;
-        color: #8c8fa3 !important;
+        color: var(--text-muted) !important;
         border: none !important;
     }
     table#booktable tbody td:nth-child(6)::before {
@@ -2903,7 +3069,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         z-index: 10050 !important; /* Strictly above audio player */
         width: 82% !important;
         max-width: 330px !important;
-        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6) !important;
+        box-shadow: var(--shadow-lg) !important;
     }
 
     /* --- Mobile Sticky Audio Player (Streaming App Style: Spotify / Pocket Casts) --- */
@@ -2922,12 +3088,12 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         padding: 6px 14px 8px 14px !important;
         margin: 0 !important;
         z-index: 1000 !important; /* Below reading menu drawer (10050) and term sheet (10020) */
-        background-color: rgba(26, 27, 30, 0.95) !important;
+        background-color: var(--surface-glass) !important;
         backdrop-filter: blur(16px) !important;
         -webkit-backdrop-filter: blur(16px) !important;
         border-top: 1px solid var(--border) !important;
         border-radius: 16px 16px 0 0 !important;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5) !important;
+        box-shadow: var(--shadow-md) !important;
         box-sizing: border-box !important;
     }
 
@@ -2976,7 +3142,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         height: 4px !important;
         border-radius: 2px !important;
         margin: 0 !important;
-        background-color: rgba(255, 255, 255, 0.15) !important;
+        background-color: var(--track-bg) !important;
         background-image: linear-gradient(var(--primary), var(--primary)) !important;
         background-repeat: no-repeat !important;
         cursor: pointer !important;
@@ -2987,8 +3153,8 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         width: 12px !important;
         height: 12px !important;
         border-radius: 50% !important;
-        background: #ffffff !important;
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5) !important;
+        background: var(--thumb-bg) !important;
+        box-shadow: var(--shadow-sm) !important;
         margin-top: -4px !important;
         cursor: pointer !important;
     }
@@ -3056,7 +3222,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        filter: brightness(0) invert(1) opacity(0.85) !important;
+        filter: var(--icon-filter-muted) !important;
         transition: opacity 0.15s ease, transform 0.1s ease !important;
     }
 
@@ -3098,7 +3264,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: flex !important;
         align-items: center !important;
         gap: 3px !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
+        background-color: var(--hover-tint) !important;
         padding: 2px 7px !important;
         border-radius: 12px !important;
         border: 1px solid var(--border) !important;
@@ -3138,7 +3304,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-repeat: no-repeat !important;
         background-position: center !important;
         border: none !important;
-        filter: brightness(0) invert(1) opacity(0.95) !important;
+        filter: var(--icon-filter) !important;
         padding: 0 !important;
         margin: 0 4px !important;
         cursor: pointer !important;
@@ -3202,7 +3368,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 
     .audio-player-container.audio-settings-open #audio-settings-toggle.audio-settings-btn {
         transform: rotate(45deg) !important;
-        filter: brightness(0) invert(1) opacity(1) !important;
+        filter: var(--icon-filter) !important;
     }
 
     #audio-extra-panel {
@@ -3219,12 +3385,12 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         justify-content: space-between !important;
         gap: 12px !important;
         padding: 8px 14px !important;
-        background-color: rgba(26, 27, 30, 0.96) !important;
+        background-color: var(--surface-glass-strong) !important;
         backdrop-filter: blur(16px) !important;
         -webkit-backdrop-filter: blur(16px) !important;
         border: 1px solid var(--border) !important;
         border-radius: 12px !important;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5) !important;
+        box-shadow: var(--shadow-md) !important;
         z-index: 1002 !important;
         animation: audioPanelFadeIn 0.18s ease-out !important;
     }
@@ -3264,7 +3430,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         height: 28px !important;
         padding: 2px 8px !important;
         font-size: 12px !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
+        background-color: var(--hover-tint) !important;
         border: 1px solid var(--border) !important;
         border-radius: 6px !important;
         color: var(--text-bright) !important;
@@ -3275,7 +3441,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: inline-block !important;
         width: 100px !important;
         height: 4px !important;
-        background-color: rgba(255, 255, 255, 0.2) !important;
+        background-color: var(--hover-tint-lg) !important;
         border-radius: 2px !important;
         accent-color: var(--primary) !important;
         cursor: pointer !important;
@@ -3290,29 +3456,55 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     div#read_pane_right {
         position: fixed !important;
         bottom: 0 !important;
-        top: 0 !important;
+        top: auto !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        height: 100vh !important;
+        height: 64vh; /* Default open height anchored at bottom of screen */
+        max-height: 96vh !important;
         background-color: var(--surface) !important;
         border-top: 2px solid var(--border) !important;
         border-radius: 16px 16px 0 0 !important;
-        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6) !important;
+        box-shadow: var(--shadow-lg) !important;
         z-index: 10020 !important;
         overflow: visible !important;
         display: grid !important;
         grid-template-rows: 42% 1fr; /* Sized dynamically by resize.js via inline style */
+        touch-action: auto !important;
+        transform: translateY(105%);
+        transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+                    height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+                    opacity 0.2s ease;
     }
 
-    /* Centered Drag Handle: resizes sheet up and down */
+    div#read_pane_right.open-dict {
+        transform: translateY(0) !important;
+    }
+
+    /* Hide obsolete pseudo-element */
     #read_pane_right::before {
-        content: "" !important;
+        display: none !important;
+    }
+
+    /* Modern Dedicated Top Drag Handle (Real DOM Element with Generous Hitbox) */
+    .read-pane-top-handle {
         position: absolute !important;
         left: 50% !important;
-        right: auto !important;
         top: 0 !important;
         transform: translate(-50%, -100%) !important;
+        width: 100px !important;
+        height: 32px !important;
+        cursor: grab !important;
+        touch-action: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        z-index: 1001 !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+    }
+
+    .sheet-handle-pill {
         width: 64px !important;
         height: 24px !important;
         background-color: var(--surface) !important;
@@ -3323,11 +3515,14 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-size: 18px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
-        cursor: row-resize !important;
-        touch-action: none !important;
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3) !important;
-        display: block !important;
-        z-index: 1001 !important;
+        box-shadow: var(--shadow-sm) !important;
+        pointer-events: none !important;
+        transition: background-color 0.15s ease, transform 0.15s ease !important;
+    }
+
+    .read-pane-top-handle:active .sheet-handle-pill {
+        background-color: var(--surface-elevated) !important;
+        transform: scale(1.05) !important;
     }
 
     /* Close Button Tab on Top Right (Fixed: no white square) */
@@ -3351,12 +3546,12 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         display: block !important;
         cursor: pointer !important;
         padding: 0 !important;
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3) !important;
+        box-shadow: var(--shadow-sm) !important;
         filter: none !important;
     }
 
     .read-pane-right-close-btn:active {
-        background-color: #2C2E33 !important;
+        background-color: var(--surface-elevated) !important;
     }
 
     #read_pane_right::after {
@@ -3373,7 +3568,23 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         top: 0 !important;
         left: 50% !important;
         transform: translate(-50%, -50%) !important;
-        width: 68px !important;
+        width: 120px !important; /* Generous touch area */
+        height: 38px !important; /* Generous touch area */
+        cursor: row-resize !important;
+        touch-action: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        z-index: 105 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .dict-drag-handle::before {
+        content: "" !important;
+        display: block !important;
+        width: 76px !important;
         height: 22px !important;
         background-color: var(--surface) !important;
         border: 1px solid var(--border) !important;
@@ -3382,17 +3593,14 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-size: 18px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
-        cursor: row-resize !important;
-        touch-action: none !important;
-        display: block !important;
-        z-index: 105 !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+        box-shadow: var(--shadow-sm) !important;
+        pointer-events: none !important;
         transition: background-color 0.15s ease, transform 0.1s ease !important;
     }
 
-    .dict-drag-handle:active {
-        background-color: #2C2E33 !important;
-        transform: translate(-50%, -50%) scale(1.05) !important;
+    .dict-drag-handle:active::before {
+        background-color: var(--surface-elevated) !important;
+        transform: scale(1.06) !important;
     }
 
     /* Term Form Container & iframe (Fully Resizable Grid Row) */
@@ -3418,47 +3626,177 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     .dictcontainer {
         height: 100% !important;
         min-height: 0 !important;
-        overflow-y: auto !important;
+        max-height: none !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
         background-color: var(--bg-color) !important;
-        -webkit-overflow-scrolling: touch !important;
-        overscroll-behavior: contain !important;
-        touch-action: pan-y !important;
-        padding: 10px 10px !important;
+        padding: 6px 10px 10px 10px !important;
         box-sizing: border-box !important;
         position: relative !important;
+    }
+
+    #dicttabs {
+        flex-shrink: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        white-space: nowrap !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 4px 6px 4px 2px !important;
+        gap: 4px !important;
+    }
+    #dicttabs::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    #dicttabslayout {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+        grid-template-columns: none !important;
+    }
+
+    /* On mobile: Hide text labels so dictionaries display ONLY as clean square favicon buttons */
+    #dicttabs .dict-btn .dict-btn-label {
+        display: none !important;
+    }
+
+    #dicttabs .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-sentences-btn) {
+        width: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        aspect-ratio: 1 / 1 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 4px !important;
+        position: relative !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dicttabs .dict-btn .dict-btn-fav-img {
+        width: 18px !important;
+        height: 18px !important;
+        margin: 0 !important;
+        object-fit: contain !important;
+    }
+
+    #dicttabs .dict-btn .dict-btn-fallback-icon {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: var(--text-muted) !important;
+        line-height: 1 !important;
+    }
+
+    #dicttabs .dict-btn.dict-btn-external .dict-btn-external-img {
+        position: absolute !important;
+        bottom: 2px !important;
+        right: 2px !important;
+        width: 8px !important;
+        height: 8px !important;
+        margin: 0 !important;
+    }
+
+    /* Static tabs container (Sentences, AI, Images) */
+    #dicttabsstatic {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        margin-left: 6px !important;
+        padding-right: 6px !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dict-image-btn {
+        flex-shrink: 0 !important;
+    }
+
+    #dict-ai-btn {
+        flex-shrink: 0 !important;
+    }
+
+    .dict-sentences-btn {
+        width: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        aspect-ratio: 1 / 1 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 4px !important;
+        flex-shrink: 0 !important;
+        font-size: 0 !important;
+        color: transparent !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: 18px 18px !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+    }
+
+    .dict-sentences-btn.dict-btn-active {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23339AF0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+        border-color: var(--primary) !important;
     }
 
     #dictframes {
         width: 100% !important;
         height: 100% !important;
         flex: 1 !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        overscroll-behavior: contain !important;
-        touch-action: pan-y !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
     }
 
     .dictframe {
         width: 100% !important;
         height: 100% !important;
-        overscroll-behavior: contain !important;
-        touch-action: pan-y !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+        border: none !important;
+        display: none !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .dictframe.dict-active {
+        display: block !important;
     }
 
     /* --- Inside Term Form iframe (`term/_form.html`) --- */
-    body:has(#term-form-container) {
+    /* --- Inside Term Form iframe (`term/_form.html`) ONLY on mobile screens --- */
+    .mobile-term-form body:has(#term-form-container) {
         padding: 6px 10px !important;
         margin: 0 !important;
         background-color: var(--surface) !important;
         box-sizing: border-box !important;
     }
 
-    #term-form-container {
+    .mobile-term-form #term-form-container {
         padding: 0 !important;
         margin: 0 !important;
     }
 
-    #term {
+    .mobile-term-form #term {
         display: grid !important;
         grid-template-columns: 1fr auto !important;
         row-gap: 4px !important;
@@ -3466,21 +3804,21 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         align-items: center !important;
     }
 
-    #term > div {
+    .mobile-term-form #term > div {
         width: 100% !important;
         margin: 0 !important;
     }
 
     /* Full-width text, parents, romanization, translation fields */
-    #term > div:has(#text),
-    #term > div:has(#parentslist),
-    #term > div:has(#romanization),
-    #translation-container,
-    #term > div:has(#termtagslist) {
+    .mobile-term-form #term > div:has(#text),
+    .mobile-term-form #term > div:has(#parentslist),
+    .mobile-term-form #term > div:has(#romanization),
+    .mobile-term-form #translation-container,
+    .mobile-term-form #term > div:has(#termtagslist) {
         grid-column: 1 / -1 !important;
     }
 
-    #term input#text {
+    .mobile-term-form #term input#text {
         font-size: 15px !important;
         font-weight: 700 !important;
         color: var(--primary) !important;
@@ -3492,7 +3830,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         width: 100% !important;
     }
 
-    #term input#romanization {
+    .mobile-term-form #term input#romanization {
         font-size: 12px !important;
         background-color: var(--bg-color) !important;
         border: 1px solid var(--border) !important;
@@ -3503,7 +3841,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         height: 24px !important;
     }
 
-    #term .tagify {
+    .mobile-term-form #term .tagify {
         min-height: 24px !important;
         padding: 1px 4px !important;
         font-size: 11px !important;
@@ -3512,25 +3850,25 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         border: 1px solid var(--border) !important;
     }
 
-    #term .tagify__input {
+    .mobile-term-form #term .tagify__input {
         line-height: 18px !important;
         font-size: 11px !important;
     }
 
-    #term .tagify__tag {
+    .mobile-term-form #term .tagify__tag {
         margin: 1px 3px 1px 0 !important;
         height: 20px !important;
         line-height: 20px !important;
         border-radius: 4px !important;
     }
 
-    #term .tagify__tag > div {
+    .mobile-term-form #term .tagify__tag > div {
         padding: 0 4px 0 6px !important;
         font-size: 11px !important;
         line-height: 20px !important;
     }
 
-    #term .tagify__tag__removeBtn {
+    .mobile-term-form #term .tagify__tag__removeBtn {
         width: 12px !important;
         height: 12px !important;
         margin-right: 4px !important;
@@ -3539,17 +3877,17 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     /* Hide placeholder "Parents" when at least one parent tag is present */
-    #term .tagify:has(.tagify__tag) .tagify__input::before,
-    #term .tagify.tagify--has-tags .tagify__input::before {
+    .mobile-term-form #term .tagify:has(.tagify__tag) .tagify__input::before,
+    .mobile-term-form #term .tagify.tagify--has-tags .tagify__input::before {
         display: none !important;
         content: "" !important;
     }
 
-    #translation-container {
+    .mobile-term-form #translation-container {
         margin: 0 !important;
     }
 
-    #term textarea#translation {
+    .mobile-term-form #term textarea#translation {
         height: 38px !important;
         min-height: 38px !important;
         max-height: 38px !important;
@@ -3565,7 +3903,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
     }
 
     /* Row with Status Buttons (Col 1) and Action Buttons (Col 2) */
-    #term > #status-container {
+    .mobile-term-form #term > #status-container {
         grid-column: 1 !important;
         display: flex !important;
         align-items: center !important;
@@ -3573,13 +3911,13 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         margin: 0 !important;
     }
 
-    #status {
+    .mobile-term-form #status {
         display: flex !important;
         gap: 3px !important;
         align-items: center !important;
     }
 
-    #status label {
+    .mobile-term-form #status label {
         width: 28px !important;
         height: 28px !important;
         font-size: 12px !important;
@@ -3590,13 +3928,13 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         justify-content: center !important;
     }
 
-    #status label[for="status-5"],
-    #status label[for="status-6"] {
+    .mobile-term-form #status label[for="status-5"],
+    .mobile-term-form #status label[for="status-6"] {
         font-size: 0 !important;
         color: transparent !important;
     }
-    #status label[for="status-5"]::after,
-    #status label[for="status-6"]::after {
+    .mobile-term-form #status label[for="status-5"]::after,
+    .mobile-term-form #status label[for="status-6"]::after {
         content: "" !important;
         display: block !important;
         width: 14px !important;
@@ -3604,21 +3942,21 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         background-size: contain !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
-        filter: brightness(0) invert(1) !important;
+        filter: var(--icon-filter) !important;
     }
-    #status label[for="status-5"]::after {
-        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="white"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>') !important;
+    .mobile-term-form #status label[for="status-5"]::after {
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="black"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>') !important;
     }
-    #status label[for="status-6"]::after {
-        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="white"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" /></svg>') !important;
+    .mobile-term-form #status label[for="status-6"]::after {
+        background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="black"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" /></svg>') !important;
     }
 
-    #sync-status-container {
+    .mobile-term-form #sync-status-container {
         display: none !important;
     }
 
     /* Col 2 Action Buttons: Delete Trash + Save Button */
-    #term > #term-button-container {
+    .mobile-term-form #term > #term-button-container {
         grid-column: 2 !important;
         display: flex !important;
         align-items: center !important;
@@ -3627,13 +3965,13 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         justify-content: flex-end !important;
     }
 
-    #term-button-container #delete {
+    .mobile-term-form #term-button-container #delete {
         width: 28px !important;
         height: 28px !important;
         font-size: 0 !important;
         color: transparent !important;
-        background-color: rgba(240, 62, 62, 0.15) !important;
-        border: 1px solid rgba(240, 62, 62, 0.4) !important;
+        background-color: var(--danger-soft) !important;
+        border: 1px solid var(--danger-border) !important;
         border-radius: 6px !important;
         background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%23ff6b6b"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>') !important;
         background-size: 15px !important;
@@ -3644,7 +3982,7 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
         box-sizing: border-box !important;
     }
 
-    #term-button-container #btnsubmit {
+    .mobile-term-form #term-button-container #btnsubmit {
         height: 28px !important;
         padding: 0 12px !important;
         font-size: 12px !important;
@@ -3662,3 +4000,245 @@ table.dataTable tbody td .book-action-dropdown-content a[onclick*="delete"]:hove
 }
 
 
+
+
+/* ================================================================
+   LIGHT MODE SVG STROKE OVERRIDES & NATIVE CONTROL POLISH
+   ================================================================ */
+html[data-color-scheme="light"] .refresh {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='23 4 23 10 17 10'%3E%3C/polyline%3E%3Cpath d='M20.49 15a9 9 0 1 1-2.12-9.36L23 10'%3E%3C/path%3E%3C/svg%3E") !important;
+}
+
+html[data-color-scheme="light"] #dict-ai-btn,
+html[data-color-scheme="light"] .dict-ai-btn {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236741D9'%3E%3Cpath d='M12 0C12 6.627 6.627 12 0 12c6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12z'/%3E%3C/svg%3E") !important;
+}
+
+html[data-color-scheme="light"] div.dt-container .dt-search input,
+html[data-color-scheme="light"] div.dt-container div.dt-search input,
+html[data-color-scheme="light"] div.dt-search input,
+html[data-color-scheme="light"] div.dataTables_filter input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E") !important;
+}
+
+html[data-color-scheme="light"] .header-search-btn {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E") !important;
+}
+
+html[data-color-scheme="light"] .refresh-stats-btn,
+html[data-color-scheme="light"] #booktable thead th a.refresh {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%23495057"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>') !important;
+}
+
+html[data-color-scheme="light"] #dict-sent-btn {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3C/svg%3E") !important;
+}
+
+html[data-color-scheme="light"] #dict-sent-btn:hover,
+html[data-color-scheme="light"] #dict-sent-btn.active {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3C/svg%3E") !important;
+}
+
+html[data-color-scheme="light"] .mobile-term-form #term-button-container #delete {
+    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%23C92A2A"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>') !important;
+}
+
+/* Keep solid primary button text white in both schemes */
+html[data-color-scheme="light"] .btn-primary,
+html[data-color-scheme="light"] button.btn-primary,
+html[data-color-scheme="light"] input[type="submit"].btn-primary,
+html[data-color-scheme="light"] .mobile-term-form #term-button-container #btnsubmit {
+    color: #FFFFFF !important;
+}
+
+/* Light Mode reading status bar subtle track & crisp labels */
+html[data-color-scheme="light"] .status-bar-container {
+    border-color: var(--border) !important;
+}
+
+/* Light Mode Tagify dropdown & input consistency */
+html[data-color-scheme="light"] .tagify__dropdown__wrapper {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--text-bright) !important;
+}
+
+/* Light Mode generic inputs, selects & textareas */
+html[data-color-scheme="light"] input[type="text"],
+html[data-color-scheme="light"] input[type="search"],
+html[data-color-scheme="light"] input[type="number"],
+html[data-color-scheme="light"] input[type="url"],
+html[data-color-scheme="light"] input[type="email"],
+html[data-color-scheme="light"] input[type="password"],
+html[data-color-scheme="light"] select,
+html[data-color-scheme="light"] textarea {
+    background-color: var(--surface) !important;
+    color: var(--text-bright) !important;
+    border-color: var(--border) !important;
+}
+
+/* Light Mode flash notice */
+html[data-color-scheme="light"] .flash-notice,
+html[data-color-scheme="light"] .flash-notice-narrow {
+    background-color: var(--primary-soft) !important;
+    border-color: var(--primary-border) !important;
+    color: var(--text-bright) !important;
+}
+
+/* Light Mode table header & subtle dividers */
+html[data-color-scheme="light"] table.dataTable thead th {
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-subtle) !important;
+}
+
+/* Light Mode mobile book cards: prevent DataTables stripe background bleed inside cells */
+@media screen and (max-width: 768px) {
+    html[data-color-scheme="light"] #booktable tbody tr,
+    html[data-color-scheme="light"] table.dataTable tbody tr {
+        background-color: var(--surface) !important;
+    }
+    html[data-color-scheme="light"] #booktable tbody tr td,
+    html[data-color-scheme="light"] table.dataTable.stripe > tbody > tr.odd > *,
+    html[data-color-scheme="light"] table.dataTable.stripe > tbody > tr.even > * {
+        background-color: transparent !important;
+        box-shadow: none !important;
+    }
+}
+
+/* Light Mode Audio Player controls container */
+html[data-color-scheme="light"] #read-slider {
+    background-color: var(--track-bg) !important;
+}
+
+/* ================================================================
+   THEME TOGGLE BUTTON (TOP BAR - DESKTOP & MOBILE)
+   ================================================================ */
+.theme-toggle-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    margin-left: 8px !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-main) !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--hover-tint) !important;
+    color: var(--primary) !important;
+    border-color: var(--primary-border) !important;
+}
+
+.theme-toggle-btn:active {
+    transform: scale(0.94);
+}
+
+.theme-toggle-btn .theme-icon {
+    width: 18px !important;
+    height: 18px !important;
+    pointer-events: none !important;
+}
+
+/* Dark mode: show Sun (to switch to Light) */
+.theme-toggle-btn .theme-icon-sun {
+    display: block !important;
+}
+.theme-toggle-btn .theme-icon-moon {
+    display: none !important;
+}
+
+/* Light mode: show Moon (to switch to Dark) */
+html[data-color-scheme="light"] .theme-toggle-btn .theme-icon-sun {
+    display: none !important;
+}
+html[data-color-scheme="light"] .theme-toggle-btn .theme-icon-moon {
+    display: block !important;
+}
+
+/* Keep brand aligned with theme toggle on desktop */
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Desktop: hide mobile search container if not needed, keep toggle neat */
+@media screen and (min-width: 769px) {
+    .header-search-container {
+        display: none !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .theme-toggle-btn {
+        width: 32px !important;
+        height: 32px !important;
+        margin-left: 4px !important;
+        border-color: transparent !important;
+        color: var(--text-subtle) !important;
+    }
+    .theme-toggle-btn:active {
+        background-color: var(--hover-tint) !important;
+    }
+}
+
+/* ================================================================
+   THEME MODE SELECTOR IN READING MENU (AUTO / LIGHT / DARK)
+   ================================================================ */
+#theme-mode-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 8px 4px !important;
+    margin: 4px 0 !important;
+    border-top: 1px solid var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+}
+
+.theme-mode-label {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--text-main) !important;
+}
+
+.theme-mode-group {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 2px !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 7px !important;
+}
+
+.theme-mode-pill {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 5px !important;
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--text-muted) !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+    font-family: inherit !important;
+}
+
+.theme-mode-pill:hover {
+    color: var(--text-bright) !important;
+    background-color: var(--hover-tint) !important;
+}
+
+.theme-mode-pill.is-active {
+    background-color: var(--primary) !important;
+    color: #FFFFFF !important;
+}

@@ -20,6 +20,15 @@
   <input type="checkbox" name="tap_sets_status" id="tap_sets_status">
 </div>
 
+<div id="theme-mode-container">
+  <span class="theme-mode-label">Theme</span>
+  <div class="theme-mode-group" role="group" aria-label="Color scheme">
+    <button type="button" class="theme-mode-pill" data-theme-pref="auto" onclick="window.LuteTheme && window.LuteTheme.setPreference('auto')">Auto</button>
+    <button type="button" class="theme-mode-pill" data-theme-pref="light" onclick="window.LuteTheme && window.LuteTheme.setPreference('light')">Light</button>
+    <button type="button" class="theme-mode-pill" data-theme-pref="dark" onclick="window.LuteTheme && window.LuteTheme.setPreference('dark')">Dark</button>
+  </div>
+</div>
+
 <div class="text-options-container">
   <div class="text-options-btn-container">
     <button class="text-options-button font-minus" title="Decrease font size"></button>

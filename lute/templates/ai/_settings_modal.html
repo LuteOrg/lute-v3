@@ -1,0 +1,570 @@
+<!-- Global AI Dictionary Settings Modal -->
+<style>
+  .ai-settings-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--modal-backdrop, rgba(0, 0, 0, 0.75));
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .ai-settings-modal.open {
+    display: flex !important;
+  }
+
+  .ai-settings-dialog {
+    background: var(--surface, #25262B);
+    border: 1px solid var(--border, #373A40);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow-lg, 0 16px 40px rgba(0, 0, 0, 0.75));
+    color: var(--text-main, #C1C2C5);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-settings-dialog {
+      max-width: 95%;
+      max-height: 90vh;
+      padding: 16px;
+    }
+  }
+
+  .ai-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border, #373A40);
+    padding-bottom: 12px;
+  }
+
+  .ai-settings-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-bright, #FFFFFF);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-field-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted, #909296);
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  .ai-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .ai-text-input {
+    width: 100%;
+    background: var(--bg-color, #1A1B1E);
+    border: 1px solid var(--border, #373A40);
+    border-radius: 6px;
+    padding: 8px 42px 8px 10px;
+    color: var(--text-bright, #FFFFFF);
+    font-size: 13px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .ai-text-input:focus {
+    border-color: var(--primary, #339AF0);
+  }
+
+  .ai-key-masked {
+    -webkit-text-security: disc !important;
+    text-security: disc !important;
+  }
+
+  .ai-toggle-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted, #909296);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-select {
+    width: 100%;
+    background: var(--bg-color, #1A1B1E);
+    border: 1px solid var(--border, #373A40);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--text-bright, #FFFFFF);
+    font-size: 13px;
+    box-sizing: border-box;
+    outline: none;
+  }
+
+  .ai-textarea {
+    width: 100%;
+    background: var(--bg-color, #1A1B1E);
+    border: 1px solid var(--border, #373A40);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--text-main, #C1C2C5);
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    resize: vertical;
+    min-height: 95px;
+    box-sizing: border-box;
+    outline: none;
+  }
+
+  .ai-settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid var(--border, #373A40);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+
+  .ai-modal-btn {
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s;
+  }
+
+  .ai-modal-btn-secondary {
+    background: var(--surface-elevated, #373A40);
+    color: var(--text-main, #C1C2C5);
+    border: 1px solid var(--border, #373A40);
+  }
+
+  .ai-modal-btn-secondary:hover {
+    background: var(--hover-tint-md, #4A4D54);
+    color: var(--text-bright, #FFFFFF);
+  }
+
+  .ai-modal-btn-primary {
+    background: var(--primary, #339AF0);
+    color: #FFFFFF;
+  }
+
+  .ai-modal-btn-primary:hover {
+    background: var(--primary-hover, #228BE6);
+  }
+</style>
+
+<div id="ai-global-settings-modal" class="ai-settings-modal">
+  <div class="ai-settings-dialog" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onkeydown="event.stopPropagation()">
+    <div class="ai-settings-header">
+      <div class="ai-settings-title">⚙ AI Dictionary Settings</div>
+      <button type="button" class="ai-icon-btn" id="ai-modal-close-btn" title="Close" style="background: transparent; border: 1px solid var(--border, #373A40); border-radius: 4px; color: var(--text-muted, #909296); cursor: pointer; padding: 4px 8px; font-size: 13px;">✕</button>
+    </div>
+
+    <!-- API Key -->
+    <div>
+      <label class="ai-field-label" for="settings-api-key">Gemini API Key</label>
+      <div class="ai-input-wrapper">
+        <input
+          type="text"
+          id="settings-api-key"
+          name="gemini_api_token"
+          class="ai-text-input ai-key-masked"
+          placeholder="Paste your Gemini API key (AIzaSy...)"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+        />
+        <button type="button" class="ai-toggle-eye" id="settings-eye-btn" title="Show/Hide">👁</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+        <span style="font-size: 11px; color: var(--text-muted, #909296);">Stored locally in <code>ai_cache.db</code>.</span>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: var(--primary, #339AF0); text-decoration: none;">
+          Get free key ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Model Selection -->
+    <div>
+      <label class="ai-field-label" for="settings-model-select">Gemini Model</label>
+      <select id="settings-model-select" class="ai-select">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        <option value="custom">Custom Model...</option>
+      </select>
+      <input type="text" id="settings-custom-model" class="ai-text-input" placeholder="e.g. gemini-1.5-pro" style="display: none; margin-top: 6px;" />
+    </div>
+
+    <!-- Native Language (Translations) -->
+    <div>
+      <label class="ai-field-label" for="settings-native-language">Native Language (Translations)</label>
+      <input type="text" id="settings-native-language" class="ai-text-input" placeholder="e.g. Spanish, German, French, Japanese" value="Spanish" />
+      <span style="font-size: 11px; color: var(--text-muted, #909296); margin-top: 4px; display: block;">
+        Only the <strong>Translations</strong> section will be translated into this language. Definitions, synonyms, and examples remain in the target language.
+      </span>
+    </div>
+
+    <!-- System Prompt -->
+    <div>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+        <label class="ai-field-label" style="margin-bottom: 0;" for="settings-prompt">System Prompt</label>
+        <button type="button" id="settings-reset-prompt-btn" style="background: none; border: none; color: var(--primary, #339AF0); font-size: 11px; cursor: pointer; padding: 0;">
+          Reset to Default
+        </button>
+      </div>
+      <textarea id="settings-prompt" class="ai-textarea" spellcheck="false"></textarea>
+    </div>
+
+    <!-- Audio & Pronunciation (TTS) Settings -->
+    <div style="background: var(--bg-color, #1A1B1E); border: 1px solid var(--border, #373A40); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-size: 12px; font-weight: 600; color: var(--text-bright, #FFFFFF); display: flex; align-items: center; gap: 6px;">
+        <span>🔊</span> Audio & Pronunciación (TTS)
+      </div>
+
+      <!-- Autoplay Checkboxes -->
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-main, #C1C2C5); cursor: pointer;">
+          <input type="checkbox" id="settings-audio-autoplay-french" style="accent-color: var(--primary, #339AF0);" />
+          <span>Reproducir audio automáticamente al abrir en <strong>Francés</strong></span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-main, #C1C2C5); cursor: pointer;">
+          <input type="checkbox" id="settings-audio-autoplay-english" style="accent-color: var(--primary, #339AF0);" />
+          <span>Reproducir audio automáticamente al abrir en <strong>Inglés</strong></span>
+        </label>
+      </div>
+
+      <!-- TTS Provider & Speed -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label class="ai-field-label" style="font-size: 11px;" for="settings-audio-provider">Proveedor TTS</label>
+          <select id="settings-audio-provider" class="ai-select" style="font-size: 12px; padding: 5px 8px;">
+            <option value="edge-tts">Edge Neural TTS (Rápido y Gratuito)</option>
+            <option value="elevenlabs">ElevenLabs (Requiere API Key)</option>
+          </select>
+        </div>
+        <div>
+          <label class="ai-field-label" style="font-size: 11px;" for="settings-audio-rate">Velocidad de Audio</label>
+          <select id="settings-audio-rate" class="ai-select" style="font-size: 12px; padding: 5px 8px;">
+            <option value="-15%">Muy pausado (-15%)</option>
+            <option value="-10%">Pausado (-10% - Recomendado)</option>
+            <option value="0%">Normal (0%)</option>
+            <option value="+10%">Rápido (+10%)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ElevenLabs Key (collapsible if elevenlabs chosen) -->
+      <div id="settings-elevenlabs-group" style="display: none;">
+        <label class="ai-field-label" style="font-size: 11px;" for="settings-elevenlabs-key">ElevenLabs API Key</label>
+        <input type="text" id="settings-elevenlabs-key" class="ai-text-input" placeholder="sk_..." style="font-size: 12px; padding: 5px 8px;" />
+      </div>
+
+      <!-- Audio Cache Database Stats & Clear -->
+      <div style="border-top: 1px solid var(--border, #2C2E33); padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <div>
+          <div style="font-size: 11px; font-weight: 600; color: var(--text-muted, #909296);">Base de Datos de Audio (ai_audio_cache.db)</div>
+          <div style="font-size: 11px; color: var(--text-muted, #909296); margin-top: 2px;">
+            <span id="settings-audio-cache-count">0</span> audios en caché &bull; <strong id="settings-audio-cache-size" style="color: var(--primary, #339AF0);">0 B</strong>
+          </div>
+        </div>
+        <button type="button" class="ai-modal-btn ai-modal-btn-secondary" id="settings-clear-audio-cache-btn" style="font-size: 11px; padding: 4px 8px;">
+          Borrar Caché de Audio
+        </button>
+      </div>
+    </div>
+
+    <!-- Local Cache Stats & Clear (Definitions) -->
+    <div style="background: var(--bg-color, #1A1B1E); border: 1px solid var(--border, #373A40); border-radius: 6px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+      <div>
+        <div style="font-size: 12px; font-weight: 600; color: var(--text-bright, #FFFFFF);">Base de Datos de Definiciones (ai_cache.db)</div>
+        <div style="font-size: 11.5px; color: var(--text-muted, #909296); margin-top: 2px;">
+          <span id="settings-cache-count">0</span> definitions cached &bull; <strong id="settings-cache-size" style="color: var(--ai-purple, #9775FA);">0 B</strong>
+        </div>
+      </div>
+      <button type="button" class="ai-modal-btn ai-modal-btn-secondary" id="settings-clear-cache-btn" style="font-size: 11px; padding: 5px 9px;">
+        Clear Cache
+      </button>
+    </div>
+
+    <!-- Footer Buttons -->
+    <div class="ai-settings-footer">
+      <button type="button" class="ai-modal-btn ai-modal-btn-secondary" id="ai-modal-cancel-btn">Cancel</button>
+      <button type="button" class="ai-modal-btn ai-modal-btn-primary" id="ai-modal-save-btn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let defaultAiPrompt = "";
+
+  window.openAiSettingsModal = async function() {
+    const modal = document.getElementById("ai-global-settings-modal");
+    if (!modal) return;
+
+    try {
+      const resp = await fetch("/ai/api/settings");
+      const s = await resp.json();
+
+      const keyInput = document.getElementById("settings-api-key");
+      const eyeBtn = document.getElementById("settings-eye-btn");
+      if (keyInput) {
+        keyInput.value = s.api_key || "";
+        keyInput.classList.add("ai-key-masked");
+      }
+      if (eyeBtn) {
+        eyeBtn.textContent = "👁";
+        eyeBtn.setAttribute("title", "Show API key");
+      }
+
+      const nativeInput = document.getElementById("settings-native-language");
+      if (nativeInput) nativeInput.value = s.native_language || "Spanish";
+
+      defaultAiPrompt = s.default_system_prompt || "";
+      const promptEl = document.getElementById("settings-prompt");
+      if (promptEl) promptEl.value = s.system_prompt || defaultAiPrompt;
+
+      const modelSelect = document.getElementById("settings-model-select");
+      const customModelInput = document.getElementById("settings-custom-model");
+      const stdModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+
+      if (modelSelect && customModelInput) {
+        if (stdModels.includes(s.model_name)) {
+          modelSelect.value = s.model_name;
+          customModelInput.style.display = "none";
+        } else {
+          modelSelect.value = "custom";
+          customModelInput.style.display = "block";
+          customModelInput.value = s.model_name || "";
+        }
+      }
+
+      const countEl = document.getElementById("settings-cache-count");
+      const sizeEl = document.getElementById("settings-cache-size");
+      if (countEl) countEl.textContent = s.cache_count || 0;
+      if (sizeEl) sizeEl.textContent = s.cache_size || "0 B";
+
+      // Audio settings population
+      const autoFrench = document.getElementById("settings-audio-autoplay-french");
+      if (autoFrench) autoFrench.checked = s.audio_autoplay_French !== false;
+
+      const autoEnglish = document.getElementById("settings-audio-autoplay-english");
+      if (autoEnglish) autoEnglish.checked = s.audio_autoplay_English === true;
+
+      const providerSelect = document.getElementById("settings-audio-provider");
+      if (providerSelect) providerSelect.value = s.audio_provider || "edge-tts";
+
+      const rateSelect = document.getElementById("settings-audio-rate");
+      if (rateSelect) rateSelect.value = s.audio_rate || "-10%";
+
+      const elevenKeyInput = document.getElementById("settings-elevenlabs-key");
+      if (elevenKeyInput) elevenKeyInput.value = s.elevenlabs_api_key || "";
+
+      const elevenGroup = document.getElementById("settings-elevenlabs-group");
+      if (elevenGroup) {
+        elevenGroup.style.display = (s.audio_provider === "elevenlabs") ? "block" : "none";
+      }
+
+      const audioCountEl = document.getElementById("settings-audio-cache-count");
+      const audioSizeEl = document.getElementById("settings-audio-cache-size");
+      if (audioCountEl) audioCountEl.textContent = s.audio_cache_count || 0;
+      if (audioSizeEl) audioSizeEl.textContent = s.audio_cache_size || "0 B";
+
+      modal.classList.add("open");
+    } catch (e) {
+      console.error("Failed to load AI settings:", e);
+      alert("Failed to load settings: " + e.message);
+    }
+  };
+
+  window.closeAiSettingsModal = function() {
+    const modal = document.getElementById("ai-global-settings-modal");
+    if (modal) {
+      modal.classList.remove("open");
+    }
+  };
+
+  async function saveAiSettingsAction() {
+    const keyVal = (document.getElementById("settings-api-key")?.value || "").trim();
+    const modelSelect = document.getElementById("settings-model-select")?.value || "gemini-3.5-flash-lite";
+    const customModelVal = (document.getElementById("settings-custom-model")?.value || "").trim();
+    const modelName = modelSelect === "custom" ? customModelVal : modelSelect;
+    const nativeLangVal = (document.getElementById("settings-native-language")?.value || "").trim() || "Spanish";
+    const promptVal = (document.getElementById("settings-prompt")?.value || "").trim();
+
+    const payload = {
+      gemini_api_key: keyVal,
+      model_name: modelName,
+      native_language: nativeLangVal,
+      system_prompt: promptVal,
+      audio_autoplay_French: document.getElementById("settings-audio-autoplay-french")?.checked ?? true,
+      audio_autoplay_English: document.getElementById("settings-audio-autoplay-english")?.checked ?? false,
+      audio_provider: document.getElementById("settings-audio-provider")?.value || "edge-tts",
+      audio_rate: document.getElementById("settings-audio-rate")?.value || "-10%",
+      elevenlabs_api_key: (document.getElementById("settings-elevenlabs-key")?.value || "").trim()
+    };
+
+    try {
+      const resp = await fetch("/ai/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const res = await resp.json();
+      if (resp.ok) {
+        window.closeAiSettingsModal();
+        // Notify active AI iframe to refresh definition
+        const aiFrame = document.querySelector('iframe[name="frame_for_dict-ai-btn"]');
+        if (aiFrame && aiFrame.contentWindow) {
+          aiFrame.contentWindow.postMessage({ type: "ai_settings_saved" }, "*");
+        }
+      } else {
+        alert("Error: " + (res.message || "Failed to save settings"));
+      }
+    } catch (e) {
+      alert("Network error: " + e.message);
+    }
+  }
+
+  async function clearAiCacheAction() {
+    if (!confirm("Are you sure you want to clear all cached definitions?")) return;
+    try {
+      const resp = await fetch("/ai/api/clear_cache", { method: "POST" });
+      const res = await resp.json();
+      if (resp.ok) {
+        const countEl = document.getElementById("settings-cache-count");
+        const sizeEl = document.getElementById("settings-cache-size");
+        if (countEl) countEl.textContent = "0";
+        if (sizeEl) sizeEl.textContent = res.cache_size || "0 B";
+        // Notify AI frame
+        const aiFrame = document.querySelector('iframe[name="frame_for_dict-ai-btn"]');
+        if (aiFrame && aiFrame.contentWindow) {
+          aiFrame.contentWindow.postMessage({ type: "ai_cache_cleared" }, "*");
+        }
+      }
+    } catch (e) {
+      alert("Failed to clear cache: " + e.message);
+    }
+  }
+
+  async function clearAudioCacheAction() {
+    if (!confirm("¿Estás seguro de que deseas borrar toda la caché de audio de la base de datos?")) return;
+    try {
+      const resp = await fetch("/ai/api/audio/clear_cache", { method: "POST" });
+      const res = await resp.json();
+      if (resp.ok) {
+        const audioCountEl = document.getElementById("settings-audio-cache-count");
+        const audioSizeEl = document.getElementById("settings-audio-cache-size");
+        if (audioCountEl) audioCountEl.textContent = "0";
+        if (audioSizeEl) audioSizeEl.textContent = res.audio_cache_size || "0 B";
+      }
+    } catch (e) {
+      alert("Error al borrar la caché de audio: " + e.message);
+    }
+  }
+
+  function initAiModalListeners() {
+    const modal = document.getElementById("ai-global-settings-modal");
+    if (!modal) return;
+
+    // Backdrop click
+    modal.addEventListener("click", function(e) {
+      if (e.target === modal) {
+        window.closeAiSettingsModal();
+      }
+    });
+
+    document.getElementById("ai-modal-close-btn")?.addEventListener("click", () => window.closeAiSettingsModal());
+    document.getElementById("ai-modal-cancel-btn")?.addEventListener("click", () => window.closeAiSettingsModal());
+    document.getElementById("ai-modal-save-btn")?.addEventListener("click", () => saveAiSettingsAction());
+    document.getElementById("settings-clear-cache-btn")?.addEventListener("click", () => clearAiCacheAction());
+    document.getElementById("settings-clear-audio-cache-btn")?.addEventListener("click", () => clearAudioCacheAction());
+
+    const providerSelect = document.getElementById("settings-audio-provider");
+    const elevenGroup = document.getElementById("settings-elevenlabs-group");
+    providerSelect?.addEventListener("change", (e) => {
+      if (elevenGroup) {
+        elevenGroup.style.display = (e.target.value === "elevenlabs") ? "block" : "none";
+      }
+    });
+
+    document.getElementById("settings-reset-prompt-btn")?.addEventListener("click", () => {
+      if (defaultAiPrompt) {
+        const pInput = document.getElementById("settings-prompt");
+        if (pInput) pInput.value = defaultAiPrompt;
+      }
+    });
+
+    const eyeBtn = document.getElementById("settings-eye-btn");
+    eyeBtn?.addEventListener("click", () => {
+      const input = document.getElementById("settings-api-key");
+      if (!input) return;
+      if (input.classList.contains("ai-key-masked")) {
+        input.classList.remove("ai-key-masked");
+        eyeBtn.textContent = "🙈";
+        eyeBtn.setAttribute("title", "Hide API key");
+      } else {
+        input.classList.add("ai-key-masked");
+        eyeBtn.textContent = "👁";
+        eyeBtn.setAttribute("title", "Show API key");
+      }
+    });
+
+    const modelSelect = document.getElementById("settings-model-select");
+    const customInput = document.getElementById("settings-custom-model");
+    modelSelect?.addEventListener("change", (e) => {
+      if (customInput) {
+        customInput.style.display = e.target.value === "custom" ? "block" : "none";
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAiModalListeners);
+  } else {
+    initAiModalListeners();
+  }
+})();
+</script>
