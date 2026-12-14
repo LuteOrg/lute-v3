@@ -7,6 +7,7 @@ const borderWidth = 30; // drag click area is actually dependent on the pseudo e
 const wordFrame = document.getElementById("wordframeid");
 const dictFramesCont = document.getElementById("dictframes");
 const dictContainer = document.querySelector(".dictcontainer");
+const readPaneRightBody = document.getElementById("read_pane_right_body") || readPaneRight;
 
 applyInitialPaneSizes();
 
@@ -30,18 +31,30 @@ function resizeCol(e){
   localStorage.setItem("textWidth", lfWidthPct);
 }
 
+function isMediaSideBySideSplit() {
+  return window.innerWidth > 980 &&
+    readPaneRight.classList.contains("has-media-panel") &&
+    readPaneRightBody.classList.contains("panel-mode-split");
+}
+
 function resizeRow(e){
+  if (isMediaSideBySideSplit()) return;
   if (e && e.preventDefault) e.preventDefault();
   const clientY = e.clientY || e.y;
   if (clientY === undefined) return;
   const dx = mouse_pos - clientY;
   mouse_pos = clientY;
-  const currentHeightWordFrame = parseFloat(window.getComputedStyle(readPaneRight).gridTemplateRows.split(" ")[0]);
-  const readPaneRightHeight = parseFloat(window.getComputedStyle(readPaneRight).getPropertyValue("height"));
+  const currentHeightWordFrame = parseFloat(window.getComputedStyle(readPaneRightBody).gridTemplateRows.split(" ")[0]);
+  const readPaneRightHeight = parseFloat(window.getComputedStyle(readPaneRightBody).getPropertyValue("height"));
   let wordFrameHeight = (currentHeightWordFrame / readPaneRightHeight * 100) - (dx / readPaneRightHeight * 100);
   wordFrameHeight = clamp(wordFrameHeight, 5, 95);
 
-  readPaneRight.style.setProperty("grid-template-rows", `${wordFrameHeight}% 1fr`, "important");
+  if (readPaneRightBody.classList.contains("panel-mode-term") || readPaneRightBody.classList.contains("panel-mode-dict")) {
+    if (window.LuteMediaSync && typeof window.LuteMediaSync.setPanelMode === "function") {
+      window.LuteMediaSync.setPanelMode("split");
+    }
+  }
+  readPaneRightBody.style.setProperty("grid-template-rows", `${wordFrameHeight}% 1fr`, "important");
   localStorage.setItem("trHeight", wordFrameHeight);
 }
 
@@ -96,6 +109,7 @@ if (topDragHandle) {
   let isDragging = false;
 
   topDragHandle.addEventListener("pointerdown", function(e) {
+    if (document.body.classList.contains("has-media-book") && window.innerWidth <= 980) return;
     e.stopPropagation();
     e.preventDefault();
     startY = e.clientY || e.pageY || e.y;
@@ -194,9 +208,9 @@ if (dictDragHandle) {
 
   function getWordFrameHeightPct() {
     try {
-      const gridRows = window.getComputedStyle(readPaneRight).gridTemplateRows.split(" ");
+      const gridRows = window.getComputedStyle(readPaneRightBody).gridTemplateRows.split(" ");
       const row1Px = parseFloat(gridRows[0]);
-      const totalH = parseFloat(window.getComputedStyle(readPaneRight).getPropertyValue("height"));
+      const totalH = parseFloat(window.getComputedStyle(readPaneRightBody).getPropertyValue("height"));
       if (totalH > 0) {
         return (row1Px / totalH) * 100;
       }
@@ -206,16 +220,22 @@ if (dictDragHandle) {
 
   function setWordFrameRowHeight(pct, smooth = false) {
     pct = clamp(pct, 12, 85);
-    if (smooth) {
-      readPaneRight.style.setProperty("transition", "grid-template-rows 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)", "important");
-    } else {
-      readPaneRight.style.removeProperty("transition");
+    if (readPaneRightBody.classList.contains("panel-mode-term") || readPaneRightBody.classList.contains("panel-mode-dict")) {
+      if (window.LuteMediaSync && typeof window.LuteMediaSync.setPanelMode === "function") {
+        window.LuteMediaSync.setPanelMode("split");
+      }
     }
-    readPaneRight.style.setProperty("grid-template-rows", `${pct}% 1fr`, "important");
+    if (smooth) {
+      readPaneRightBody.style.setProperty("transition", "grid-template-rows 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)", "important");
+    } else {
+      readPaneRightBody.style.removeProperty("transition");
+    }
+    readPaneRightBody.style.setProperty("grid-template-rows", `${pct}% 1fr`, "important");
     localStorage.setItem("trHeight", pct);
   }
 
   dictDragHandle.addEventListener("pointerdown", function(e) {
+    if (document.body.classList.contains("has-media-book") && window.innerWidth <= 980) return;
     e.stopPropagation();
     e.preventDefault();
     startY = e.clientY || e.pageY || e.y;
@@ -224,7 +244,7 @@ if (dictDragHandle) {
     isDragging = false;
 
     setIFrameStatus("none");
-    readPaneRight.style.removeProperty("transition");
+    readPaneRightBody.style.removeProperty("transition");
 
     if (dictDragHandle.setPointerCapture) {
       try { dictDragHandle.setPointerCapture(e.pointerId); } catch(err) {}
@@ -321,7 +341,7 @@ if (dictContainer) {
     if (e.offsetY < borderWidth) {
       e.stopPropagation();
       setIFrameStatus("none");
-      readPaneRight.style.transition = "unset";
+      readPaneRightBody.style.transition = "unset";
       mouse_pos = e.clientY || e.y;
       document.addEventListener("pointermove", resizeRow);
       e.preventDefault();
@@ -333,11 +353,11 @@ if (dictContainer) {
     if (e.target !== e.currentTarget) return;
 
     if (e.offsetY < borderWidth) {
-      const currentRows = readPaneRight.style.gridTemplateRows || "";
+      const currentRows = readPaneRightBody.style.gridTemplateRows || "";
       if (currentRows.split(" ")[0] === "5%") {
-        readPaneRight.style.setProperty("grid-template-rows", `${getFromLocalStorage("trHeight", trHeightDefault)}% 1fr`, "important");
+        readPaneRightBody.style.setProperty("grid-template-rows", `${getFromLocalStorage("trHeight", trHeightDefault)}% 1fr`, "important");
       } else {
-        readPaneRight.style.setProperty("grid-template-rows", "5% 1fr", "important");
+        readPaneRightBody.style.setProperty("grid-template-rows", "5% 1fr", "important");
       }
     }
   });
@@ -348,6 +368,7 @@ function onPointerUpGlobal(){
   document.removeEventListener("pointermove", resizeRow);
   setIFrameStatus("auto");
   readPaneRight.style.removeProperty("transition");
+  readPaneRightBody.style.removeProperty("transition");
   refreshActiveDictFrame();
 }
 document.addEventListener("pointerup", onPointerUpGlobal);
@@ -355,13 +376,16 @@ document.addEventListener("pointercancel", onPointerUpGlobal);
 
 // if the iframes are clickable mousemove doesn't work correctly
 function setIFrameStatus(status) {
+  const mediaStage = document.getElementById("media-player-stage");
   if (!wordFrame || !dictFramesCont) return;
   if (status === "none") {
     wordFrame.style.setProperty("pointer-events", "none", "important");
     dictFramesCont.style.setProperty("pointer-events", "none", "important");
+    if (mediaStage) mediaStage.style.setProperty("pointer-events", "none", "important");
   } else {
     wordFrame.style.removeProperty("pointer-events");
     dictFramesCont.style.removeProperty("pointer-events");
+    if (mediaStage) mediaStage.style.removeProperty("pointer-events");
   }
 }
 
@@ -386,7 +410,7 @@ function getTextWidthPercentage() {
 function getWordFrameHeightPercentage() {
   // returns percentage value
   // const elementComputedStyle = window.getComputedStyle(dictContainer);
-  return (parseFloat(window.getComputedStyle(readPaneRight).gridTemplateRows.split(" ")[0]) / parseFloat(window.getComputedStyle(readPaneRight).getPropertyValue("height"))) * 100;
+  return (parseFloat(window.getComputedStyle(readPaneRightBody).gridTemplateRows.split(" ")[0]) / parseFloat(window.getComputedStyle(readPaneRightBody).getPropertyValue("height"))) * 100;
   // return parseFloat(elementComputedStyle.width);
 }
 
@@ -401,7 +425,9 @@ function applyInitialPaneSizes() {
 
   readPaneLeft.style.width = `${width}%`;
   readPaneRight.style.width = `${pane_right_width}%`;
-  readPaneRight.style.gridTemplateRows = `${height}% 1fr`;
+  if (!isMediaSideBySideSplit()) {
+    readPaneRightBody.style.gridTemplateRows = `${height}% 1fr`;
+  }
 }
 
 function getFromLocalStorage(item, defaultVal) {

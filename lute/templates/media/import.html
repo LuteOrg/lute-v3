@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Video / YouTube{% endblock %}
+{% block header %}Import Video / YouTube{% endblock %}
+
+{% block body %}
+
+<form id="media-import-form" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="mode" id="media-mode-input" value="youtube" />
+
+  <table id="book">
+    <tbody>
+      <tr>
+        <td>Source</td>
+        <td>
+          <div class="media-source-switch" role="tablist">
+            <button type="button" class="media-tab-btn is-active" data-mode="youtube">YouTube</button>
+            <button type="button" class="media-tab-btn" data-mode="local">Local file</button>
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td><label for="media-lang-select">Language</label></td>
+        <td>
+          <select name="language_id" id="media-lang-select" class="form-control">
+            {% for lid, lname in language_choices %}
+            <option value="{{ lid }}" {% if lid == current_language_id %}selected{% endif %}>{{ lname }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+
+      <tr class="media-row-youtube">
+        <td><label for="youtube_url">YouTube URL</label></td>
+        <td>
+          <input type="url" name="youtube_url" id="youtube_url" class="form-control" placeholder="https://www.youtube.com/watch?v=..." autofocus />
+        </td>
+      </tr>
+
+      <tr class="media-row-youtube">
+        <td>
+          <label for="sub_lang">Subtitles</label><br />
+          <span class="formfieldcomment">optional ISO code (e.g. fr, en, es)</span>
+        </td>
+        <td>
+          <input type="text" name="sub_lang" id="sub_lang" class="form-control" placeholder="Auto" />
+        </td>
+      </tr>
+
+      <tr class="media-row-local" style="display: none;">
+        <td>
+          <label for="media_path">File path</label><br />
+          <span class="formfieldcomment">mp4, mkv, webm, mp3, m4a, opus</span>
+        </td>
+        <td>
+          <input type="text" name="media_path" id="media_path" class="form-control" placeholder="/path/to/video.mp4" />
+        </td>
+      </tr>
+
+      <tr class="media-row-local" style="display: none;">
+        <td>
+          <label for="subtitle_file">Subtitles</label><br />
+          <span class="formfieldcomment">optional srt, vtt</span>
+        </td>
+        <td>
+          <input type="file" name="subtitle_file" id="subtitle_file" accept=".srt,.vtt" />
+        </td>
+      </tr>
+
+      <tr>
+        <td>
+          <label for="media-title">Title</label><br />
+          <span class="formfieldcomment">optional</span>
+        </td>
+        <td>
+          <input type="text" name="title" id="media-title" class="form-control" />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 16px; display: flex; gap: 8px;">
+    <button type="submit" id="media-submit-btn" class="btn btn-primary">Import</button>
+    <button type="button" class="btn" onclick="window.location = '/'; return false;">Cancel</button>
+  </div>
+</form>
+
+<script>
+  (function() {
+    var modeInput = document.getElementById('media-mode-input');
+    var btns = document.querySelectorAll('.media-tab-btn');
+    var ytRows = document.querySelectorAll('.media-row-youtube');
+    var localRows = document.querySelectorAll('.media-row-local');
+
+    btns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var mode = btn.getAttribute('data-mode');
+        modeInput.value = mode;
+        btns.forEach(function(b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        ytRows.forEach(function(r) { r.style.display = mode === 'youtube' ? '' : 'none'; });
+        localRows.forEach(function(r) { r.style.display = mode === 'local' ? '' : 'none'; });
+      });
+    });
+
+    var form = document.getElementById('media-import-form');
+    var submitBtn = document.getElementById('media-submit-btn');
+    form.addEventListener('submit', function() {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Importing...';
+    });
+  })();
+</script>
+{% endblock %}

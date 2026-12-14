@@ -57,6 +57,7 @@ from lute.userimage.routes import bp as userimage_bp
 from lute.useraudio.routes import bp as useraudio_bp
 from lute.termimport.routes import bp as termimport_bp
 from lute.backup.routes import bp as backup_bp
+from lute.media.routes import bp as media_bp
 from lute.dev_api.routes import bp as dev_api_bp
 from lute.settings.routes import bp as settings_bp
 from lute.themes.routes import bp as themes_bp
@@ -376,6 +377,7 @@ def _create_app(app_config, extra_config):
     app.register_blueprint(stats_bp)
     app.register_blueprint(cli_bp)
     app.register_blueprint(ai_bp)
+    app.register_blueprint(media_bp)
     if app_config.is_test_db:
         app.register_blueprint(dev_api_bp)
 

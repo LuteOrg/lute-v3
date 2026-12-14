@@ -46,11 +46,13 @@ function reset_cursor_marker() {
  * The template lute/templates/read/page_content.html calls
  * this method on reload to reset the cursor etc.
  */
-function start_hover_mode() {
+function start_hover_mode(preservePane = false) {
   reset_cursor_marker();
   _hide_element_message_tooltips();
-  _hide_term_edit_form();
-  _hide_dictionaries();
+  if (!preservePane) {
+    _hide_term_edit_form();
+    _hide_dictionaries();
+  }
   clear_newmultiterm_elements();
 }
 
@@ -873,7 +875,7 @@ let show_translation_for_text = function(text) {
   }
   else {
     top.frames.wordframe.location.href = url;
-    $('#read_pane_right').css('grid-template-rows', '1fr 0');
+    (document.getElementById('read_pane_right_body') || document.getElementById('read_pane_right')).style.gridTemplateRows = '1fr 0';
   }
 
 };

@@ -1,0 +1,28 @@
+<!-- Sidecar Media Sync Dock (only shown when book has media_sync.db entry) -->
+<div id="media-sync-dock" class="media-sync-dock" style="display: none;">
+  <button type="button" id="media-pill-wake-zone" class="media-pill-wake-zone" title="Show video controls"><span class="media-wake-bar"></span></button>
+  <button type="button" id="media-toolbar-pill" class="media-toolbar-pill" title="Show video controls">
+    <span id="media-pill-time">00:00</span> ▾
+  </button>
+  <div class="media-sync-toolbar">
+    <div class="media-sync-meta">
+      <span id="media-sync-badge" class="media-sync-badge">Video</span>
+      <span id="media-sync-time" class="media-sync-time">00:00</span>
+    </div>
+    <div class="media-sync-actions">
+      <button type="button" id="media-loop-btn" class="media-ctrl-btn" title="Loop current sentence">Loop</button>
+      <button type="button" id="media-autoscroll-btn" class="media-ctrl-btn is-active" title="Auto-scroll to active line">Sync</button>
+      <select id="media-rate-select" class="media-rate-select" title="Playback speed">
+        <option value="0.75">0.75x</option>
+        <option value="0.9">0.9x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+      </select>
+      <button type="button" id="media-collapse-btn" class="media-ctrl-btn" title="Hide / Show video">Hide</button>
+      <button type="button" id="media-toolbar-close-btn" class="media-ctrl-btn" title="Hide controls">✕</button>
+    </div>
+  </div>
+  <div id="media-player-stage" class="media-player-stage">
+    <div id="media-yt-mount"></div>
+  </div>
+</div>

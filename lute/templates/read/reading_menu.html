@@ -29,6 +29,76 @@
   </div>
 </div>
 
+<div id="media-menu-section" class="media-menu-section" style="display: none;">
+  <div class="media-menu-title">Video &amp; Subtitles</div>
+
+  <div class="media-menu-row media-menu-desktop-only">
+    <span class="theme-mode-label">Video</span>
+    <div class="theme-mode-group" role="group" aria-label="Video position">
+      <button type="button" class="theme-mode-pill" data-media-pos="right">Right</button>
+      <button type="button" class="theme-mode-pill" data-media-pos="left">Left</button>
+    </div>
+  </div>
+
+  <div class="media-menu-row media-menu-slider-row">
+    <div class="media-menu-slider-head">
+      <span class="theme-mode-label">Video height</span>
+      <span id="media-height-val" class="media-menu-val">220px</span>
+    </div>
+    <input type="range" id="media-height-range" class="media-menu-range" min="150" max="360" step="10" value="220" />
+  </div>
+
+  <div class="media-menu-row">
+    <span class="theme-mode-label">Timestamps</span>
+    <div class="theme-mode-group" role="group" aria-label="Timestamps display">
+      <button type="button" class="theme-mode-pill" data-media-ts="column">Col</button>
+      <button type="button" class="theme-mode-pill" data-media-ts="inline">Inline</button>
+      <button type="button" class="theme-mode-pill" data-media-ts="hidden">Off</button>
+    </div>
+  </div>
+
+  <div class="media-menu-row">
+    <span class="theme-mode-label">Subtitles</span>
+    <div class="theme-mode-group" role="group" aria-label="Subtitle flow">
+      <button type="button" class="theme-mode-pill" data-media-flow="lines">Lines</button>
+      <button type="button" class="theme-mode-pill" data-media-flow="paragraphs">Flow</button>
+    </div>
+  </div>
+
+  <div class="media-menu-row media-menu-desktop-only">
+    <span class="theme-mode-label">Text width</span>
+    <div class="theme-mode-group" role="group" aria-label="Text width">
+      <button type="button" class="theme-mode-pill" data-media-width="full">Full</button>
+      <button type="button" class="theme-mode-pill" data-media-width="compact">Compact</button>
+    </div>
+  </div>
+
+  <div class="media-menu-row media-menu-slider-row media-menu-desktop-only">
+    <div class="media-menu-slider-head">
+      <span class="theme-mode-label">Text position</span>
+      <span id="media-offset-val" class="media-menu-val">0px</span>
+    </div>
+    <input type="range" id="media-offset-range" class="media-menu-range" min="0" max="240" step="8" value="0" />
+  </div>
+
+  <div class="media-menu-row media-menu-desktop-only">
+    <span class="theme-mode-label">Text align</span>
+    <div class="theme-mode-group" role="group" aria-label="Text alignment">
+      <button type="button" class="theme-mode-pill" data-media-align="left">Left</button>
+      <button type="button" class="theme-mode-pill" data-media-align="center">Center</button>
+      <button type="button" class="theme-mode-pill" data-media-align="right">Right</button>
+    </div>
+  </div>
+
+  <div class="media-menu-row media-menu-slider-row media-menu-desktop-only">
+    <div class="media-menu-slider-head">
+      <span class="theme-mode-label">Line gap</span>
+      <span id="media-gap-val" class="media-menu-val">10px</span>
+    </div>
+    <input type="range" id="media-gap-range" class="media-menu-range" min="2" max="24" step="2" value="10" />
+  </div>
+</div>
+
 <div class="text-options-container">
   <div class="text-options-btn-container">
     <button class="text-options-button font-minus" title="Decrease font size"></button>

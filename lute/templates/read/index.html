@@ -5,9 +5,10 @@
 {% block body %}
 
 <script type="text/javascript" src="{{ url_for('static', filename='js/player.js') }}" charset="utf-8" defer></script>
-<script type="text/javascript" src="{{ url_for('static', filename='js/resize.js') }}" charset="utf-8" defer></script>
+<script type="text/javascript" src="/static/js/never_cache/resize.js" charset="utf-8" defer></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/text-options.js') }}" charset="utf-8" defer></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/dict-tabs.js') }}" charset="utf-8"></script>
+<script type="text/javascript" src="/static/js/never_cache/media-sync.js" charset="utf-8" defer></script>
 
 <div id="rendering_controls" style="display: none">
   <pre>
@@ -90,11 +91,15 @@
   </div>
 
   {% include "read/audio_player.html" %}
-
-  <h1 id="thetexttitle" {% if is_rtl %}dir="rtl" {% endif %} class="hide">{{ book.title }}</h1>
-  <div id="thetext" {% if is_rtl %}dir="rtl" {% endif %}>
-    ...
+  <div id="media-left-slot" class="media-left-slot">
+    {% include "media/_video_player.html" %}
   </div>
+
+  <div id="media-text-scroll" class="media-text-scroll">
+    <h1 id="thetexttitle" {% if is_rtl %}dir="rtl" {% endif %} class="hide">{{ book.title }}</h1>
+    <div id="thetext" {% if is_rtl %}dir="rtl" {% endif %}>
+      ...
+    </div>
 
   <div id="reading-footer" style="text-align: center">
     <p>
@@ -154,6 +159,7 @@
 
   </div>
   <div class="btm-margin-container"></div>
+  </div>
 </div>
 
 <div id="read_pane_right">
@@ -161,26 +167,31 @@
     <div class="sheet-handle-pill"></div>
   </div>
   <button class="read-pane-right-close-btn" onclick="closeRightPane()" title="Close pane"></button>
-  <div class="wordframecontainer">
-  <iframe
-    name="wordframe"
-    id="wordframeid"
-    class="rightreadingframe"
-    src="about:blank"
-    scrolling="auto"
-    style="height: 35%; width: 100%"
-    frameborder="0"
-  >
-    Frame support required.
-  </iframe>
-  </div>
-  <div class="dictcontainer">
-    <div id="dict_drag_handle" class="dict-drag-handle" title="Drag to resize"></div>
-    <div id="dicttabs">
-      <div id="dicttabslayout"></div>
-      <div id="dicttabsstatic"></div>
+  <div id="media-right-slot" class="media-right-slot" style="display: none;"></div>
+  <div id="media-tabs-slot" class="media-tabs-slot" style="display: none;"></div>
+  <div id="read_pane_right_body" class="read-pane-right-body">
+    <div class="wordframecontainer">
+      <iframe
+        name="wordframe"
+        id="wordframeid"
+        class="rightreadingframe"
+        src="about:blank"
+        scrolling="auto"
+        style="height: 35%; width: 100%"
+        frameborder="0"
+      >
+        Frame support required.
+      </iframe>
     </div>
-    <div id="dictframes"></div>
+    <div id="media-split-col-handle" class="media-split-col-handle" title="Drag to resize Term Form / Dictionary"></div>
+    <div class="dictcontainer">
+      <div id="dict_drag_handle" class="dict-drag-handle" title="Drag to resize"></div>
+      <div id="dicttabs">
+        <div id="dicttabslayout"></div>
+        <div id="dicttabsstatic"></div>
+      </div>
+      <div id="dictframes"></div>
+    </div>
   </div>
 </div>
 
@@ -241,7 +252,7 @@
     if (!tgt.closest("#reading_menu") && !tgt.closest(".hamburger-btn"))
       closeMenu();
     if (mediaTablet.matches) {
-      if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.closest(".textitem") && !tgt.closest(".word")) {
+      if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.closest(".textitem") && !tgt.closest(".word") && !tgt.closest("#media-sync-dock") && !tgt.closest(".media-ts-pill")) {
         closeRightPane();
       }
     }
@@ -253,16 +264,29 @@
       loadDictionaries();
 
       if (mediaTablet.matches) {
-        readPaneRight.classList.add("open-dict");
-        btmMarginCont.classList.add("open-dict");
+        if (document.body.classList.contains("has-media-book")) {
+          const textScroller = document.getElementById("media-text-scroll");
+          window._mediaTextScrollTop = textScroller ? textScroller.scrollTop : 0;
+          document.body.classList.add("media-mobile-lookup-open");
+          readPaneRight.classList.add("open-dict");
+          readPaneRight.style.removeProperty("height");
+          readPaneRight.style.removeProperty("transform");
+          readPaneRight.style.removeProperty("opacity");
+          if (window.LuteMediaSync && typeof window.LuteMediaSync.updateMobileLayoutMetrics === "function") {
+            window.LuteMediaSync.updateMobileLayoutMetrics();
+          }
+        } else {
+          readPaneRight.classList.add("open-dict");
+          btmMarginCont.classList.add("open-dict");
 
-        readPaneRight.style.setProperty("height", "64vh", "important");
-        readPaneRight.style.setProperty("transform", "translateY(0)", "important");
-        readPaneRight.style.opacity = "1";
+          readPaneRight.style.setProperty("height", "64vh", "important");
+          readPaneRight.style.setProperty("transform", "translateY(0)", "important");
+          readPaneRight.style.opacity = "1";
 
-        // Sometimes there's an unnecessary text scroll when clicking on
-        // a word. Return to the previous scroll position
-        window.scrollTo(0, scrollY);
+          // Sometimes there's an unnecessary text scroll when clicking on
+          // a word. Return to the previous scroll position
+          window.scrollTo(0, scrollY);
+        }
       } else {
         readPaneRight.style.removeProperty("transform");
         readPaneRight.style.removeProperty("opacity");
@@ -285,7 +309,9 @@
       // ref https://stackoverflow.com/questions/19266886/tooltip-not-disappearing
       $('div.ui-tooltip').remove();
 
-      $(".dictcontainer").css('display', 'none');
+      if (!document.body.classList.contains("has-media-book")) {
+        $(".dictcontainer").css('display', 'none');
+      }
 
       $('#thetext').load(url, function() {
         const re_marked = $(`#${marked_id}`);
@@ -489,8 +515,11 @@
       function(data, status) {
         $('#thetext').html(data);
         add_status_classes();
-        start_hover_mode();
         $('#page_num').val(actualPage);
+        if (window.LuteMediaSync && typeof window.LuteMediaSync.decorateForPage === 'function') {
+          window.LuteMediaSync.decorateForPage(actualPage);
+        }
+        start_hover_mode(!initial_page_load && !mediaTablet.matches);
         enable_page_nav_links();
         set_page_fraction();
         set_footer_control_visibility();
@@ -521,8 +550,21 @@
 
   function closeRightPane() {
       if (!mediaTablet.matches) {
+        document.body.classList.remove("media-mobile-lookup-open");
         readPaneRight.style.removeProperty("transform");
         readPaneRight.style.removeProperty("opacity");
+        return;
+      }
+      if (document.body.classList.contains("has-media-book")) {
+        document.body.classList.remove("media-mobile-lookup-open");
+        readPaneRight.classList.remove("open-dict");
+        readPaneRight.style.removeProperty("transform");
+        readPaneRight.style.removeProperty("height");
+        readPaneRight.style.removeProperty("opacity");
+        const textScroller = document.getElementById("media-text-scroll");
+        if (textScroller && typeof window._mediaTextScrollTop === "number") {
+          textScroller.scrollTop = window._mediaTextScrollTop;
+        }
         return;
       }
       readPaneRight.classList.remove("open-dict");
