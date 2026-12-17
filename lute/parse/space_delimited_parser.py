@@ -159,9 +159,12 @@ class SpaceDelimitedParser(AbstractParser):
 
     def get_parsed_tokens(self, text: str, language) -> List[ParsedToken]:
         "Return parsed tokens."
+        # Normalize to NFC so canonically equivalent sequences (e.g. Bengali
+        # nukta forms or decomposed accents) tokenize and match consistently.
+        clean_text = unicodedata.normalize("NFC", text)
 
         # Remove extra spaces.
-        clean_text = re.sub(r" +", " ", text)
+        clean_text = re.sub(r" +", " ", clean_text)
 
         # Remove zero-width spaces.
         clean_text = clean_text.replace(chr(0x200B), "")
@@ -265,6 +268,7 @@ class TurkishParser(SpaceDelimitedParser):
 
     def get_lowercase(self, text):
         "Handle the funny turkish i variants."
+        text = unicodedata.normalize("NFC", text)
         for caps, lower in {"İ": "i", "I": "ı"}.items():
             text = text.replace(caps, lower)
         return text.lower()
