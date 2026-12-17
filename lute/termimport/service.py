@@ -3,6 +3,7 @@ Term import.
 """
 
 import csv
+import unicodedata
 
 from lute.models.term import Status
 from lute.models.repositories import LanguageRepository
@@ -153,6 +154,7 @@ class Service:
             t = hsh["term"].strip()
             # Have to also clear unicode whitespace.
             t = " ".join(t.split())
+            t = unicodedata.normalize("NFC", t)
             return f"{hsh['language']}: {t.lower()}"
 
         lang_terms = [make_lang_term_string(hsh) for hsh in import_data]

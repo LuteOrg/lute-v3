@@ -4,6 +4,7 @@ Common classes use for all parsing.
 
 from abc import ABC, abstractmethod
 from typing import List
+import unicodedata
 
 
 class ParsedToken:
@@ -115,9 +116,11 @@ class AbstractParser(ABC):
 
     def get_lowercase(self, text: str):
         """
-        Return the lowcase text.
+        Return the lowcase text, NFC-normalized so canonically equivalent
+        Unicode sequences (e.g. Bengali U+09AF+U+09BC vs U+09DF, or NFD vs NFC
+        accents) match consistently across terms and book text.
 
         Most languages can use the built-in lowercase operation,
         but some (like Turkish) need special handling.
         """
-        return text.lower()
+        return unicodedata.normalize("NFC", text).lower()

@@ -5,6 +5,7 @@ Render service tests.
 from lute.parse.base import ParsedToken
 from lute.read.render.service import Service
 from lute.db import db
+from lute.models.language import Language
 from lute.models.term import Term
 
 from tests.utils import add_terms, make_text, assert_rendered_text_equals
@@ -20,7 +21,7 @@ def _run_scenario(language, content, expected_found, msg=""):
     service = Service(db.session)
     found_terms = service.find_all_Terms_in_string(content, language)
     assert len(found_terms) == len(expected_found), "found count, " + msg
-    zws = "\u200B"  # zero-width space
+    zws = "\u200b"  # zero-width space
     found_terms = [t.text.replace(zws, "") for t in found_terms]
     assert found_terms is not None, msg
     assert expected_found is not None, msg
@@ -82,6 +83,41 @@ def test_turkish_find_all_in_string(turkish, app_context):
     add_terms(turkish, ["ışık", "için"])
 
     _run_scenario(turkish, "Işık İçin.", ["ışık", "için"])
+
+
+def test_unicode_canonical_equivalence_find_all_in_string(spanish, app_context):
+    """
+    Terms and book text using different Unicode canonical forms (e.g. Bengali
+    U+09AF+U+09BC vs U+09DF, or NFD vs NFC accents) must match (issue #722).
+    """
+    bengali = Language()
+    bengali.name = "Bengali"
+    bengali.parser_type = "spacedel"
+    bengali.word_characters = ""
+    db.session.add(bengali)
+    db.session.commit()
+
+    bengali_nfc = "\u099b\u09be\u09af\u09bc\u09be"  # ছায়া (য + nukta)
+    bengali_precomposed = "\u099b\u09be\u09df\u09be"  # ছায়া (য়)
+    add_terms(bengali, [bengali_nfc])
+
+    _run_scenario(
+        bengali,
+        f"এইভাবে সারাক্ষণ বিপদের কালো {bengali_precomposed} মাথায় নিয়েই বড় হয়েছি।",
+        [bengali_nfc],
+        "Bengali term with nukta matches precomposed YYA in book text",
+    )
+
+    spanish_nfd = "e\u0301chalo"  # decomposed é
+    spanish_nfc = "\u00e9chalo"  # precomposed é
+    add_terms(spanish, [spanish_nfd])
+
+    _run_scenario(
+        spanish,
+        f"{spanish_nfc} ahora",
+        [spanish_nfc],
+        "NFD term matches NFC book text",
+    )
 
 
 def test_smoke_get_paragraphs(spanish, app_context):

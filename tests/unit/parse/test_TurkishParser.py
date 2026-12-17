@@ -13,6 +13,7 @@ def test_downcase(turkish):
         ("IŞIK", "ışık"),
         ("İçin", "için"),
         ("Işık", "ışık"),
+        ("I\u0307ÇİN", "için"),
     ]
 
     for text, expected_lcase in cases:
