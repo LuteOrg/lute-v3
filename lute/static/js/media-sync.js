@@ -65,6 +65,8 @@
   var popSubtitlesSummary = document.getElementById('media-pop-subtitles-summary');
   var popSpeedSelect = document.getElementById('media-pop-speed');
   var popSkipSelect = document.getElementById('media-pop-skip');
+  var popHideDelaySelect = document.getElementById('media-pop-hide-delay');
+  var menuScrollPauseSelect = document.getElementById('media-scroll-pause-select');
   var popAutopause = document.getElementById('media-pop-autopause');
   var popNativeYtRow = document.getElementById('media-pop-native-yt-row');
   var popNativeYt = document.getElementById('media-pop-native-yt');
@@ -75,9 +77,15 @@
   var popFsHideColors = document.getElementById('media-pop-fs-hide-colors');
   var popFsPageModeSelect = document.getElementById('media-pop-fs-page-mode');
 
-  // Fullscreen subtitle layer & page-end prompt
+  // Fullscreen subtitle layer, page-end prompt & lookup overlay
   var fsSubLayer = document.getElementById('media-fs-subtitle-layer');
   var fsSubBox = document.getElementById('media-fs-subtitle-box');
+  var fsLookupBackdrop = document.getElementById('media-fs-lookup-backdrop');
+  var fsLookupShell = document.getElementById('media-fs-lookup-shell');
+  var fsLookupHeader = document.getElementById('media-fs-lookup-header');
+  var fsLookupTitle = document.getElementById('media-fs-lookup-title');
+  var fsLookupCloseBtn = document.getElementById('media-fs-lookup-close');
+  var fsLookupMobileCloseBtn = document.getElementById('media-fs-lookup-mobile-close');
   var fsPagePrompt = document.getElementById('media-fs-page-prompt');
   var fsPromptTitle = document.getElementById('media-fs-prompt-title');
   var fsPromptClose = document.getElementById('media-fs-prompt-close');
@@ -139,6 +147,8 @@
 
   var ALLOWED_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   var ALLOWED_SKIPS = [3, 5, 10];
+  var ALLOWED_HIDE_DELAYS = [1000, 1500, 2500, 4000];
+  var ALLOWED_SCROLL_PAUSES = [3000, 5000, 7000, 10000, 15000];
   var ALLOWED_FS_PAGE_MODES = ['ask', 'auto_read', 'auto_known', 'auto_next'];
 
   var parsedSpeed = parseFloat(readPref('lute_media_speed', '1'));
@@ -146,6 +156,12 @@
 
   var parsedSkip = parseInt(readPref('lute_media_skip_sec', '5'), 10);
   if (ALLOWED_SKIPS.indexOf(parsedSkip) === -1) parsedSkip = 5;
+
+  var parsedHideDelay = parseInt(readPref('lute_media_overlay_hide_ms', '1000'), 10);
+  if (ALLOWED_HIDE_DELAYS.indexOf(parsedHideDelay) === -1) parsedHideDelay = 1000;
+
+  var parsedScrollPause = parseInt(readPref('lute_media_autoscroll_pause_ms', '7000'), 10);
+  if (ALLOWED_SCROLL_PAUSES.indexOf(parsedScrollPause) === -1) parsedScrollPause = 7000;
 
   var parsedVol = parseFloat(readPref('lute_media_volume', '1'));
   if (isNaN(parsedVol)) parsedVol = 1;
@@ -185,6 +201,8 @@
     cueGap: clampedGap,
     speed: parsedSpeed,
     skipSec: parsedSkip,
+    overlayHideMs: parsedHideDelay,
+    autoScrollPauseMs: parsedScrollPause,
     autoPause: readPref('lute_media_autopause', '0') === '1',
     podcastMode: readPref('lute_media_podcast_mode', '0') === '1',
     podcastPos: readPref('lute_media_podcast_pos', 'top') === 'bottom' ? 'bottom' : 'top',
@@ -214,7 +232,14 @@
     isFullscreen: false,
     fsNativeActive: false,
     fsLookupOpen: false,
+    fsLookupOpenedAt: 0,
     fsLookupCloseHandler: null,
+    wasPlayingBeforeLookup: false,
+    fsLookupRect: null,
+    theTextRefreshing: false,
+    theTextRefreshTimer: null,
+    pendingFsLookup: null,
+    fsGlassDictObsWired: false,
     pageEndPromptShownForPage: null,
     pageEndDismissedForPage: null,
     resumeAfterPageLoad: false,
@@ -526,7 +551,7 @@
         ) {
           viewport.classList.add('overlay-hidden');
         }
-      }, 2500);
+      }, prefs.overlayHideMs);
     }
   }
 
@@ -965,10 +990,9 @@
     document.body.classList.remove('media-fullscreen-active');
     hideFsPagePrompt();
     if (state.settingsOpen) setSettingsOpen(false);
-    if (state.fsLookupOpen && typeof state.fsLookupCloseHandler === 'function') {
-      try { state.fsLookupCloseHandler(); } catch (e) {}
-    }
+    closeFsLookup({ skipResume: true });
     if (fsSubLayer) fsSubLayer.classList.add('is-hidden');
+    if (fsSubBox) fsSubBox.innerHTML = '';
     if (wasNativeYt) {
       setNativeYtMode(false);
     }
@@ -1000,6 +1024,648 @@
       exitFullscreen(false);
     } else {
       enterFullscreen();
+    }
+  }
+
+  /* ================================================================
+     FULLSCREEN SUBTITLE LOOKUP (SINGLE + MULTI-WORD) & FLOATING WINDOW
+     Zero DOM reparenting of iframes (#wordframeid, #dictframes, YT)
+     ================================================================ */
+
+  function isMobileFsLookupLayout() {
+    if (window.innerWidth <= 980) return true;
+    try {
+      if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function getDefaultFsLookupRect() {
+    var vw = window.innerWidth || 1280;
+    var vh = window.innerHeight || 720;
+    var w = Math.max(360, Math.min(840, Math.round(vw * 0.76)));
+    var h = Math.max(300, Math.min(540, Math.round(vh * 0.66)));
+    var left = Math.round((vw - w) / 2);
+    var top = Math.max(16, Math.round((vh - h) * 0.28));
+    return { left: left, top: top, width: w, height: h };
+  }
+
+  function clampFsLookupRect(rect) {
+    var vw = window.innerWidth || 1280;
+    var vh = window.innerHeight || 720;
+    var def = getDefaultFsLookupRect();
+    var minW = Math.min(340, Math.max(260, vw - 24));
+    var minH = Math.min(280, Math.max(220, vh - 24));
+    var maxW = Math.max(minW, vw - 24);
+    var maxH = Math.max(minH, vh - 24);
+    var w = Math.max(minW, Math.min(maxW, Math.round((rect && Number(rect.width)) || def.width)));
+    var h = Math.max(minH, Math.min(maxH, Math.round((rect && Number(rect.height)) || def.height)));
+    var left = Math.max(12, Math.min(Math.max(12, vw - w - 12), Math.round(rect && isFinite(rect.left) ? Number(rect.left) : def.left)));
+    var top = Math.max(12, Math.min(Math.max(12, vh - h - 12), Math.round(rect && isFinite(rect.top) ? Number(rect.top) : def.top)));
+    return { left: left, top: top, width: w, height: h };
+  }
+
+  function loadFsLookupRect() {
+    var raw = readPref('lute_media_fs_lookup_rect', '');
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return clampFsLookupRect(parsed);
+        }
+      } catch (e) {}
+    }
+    return clampFsLookupRect(getDefaultFsLookupRect());
+  }
+
+  function saveFsLookupRect(rect) {
+    var clamped = clampFsLookupRect(rect);
+    state.fsLookupRect = clamped;
+    writePref('lute_media_fs_lookup_rect', JSON.stringify(clamped));
+  }
+
+  function applyFsLookupRect(rect) {
+    if (!fsLookupShell) return;
+    if (!state.isFullscreen || !state.fsLookupOpen || isMobileFsLookupLayout()) {
+      fsLookupShell.style.removeProperty('left');
+      fsLookupShell.style.removeProperty('top');
+      fsLookupShell.style.removeProperty('width');
+      fsLookupShell.style.removeProperty('height');
+      fsLookupShell.classList.remove('is-narrow');
+      return;
+    }
+    var r = clampFsLookupRect(rect || state.fsLookupRect || loadFsLookupRect());
+    state.fsLookupRect = r;
+    fsLookupShell.style.left = r.left + 'px';
+    fsLookupShell.style.top = r.top + 'px';
+    fsLookupShell.style.width = r.width + 'px';
+    fsLookupShell.style.height = r.height + 'px';
+    fsLookupShell.classList.toggle('is-narrow', r.width < 540);
+  }
+
+  function clearFsSubtitleSelectionHighlight() {
+    if (!fsSubBox) return;
+    var prev = fsSubBox.querySelectorAll('.fs-sub-selecting');
+    for (var i = 0; i < prev.length; i++) {
+      prev[i].classList.remove('fs-sub-selecting');
+    }
+  }
+
+  function applyFsGlassToFrame(iframeEl, enabled) {
+    if (!iframeEl) return;
+    try {
+      var doc = iframeEl.contentDocument;
+      if (!doc || !doc.documentElement) return;
+      if (enabled) {
+        doc.documentElement.dataset.fsGlass = '1';
+      } else {
+        delete doc.documentElement.dataset.fsGlass;
+      }
+    } catch (e) {}
+  }
+
+  function wireFsGlassFrame(iframeEl) {
+    if (!iframeEl || iframeEl.__luteFsGlassWired) return;
+    iframeEl.__luteFsGlassWired = true;
+    iframeEl.addEventListener('load', function () {
+      applyFsGlassToFrame(iframeEl, Boolean(state.isFullscreen && state.fsLookupOpen));
+    });
+  }
+
+  function syncFsGlassToIframes(enabled) {
+    var flag = Boolean(enabled);
+    var wordFrameEl = document.getElementById('wordframeid');
+    if (wordFrameEl) {
+      wireFsGlassFrame(wordFrameEl);
+      applyFsGlassToFrame(wordFrameEl, flag);
+    }
+    var dictFramesEl = document.getElementById('dictframes');
+    if (dictFramesEl) {
+      var frames = dictFramesEl.querySelectorAll('iframe');
+      for (var i = 0; i < frames.length; i++) {
+        wireFsGlassFrame(frames[i]);
+        applyFsGlassToFrame(frames[i], flag);
+      }
+      if (!state.fsGlassDictObsWired && window.MutationObserver) {
+        state.fsGlassDictObsWired = true;
+        var dictObs = new MutationObserver(function () {
+          var latestFrames = dictFramesEl.querySelectorAll('iframe');
+          var activeFlag = Boolean(state.isFullscreen && state.fsLookupOpen);
+          for (var j = 0; j < latestFrames.length; j++) {
+            wireFsGlassFrame(latestFrames[j]);
+            applyFsGlassToFrame(latestFrames[j], activeFlag);
+          }
+        });
+        dictObs.observe(dictFramesEl, { childList: true, subtree: true });
+      }
+    }
+  }
+
+  function setTheTextRefreshing(isRefreshing) {
+    state.theTextRefreshing = Boolean(isRefreshing);
+    if (state.theTextRefreshTimer) {
+      clearTimeout(state.theTextRefreshTimer);
+      state.theTextRefreshTimer = null;
+    }
+    if (state.theTextRefreshing) {
+      state.theTextRefreshTimer = setTimeout(function () {
+        state.theTextRefreshing = false;
+        state.theTextRefreshTimer = null;
+      }, 3000);
+    }
+  }
+
+  function onTheTextRefreshed() {
+    setTheTextRefreshing(false);
+    renderFsSubtitle();
+    if (!state.pendingFsLookup || !state.isFullscreen) {
+      state.pendingFsLookup = null;
+      return;
+    }
+    var req = state.pendingFsLookup;
+    state.pendingFsLookup = null;
+    if (req.type === 'word') {
+      var target = findRealTextItemByMeta(req.order, req.paraId, req.sentId, req.text);
+      if (target) {
+        triggerFsWordLookup(target);
+      }
+    } else if (req.type === 'multi') {
+      triggerFsMultiwordLookup(req.minOrd, req.maxOrd);
+    }
+  }
+
+  function openFsLookup(titleText) {
+    if (!state.isFullscreen) return;
+    if (!state.fsLookupOpen) {
+      state.wasPlayingBeforeLookup = isPlaying();
+      if (state.wasPlayingBeforeLookup) {
+        pauseMedia();
+      }
+    }
+    state.fsLookupOpen = true;
+    state.fsLookupOpenedAt = Date.now();
+    state.fsLookupCloseHandler = closeFsLookup;
+    if (state.settingsOpen) setSettingsOpen(false);
+    if (fsLookupTitle) {
+      var cleanTitle = String(titleText || 'Term Lookup').replace(/\u200B/g, '').trim();
+      fsLookupTitle.textContent = cleanTitle || 'Term Lookup';
+    }
+    document.body.classList.add('media-fs-lookup-open');
+    applyFsLookupRect(state.fsLookupRect || loadFsLookupRect());
+    syncFsGlassToIframes(true);
+    if (rightBody) {
+      var dictCont = rightBody.querySelector('.dictcontainer');
+      if (dictCont && dictCont.style.display === 'none') {
+        dictCont.style.display = '';
+      }
+    }
+    if (typeof window.refreshActiveDictFrame === 'function') {
+      setTimeout(function () {
+        syncFsGlassToIframes(state.isFullscreen && state.fsLookupOpen);
+        window.refreshActiveDictFrame();
+      }, 90);
+    }
+  }
+
+  function closeFsLookup(opts) {
+    var skipResume = Boolean(opts && opts.skipResume);
+    var wasOpen = state.fsLookupOpen || document.body.classList.contains('media-fs-lookup-open');
+    var shouldResume = state.wasPlayingBeforeLookup && !skipResume && state.isFullscreen;
+
+    state.fsLookupOpen = false;
+    state.fsLookupOpenedAt = 0;
+    state.wasPlayingBeforeLookup = false;
+    document.body.classList.remove('media-fs-lookup-open');
+    document.body.classList.remove('media-fs-dragging');
+    clearFsSubtitleSelectionHighlight();
+    syncFsGlassToIframes(false);
+
+    if (fsLookupShell && (!state.isFullscreen || isMobileFsLookupLayout())) {
+      fsLookupShell.style.removeProperty('left');
+      fsLookupShell.style.removeProperty('top');
+      fsLookupShell.style.removeProperty('width');
+      fsLookupShell.style.removeProperty('height');
+      fsLookupShell.classList.remove('is-narrow');
+    }
+
+    if (wasOpen) {
+      try { window.focus(); } catch (e) {}
+    }
+
+    if (shouldResume) {
+      playMedia();
+    }
+  }
+
+  function onFsTermFormOpened(wordFrameEl) {
+    syncFsGlassToIframes(state.isFullscreen && state.fsLookupOpen);
+    setTimeout(function () {
+      syncFsGlassToIframes(state.isFullscreen && state.fsLookupOpen);
+    }, 120);
+    if (!wordFrameEl) return;
+    try {
+      var win = wordFrameEl.contentWindow;
+      if (win && !win.__luteFsEscWired) {
+        win.__luteFsEscWired = true;
+        win.addEventListener('keydown', function (ev) {
+          if (ev.code === 'Escape' && state.isFullscreen && state.fsLookupOpen) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            closeFsLookup();
+          }
+        }, true);
+      }
+    } catch (e) {}
+  }
+
+  function findRealTextItemByMeta(order, paraId, sentId, fallbackText) {
+    var theText = document.getElementById('thetext');
+    if (!theText) return null;
+    if (order !== null && order !== undefined && order !== '') {
+      var matches = theText.querySelectorAll('span.textitem[data-order="' + order + '"]');
+      if (matches && matches.length === 1) return matches[0];
+      if (matches && matches.length > 1) {
+        for (var i = 0; i < matches.length; i++) {
+          var m = matches[i];
+          if (paraId !== null && paraId !== undefined && m.getAttribute('data-paragraph-id') !== paraId) continue;
+          if (sentId !== null && sentId !== undefined && m.getAttribute('data-sentence-id') !== sentId) continue;
+          return m;
+        }
+        return matches[0];
+      }
+    }
+    // Fallback if a newly saved multi-word term merged this token's old data-order
+    var ordNum = parseInt(order, 10);
+    var paragraphs = theText.querySelectorAll('p');
+    var activeP = (state.activeIdx >= 0 && paragraphs[state.activeIdx]) ? paragraphs[state.activeIdx] : null;
+    if (activeP) {
+      var words = activeP.querySelectorAll('span.word[data-order]');
+      if (!isNaN(ordNum)) {
+        var covering = null;
+        for (var j = 0; j < words.length; j++) {
+          var wOrd = parseInt(words[j].getAttribute('data-order'), 10);
+          if (!isNaN(wOrd) && wOrd <= ordNum) {
+            covering = words[j];
+          }
+        }
+        if (covering) return covering;
+      }
+      if (fallbackText) {
+        var cleanFallback = String(fallbackText).replace(/\u200B/g, '').trim().toLowerCase();
+        for (var k = 0; k < words.length; k++) {
+          var wTxt = (words[k].textContent || '').replace(/\u200B/g, '').trim().toLowerCase();
+          if (wTxt && (wTxt === cleanFallback || wTxt.indexOf(cleanFallback) !== -1)) {
+            return words[k];
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function findRealTextItemForClone(cloneEl) {
+    if (!cloneEl) return null;
+    return findRealTextItemByMeta(
+      cloneEl.getAttribute('data-order'),
+      cloneEl.getAttribute('data-paragraph-id'),
+      cloneEl.getAttribute('data-sentence-id'),
+      cloneEl.getAttribute('data-text') || cloneEl.textContent
+    );
+  }
+
+  function triggerFsWordLookup(cloneWordEl) {
+    if (!state.isFullscreen || !cloneWordEl || typeof window.$ !== 'function') return;
+    if (state.theTextRefreshing) {
+      state.pendingFsLookup = {
+        type: 'word',
+        order: cloneWordEl.getAttribute('data-order'),
+        paraId: cloneWordEl.getAttribute('data-paragraph-id'),
+        sentId: cloneWordEl.getAttribute('data-sentence-id'),
+        text: cloneWordEl.getAttribute('data-text') || cloneWordEl.textContent
+      };
+      return;
+    }
+    var realEl = findRealTextItemForClone(cloneWordEl);
+    if (!realEl) return;
+    var $real = window.$(realEl);
+    window.$('#thetext span.kwordmarked').removeClass('kwordmarked');
+    window.$('#thetext span.wordhover').removeClass('wordhover');
+    $real.removeClass('hasflash').addClass('kwordmarked');
+    if (typeof window.save_curr_data_order === 'function') {
+      window.save_curr_data_order($real);
+    }
+    var labelText = ($real.data('text') || $real.text() || '').replace(/\u200B/g, '').trim();
+    openFsLookup(labelText);
+    if (typeof window.show_term_edit_form === 'function') {
+      window.show_term_edit_form($real);
+    }
+  }
+
+  function triggerFsMultiwordLookup(minOrd, maxOrd) {
+    if (!state.isFullscreen || typeof window.$ !== 'function') return;
+    if (state.theTextRefreshing) {
+      state.pendingFsLookup = { type: 'multi', minOrd: minOrd, maxOrd: maxOrd };
+      return;
+    }
+    var $selected = window.$('#thetext span.textitem').filter(function () {
+      var ord = parseInt(this.getAttribute('data-order'), 10);
+      return !isNaN(ord) && ord >= minOrd && ord <= maxOrd;
+    });
+    if (!$selected.length) return;
+
+    window.$('#thetext span.kwordmarked').removeClass('kwordmarked');
+    window.$('#thetext span.wordhover').removeClass('wordhover');
+    var $firstWord = $selected.filter('.word').first();
+    if ($firstWord.length) {
+      $firstWord.addClass('kwordmarked');
+      if (typeof window.save_curr_data_order === 'function') {
+        window.save_curr_data_order($firstWord);
+      }
+    }
+
+    var titleParts = [];
+    $selected.each(function () {
+      var txt = (this.textContent || '').replace(/\u200B/g, '');
+      if (txt) titleParts.push(txt);
+    });
+    var titleText = titleParts.join('').replace(/\s+/g, ' ').trim();
+    openFsLookup(titleText || 'Multi-word Term');
+    if (typeof window.show_multiword_term_edit_form === 'function') {
+      window.show_multiword_term_edit_form($selected);
+    }
+  }
+
+  function wireFsSubtitleInteractions() {
+    if (!fsSubBox) return;
+
+    var dragSel = null;
+
+    var findWordAtPoint = function (x, y) {
+      var hit = document.elementFromPoint(x, y);
+      if (hit && fsSubBox.contains(hit)) {
+        var directWord = hit.closest ? hit.closest('span.word') : null;
+        if (directWord && fsSubBox.contains(directWord)) return directWord;
+      }
+      // Fallback for brief pointer crossing over whitespace/punctuation between words
+      var words = fsSubBox.querySelectorAll('span.word');
+      var best = null;
+      var bestDist = Infinity;
+      for (var i = 0; i < words.length; i++) {
+        var r = words[i].getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (y >= r.top - 10 && y <= r.bottom + 10) {
+          var dx = x < r.left ? (r.left - x) : (x > r.right ? (x - r.right) : 0);
+          if (dx < bestDist && dx <= 28) {
+            bestDist = dx;
+            best = words[i];
+          }
+        }
+      }
+      return best;
+    };
+
+    var highlightRangeInBox = function (startOrd, endOrd) {
+      clearFsSubtitleSelectionHighlight();
+      var minO = Math.min(startOrd, endOrd);
+      var maxO = Math.max(startOrd, endOrd);
+      var words = fsSubBox.querySelectorAll('span.word[data-order]');
+      for (var i = 0; i < words.length; i++) {
+        var o = parseInt(words[i].getAttribute('data-order'), 10);
+        if (!isNaN(o) && o >= minO && o <= maxO) {
+          words[i].classList.add('fs-sub-selecting');
+        }
+      }
+    };
+
+    // Isolate subtitle box completely from video click-shield & touch gestures
+    fsSubBox.addEventListener('click', function (e) { e.stopPropagation(); });
+    fsSubBox.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    fsSubBox.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+
+    fsSubBox.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+      if (!state.isFullscreen) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      var wordEl = e.target && e.target.closest ? e.target.closest('span.word') : null;
+      if (!wordEl || !fsSubBox.contains(wordEl)) {
+        wordEl = findWordAtPoint(e.clientX, e.clientY);
+      }
+      if (!wordEl || !fsSubBox.contains(wordEl)) return;
+
+      var ord = parseInt(wordEl.getAttribute('data-order'), 10);
+      if (isNaN(ord)) return;
+
+      e.preventDefault();
+      if (e.pointerType === 'touch') {
+        state.lastTouchTs = Date.now();
+      }
+      dragSel = {
+        pointerId: e.pointerId,
+        startWord: wordEl,
+        startOrd: ord,
+        endOrd: ord
+      };
+      highlightRangeInBox(ord, ord);
+      if (fsSubBox.setPointerCapture) {
+        try { fsSubBox.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+
+    fsSubBox.addEventListener('pointermove', function (e) {
+      if (!dragSel || e.pointerId !== dragSel.pointerId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var hitWord = findWordAtPoint(e.clientX, e.clientY);
+      if (!hitWord) return;
+      var ord = parseInt(hitWord.getAttribute('data-order'), 10);
+      if (isNaN(ord)) return;
+      if (ord !== dragSel.endOrd) {
+        dragSel.endOrd = ord;
+        highlightRangeInBox(dragSel.startOrd, dragSel.endOrd);
+      }
+    });
+
+    var finishDrag = function (e, cancelled) {
+      if (!dragSel || e.pointerId !== dragSel.pointerId) return;
+      e.stopPropagation();
+      if (e.pointerType === 'touch') {
+        state.lastTouchTs = Date.now();
+      }
+      var sel = dragSel;
+      dragSel = null;
+      if (fsSubBox.releasePointerCapture) {
+        try { fsSubBox.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      clearFsSubtitleSelectionHighlight();
+      if (cancelled) return;
+
+      var minOrd = Math.min(sel.startOrd, sel.endOrd);
+      var maxOrd = Math.max(sel.startOrd, sel.endOrd);
+      if (minOrd === maxOrd) {
+        triggerFsWordLookup(sel.startWord);
+      } else {
+        triggerFsMultiwordLookup(minOrd, maxOrd);
+      }
+    };
+
+    fsSubBox.addEventListener('pointerup', function (e) { finishDrag(e, false); });
+    fsSubBox.addEventListener('pointercancel', function (e) { finishDrag(e, true); });
+  }
+
+  function wireFsLookupWindowControls() {
+    var wireCloseBtn = function (btn) {
+      if (!btn) return;
+      var stopBtn = function (e) { e.stopPropagation(); };
+      btn.addEventListener('pointerdown', stopBtn);
+      btn.addEventListener('touchstart', stopBtn, { passive: true });
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeFsLookup();
+      });
+    };
+    wireCloseBtn(fsLookupCloseBtn);
+    wireCloseBtn(fsLookupMobileCloseBtn);
+
+    if (fsLookupBackdrop) {
+      var backdropDownPointerId = null;
+      var stopBackdropEvt = function (e) {
+        e.stopPropagation();
+      };
+      fsLookupBackdrop.addEventListener('mousedown', stopBackdropEvt);
+      fsLookupBackdrop.addEventListener('touchstart', stopBackdropEvt, { passive: true });
+      fsLookupBackdrop.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      fsLookupBackdrop.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target !== fsLookupBackdrop || !state.fsLookupOpen) {
+          backdropDownPointerId = null;
+          return;
+        }
+        if (Date.now() - state.fsLookupOpenedAt < 380) {
+          backdropDownPointerId = null;
+          return;
+        }
+        backdropDownPointerId = e.pointerId;
+      });
+      fsLookupBackdrop.addEventListener('pointerup', function (e) {
+        e.stopPropagation();
+        var matched = backdropDownPointerId !== null && e.pointerId === backdropDownPointerId;
+        backdropDownPointerId = null;
+        if (!matched) return;
+        if (e.target !== fsLookupBackdrop || !state.fsLookupOpen) return;
+        if (Date.now() - state.fsLookupOpenedAt < 380) return;
+        e.preventDefault();
+        if (e.pointerType === 'touch') {
+          state.lastTouchTs = Date.now();
+        }
+        closeFsLookup();
+      });
+      fsLookupBackdrop.addEventListener('pointercancel', function (e) {
+        e.stopPropagation();
+        if (backdropDownPointerId !== null && e.pointerId === backdropDownPointerId) {
+          backdropDownPointerId = null;
+        }
+      });
+    }
+
+    if (!fsLookupShell) return;
+
+    var stopShellEvt = function (e) { e.stopPropagation(); };
+    fsLookupShell.addEventListener('click', stopShellEvt);
+    fsLookupShell.addEventListener('mousedown', stopShellEvt);
+
+    var startWindowOp = function (mode, edge, e) {
+      if (!state.isFullscreen || !state.fsLookupOpen || isMobileFsLookupLayout()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      var startRect = clampFsLookupRect(state.fsLookupRect || loadFsLookupRect());
+      var startX = e.clientX;
+      var startY = e.clientY;
+      var curRect = {
+        left: startRect.left,
+        top: startRect.top,
+        width: startRect.width,
+        height: startRect.height
+      };
+
+      document.body.classList.add('media-fs-dragging');
+      if (typeof window.setIFrameStatus === 'function') window.setIFrameStatus('none');
+
+      var onMove = function (ev) {
+        var dx = ev.clientX - startX;
+        var dy = ev.clientY - startY;
+        var vw = window.innerWidth || 1280;
+        var vh = window.innerHeight || 720;
+        var minW = 340;
+        var minH = 280;
+
+        if (mode === 'drag') {
+          curRect.left = Math.max(12, Math.min(vw - startRect.width - 12, startRect.left + dx));
+          curRect.top = Math.max(12, Math.min(vh - startRect.height - 12, startRect.top + dy));
+        } else {
+          var nextLeft = startRect.left;
+          var nextWidth = startRect.width;
+          var nextHeight = startRect.height;
+
+          if (edge.indexOf('e') !== -1) {
+            nextWidth = Math.max(minW, Math.min(vw - startRect.left - 12, startRect.width + dx));
+          }
+          if (edge.indexOf('w') !== -1) {
+            var maxLeft = startRect.left + startRect.width - minW;
+            nextLeft = Math.max(12, Math.min(maxLeft, startRect.left + dx));
+            nextWidth = startRect.left + startRect.width - nextLeft;
+          }
+          if (edge.indexOf('s') !== -1) {
+            nextHeight = Math.max(minH, Math.min(vh - startRect.top - 12, startRect.height + dy));
+          }
+          curRect.left = Math.round(nextLeft);
+          curRect.width = Math.round(nextWidth);
+          curRect.height = Math.round(nextHeight);
+        }
+        applyFsLookupRect(curRect);
+      };
+
+      var onEnd = function () {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onEnd);
+        document.removeEventListener('pointercancel', onEnd);
+        document.body.classList.remove('media-fs-dragging');
+        if (typeof window.setIFrameStatus === 'function') window.setIFrameStatus('auto');
+        saveFsLookupRect(curRect);
+        if (typeof window.refreshActiveDictFrame === 'function') {
+          setTimeout(window.refreshActiveDictFrame, 40);
+        }
+      };
+
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onEnd);
+      document.addEventListener('pointercancel', onEnd);
+    };
+
+    if (fsLookupHeader) {
+      fsLookupHeader.addEventListener('pointerdown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('#media-fs-lookup-close')) return;
+        startWindowOp('drag', '', e);
+      });
+    }
+
+    var handles = fsLookupShell.querySelectorAll('[data-fs-resize]');
+    for (var i = 0; i < handles.length; i++) {
+      (function (hEl) {
+        var edge = hEl.getAttribute('data-fs-resize') || 'se';
+        hEl.addEventListener('pointerdown', function (e) {
+          startWindowOp('resize', edge, e);
+        });
+      })(handles[i]);
     }
   }
 
@@ -1164,6 +1830,9 @@
     }
     if (popSkipSelect) {
       popSkipSelect.value = String(prefs.skipSec);
+    }
+    if (popHideDelaySelect) {
+      popHideDelaySelect.value = String(prefs.overlayHideMs);
     }
     if (popAutopause) {
       popAutopause.checked = prefs.autoPause;
@@ -1465,6 +2134,9 @@
       syncGroup('data-media-autoscroll', prefs.autoScroll ? '1' : '0');
       syncGroup('data-media-width', prefs.textWidth);
       syncGroup('data-media-align', prefs.textAlign);
+      if (menuScrollPauseSelect) {
+        menuScrollPauseSelect.value = String(prefs.autoScrollPauseMs);
+      }
     }
 
     updateMobileLayoutMetrics();
@@ -1609,7 +2281,7 @@
   function markManualScroll() {
     if (Date.now() <= state.programmaticScrollUntil) return;
     if (prefs.autoScroll) {
-      state.manualScrollPauseUntil = Date.now() + 7000;
+      state.manualScrollPauseUntil = Date.now() + prefs.autoScrollPauseMs;
     }
   }
 
@@ -2420,23 +3092,8 @@
       });
     }
 
-    if (fsSubBox) {
-      fsSubBox.addEventListener('click', function (e) {
-        e.stopPropagation();
-      });
-      fsSubBox.addEventListener('mousedown', function (e) {
-        e.stopPropagation();
-      });
-      fsSubBox.addEventListener('pointerdown', function (e) {
-        e.stopPropagation();
-      });
-      fsSubBox.addEventListener('pointerup', function (e) {
-        e.stopPropagation();
-      });
-      fsSubBox.addEventListener('touchstart', function (e) {
-        e.stopPropagation();
-      }, { passive: true });
-    }
+    wireFsSubtitleInteractions();
+    wireFsLookupWindowControls();
 
     if (fsPagePrompt) {
       fsPagePrompt.addEventListener('click', function (e) {
@@ -2509,6 +3166,19 @@
     window.addEventListener('keydown', function (e) {
       if (!state.isFullscreen) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (state.fsLookupOpen) {
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (typeof state.fsLookupCloseHandler === 'function') {
+            state.fsLookupCloseHandler();
+          } else {
+            closeFsLookup();
+          }
+        }
+        return;
+      }
 
       var active = document.activeElement;
       if (active) {
@@ -2647,6 +3317,26 @@
           prefs.skipSec = sk;
           writePref('lute_media_skip_sec', String(sk));
           updateSkipUI();
+        }
+      });
+    }
+
+    if (popHideDelaySelect) {
+      popHideDelaySelect.addEventListener('change', function () {
+        var ms = parseInt(popHideDelaySelect.value, 10);
+        if (ALLOWED_HIDE_DELAYS.indexOf(ms) !== -1) {
+          prefs.overlayHideMs = ms;
+          writePref('lute_media_overlay_hide_ms', String(ms));
+        }
+      });
+    }
+
+    if (menuScrollPauseSelect) {
+      menuScrollPauseSelect.addEventListener('change', function () {
+        var ms = parseInt(menuScrollPauseSelect.value, 10);
+        if (ALLOWED_SCROLL_PAUSES.indexOf(ms) !== -1) {
+          prefs.autoScrollPauseMs = ms;
+          writePref('lute_media_autoscroll_pause_ms', String(ms));
         }
       });
     }
@@ -2846,6 +3536,9 @@
       if (state.fsNativeActive && !getNativeFsEl()) {
         exitFullscreen(true);
       }
+      if (state.isFullscreen && state.fsLookupOpen) {
+        applyFsLookupRect(state.fsLookupRect || loadFsLookupRect());
+      }
       updateMobileLayoutMetrics();
     });
 
@@ -2876,6 +3569,11 @@
     toggleFullscreen: toggleFullscreen,
     getFsSubtitleBox: function () { return fsSubBox; },
     renderFsSubtitle: renderFsSubtitle,
+    openFsLookup: openFsLookup,
+    closeFsLookup: closeFsLookup,
+    onFsTermFormOpened: onFsTermFormOpened,
+    setTheTextRefreshing: setTheTextRefreshing,
+    onTheTextRefreshed: onTheTextRefreshed,
     setFsLookupState: function (isOpen, closeFn) {
       state.fsLookupOpen = Boolean(isOpen);
       state.fsLookupCloseHandler = typeof closeFn === 'function' ? closeFn : null;

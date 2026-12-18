@@ -168,30 +168,46 @@
   </div>
   <button class="read-pane-right-close-btn" onclick="closeRightPane()" title="Close pane"></button>
   <div id="media-right-slot" class="media-right-slot" style="display: none;"></div>
-  <div id="media-tabs-slot" class="media-tabs-slot" style="display: none;"></div>
-  <div id="read_pane_right_body" class="read-pane-right-body">
-    <div class="wordframecontainer">
-      <iframe
-        name="wordframe"
-        id="wordframeid"
-        class="rightreadingframe"
-        src="about:blank"
-        scrolling="auto"
-        style="height: 35%; width: 100%"
-        frameborder="0"
-      >
-        Frame support required.
-      </iframe>
-    </div>
-    <div id="media-split-col-handle" class="media-split-col-handle" title="Drag to resize Term Form / Dictionary"></div>
-    <div class="dictcontainer">
-      <div id="dict_drag_handle" class="dict-drag-handle" title="Drag to resize"></div>
-      <div id="dicttabs">
-        <div id="dicttabslayout"></div>
-        <div id="dicttabsstatic"></div>
+  <div id="media-fs-lookup-backdrop" class="media-fs-lookup-backdrop" aria-hidden="true"></div>
+  <div id="media-fs-lookup-shell" class="media-fs-lookup-shell">
+    <div id="media-fs-lookup-header" class="media-fs-lookup-header">
+      <div class="media-fs-lookup-drag-area">
+        <span class="media-fs-lookup-grip" aria-hidden="true">&#8942;&#8942;</span>
+        <span id="media-fs-lookup-title" class="media-fs-lookup-title">Term Lookup</span>
       </div>
-      <div id="dictframes"></div>
+      <button type="button" id="media-fs-lookup-close" class="media-fs-lookup-close" title="Close (Esc)" aria-label="Close lookup">&#10005;</button>
     </div>
+    <button type="button" id="media-fs-lookup-mobile-close" class="media-fs-lookup-mobile-close" title="Close" aria-label="Close lookup">&#10005;</button>
+    <div id="media-tabs-slot" class="media-tabs-slot" style="display: none;"></div>
+    <div id="read_pane_right_body" class="read-pane-right-body">
+      <div class="wordframecontainer">
+        <iframe
+          name="wordframe"
+          id="wordframeid"
+          class="rightreadingframe"
+          src="about:blank"
+          scrolling="auto"
+          style="height: 35%; width: 100%"
+          frameborder="0"
+        >
+          Frame support required.
+        </iframe>
+      </div>
+      <div id="media-split-col-handle" class="media-split-col-handle" title="Drag to resize Term Form / Dictionary"></div>
+      <div class="dictcontainer">
+        <div id="dict_drag_handle" class="dict-drag-handle" title="Drag to resize"></div>
+        <div id="dicttabs">
+          <div id="dicttabslayout"></div>
+          <div id="dicttabsstatic"></div>
+        </div>
+        <div id="dictframes"></div>
+      </div>
+    </div>
+    <div class="media-fs-resize-handle media-fs-resize-e" data-fs-resize="e" aria-hidden="true"></div>
+    <div class="media-fs-resize-handle media-fs-resize-s" data-fs-resize="s" aria-hidden="true"></div>
+    <div class="media-fs-resize-handle media-fs-resize-w" data-fs-resize="w" aria-hidden="true"></div>
+    <div class="media-fs-resize-handle media-fs-resize-se" data-fs-resize="se" aria-hidden="true"></div>
+    <div class="media-fs-resize-handle media-fs-resize-sw" data-fs-resize="sw" aria-hidden="true"></div>
   </div>
 </div>
 
@@ -251,7 +267,7 @@
       return;
     if (!tgt.closest("#reading_menu") && !tgt.closest(".hamburger-btn"))
       closeMenu();
-    if (mediaTablet.matches) {
+    if (mediaTablet.matches && !document.body.classList.contains("media-fullscreen-active")) {
       if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.closest(".textitem") && !tgt.closest(".word") && !tgt.closest("#media-sync-dock") && !tgt.closest(".media-ts-pill")) {
         closeRightPane();
       }
@@ -262,6 +278,13 @@
     if (event.data.event === "LuteTermFormOpened") {
       LookupButton.TERM_FORM_CONTAINER = wordFrame.contentDocument.getElementById("term-form-container");
       loadDictionaries();
+
+      if (document.body.classList.contains("media-fullscreen-active")) {
+        if (window.LuteMediaSync && typeof window.LuteMediaSync.onFsTermFormOpened === "function") {
+          window.LuteMediaSync.onFsTermFormOpened(wordFrame);
+        }
+        return;
+      }
 
       if (mediaTablet.matches) {
         if (document.body.classList.contains("has-media-book")) {
@@ -313,10 +336,26 @@
         $(".dictcontainer").css('display', 'none');
       }
 
+      if (document.body.classList.contains("media-fullscreen-active")) {
+        if (window.LuteMediaSync && typeof window.LuteMediaSync.closeFsLookup === "function") {
+          window.LuteMediaSync.closeFsLookup();
+        }
+      } else if (mediaTablet.matches && typeof closeRightPane === "function") {
+        closeRightPane();
+      }
+
+      if (window.LuteMediaSync && typeof window.LuteMediaSync.setTheTextRefreshing === "function") {
+        window.LuteMediaSync.setTheTextRefreshing(true);
+      }
       $('#thetext').load(url, function() {
         const re_marked = $(`#${marked_id}`);
         re_marked.removeClass('kwordmarked');
         re_marked.addClass('wordhover');
+        if (window.LuteMediaSync && typeof window.LuteMediaSync.onTheTextRefreshed === "function") {
+          window.LuteMediaSync.onTheTextRefreshed();
+        } else if (window.LuteMediaSync && typeof window.LuteMediaSync.renderFsSubtitle === "function") {
+          window.LuteMediaSync.renderFsSubtitle();
+        }
       });
     };
   };

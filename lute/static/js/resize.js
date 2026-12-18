@@ -306,6 +306,7 @@ if (dictDragHandle) {
 // Desktop Desktop-Only Left/Right column resizing
 readPaneRight.addEventListener("mousedown", function(e){
   if (window.innerWidth <= 980) return;
+  if (document.body.classList.contains("media-fullscreen-active")) return;
   if (e.target && e.target.closest && e.target.closest("#media-sync-dock")) return;
   const rect = readPaneRight.getBoundingClientRect();
   if (e.clientX - rect.left < borderWidth) {
@@ -319,6 +320,7 @@ readPaneRight.addEventListener("mousedown", function(e){
 // double click -> widen to 95% temporarily on desktop
 readPaneRight.addEventListener("dblclick", function(e){
   if (window.innerWidth <= 980) return;
+  if (document.body.classList.contains("media-fullscreen-active")) return;
   if (e.target != e.currentTarget) return;
   
   if (e.offsetX < borderWidth) {
@@ -417,6 +419,7 @@ function getWordFrameHeightPercentage() {
 }
 
 function applyInitialPaneSizes() {
+  if (document.body.classList.contains("media-fullscreen-active")) return;
   widthDefault = getTextWidthPercentage();
   trHeightDefault = getWordFrameHeightPercentage();
 

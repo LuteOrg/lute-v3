@@ -5480,6 +5480,28 @@ body:not(.media-fullscreen-active) .media-fs-page-prompt {
     display: none !important;
 }
 
+/* Structural Fullscreen Lookup Shell: completely transparent outside fullscreen lookup */
+.media-fs-lookup-shell {
+    display: contents !important;
+}
+
+.media-fs-lookup-backdrop,
+.media-fs-lookup-header,
+.media-fs-lookup-mobile-close,
+.media-fs-resize-handle {
+    display: none !important;
+}
+
+/* Anti-iframe drag/resize shield */
+body.media-fs-dragging {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+body.media-fs-dragging iframe {
+    pointer-events: none !important;
+}
+
 body.media-fullscreen-active,
 body.media-fullscreen-active .container,
 body.media-fullscreen-active #read_pane_container {
@@ -5572,7 +5594,7 @@ body.media-fullscreen-active .media-fs-subtitle-layer.is-hidden {
 
 .media-fs-subtitle-box {
     pointer-events: auto !important;
-    touch-action: manipulation !important;
+    touch-action: none !important;
     max-width: min(920px, 92vw) !important;
     padding: 8px 16px !important;
     border-radius: 10px !important;
@@ -5607,6 +5629,27 @@ body.media-fullscreen-active .media-fs-subtitle-layer.is-hidden {
 
 .media-fs-subtitle-box span.word {
     cursor: pointer !important;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease !important;
+}
+
+@media (hover: hover) {
+    #media-fs-subtitle-box span.word:hover {
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.48) !important;
+        filter: brightness(1.16) !important;
+    }
+    #media-fs-subtitle-box span.word.status0:hover,
+    #media-fs-subtitle-box span.word.status98:hover,
+    #media-fs-subtitle-box span.word.status99:hover,
+    #media-fs-subtitle-box.fs-hide-status-colors span.word:hover {
+        background-color: rgba(255, 255, 255, 0.16) !important;
+    }
+}
+
+#media-fs-subtitle-box span.word.fs-sub-selecting {
+    background-color: rgba(51, 154, 240, 0.52) !important;
+    color: #FFFFFF !important;
+    box-shadow: inset 0 0 0 1px rgba(145, 207, 255, 0.78), 0 1px 6px rgba(25, 113, 194, 0.35) !important;
+    border-radius: 5px !important;
 }
 
 .media-fs-subtitle-box span.status0 {
@@ -6285,6 +6328,38 @@ body:has(#term-form-container)::-webkit-scrollbar {
     gap: 8px !important;
 }
 
+.media-menu-select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 26px !important;
+    padding: 0 20px 0 8px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    font-family: inherit !important;
+    line-height: 24px !important;
+    cursor: pointer !important;
+    text-align: right !important;
+    text-align-last: right !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 5px center !important;
+    background-size: 11px 11px !important;
+}
+
+html[data-color-scheme="light"] .media-menu-select {
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    border-color: var(--border) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+}
+
 .media-menu-slider-row {
     flex-direction: column !important;
     align-items: stretch !important;
@@ -6898,5 +6973,677 @@ body.has-media-book #thetext.media-text-compact {
     body.media-fullscreen-active .media-settings-popover .media-pop-chevron {
         font-size: 18px !important;
     }
+}
+
+/* ================================================================
+   FULLSCREEN TERM FORM & AI DICTIONARY LOOKUP POPUP
+   PC (> 980px): Draggable & resizable floating window (side-by-side)
+   Mobile / Touch: Centered extended floating card (side-by-side)
+   Glossy frosted-glass finish (Dark & Light) with zero DOM reparenting
+   ================================================================ */
+body.media-fullscreen-active.media-fs-lookup-open #read_pane_right {
+    z-index: 10080 !important;
+    overflow: visible !important;
+    transform: none !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #read_pane_top_handle,
+body.media-fullscreen-active.media-fs-lookup-open .read-pane-right-close-btn,
+body.media-fullscreen-active.media-fs-lookup-open .dict-drag-handle {
+    display: none !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10082 !important;
+    background-color: rgba(0, 0, 0, 0.28) !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell {
+    --fs-glass-bg: rgba(18, 20, 25, 0.74);
+    --fs-glass-header-bg: rgba(255, 255, 255, 0.045);
+    --fs-glass-border: rgba(255, 255, 255, 0.14);
+    --fs-glass-tab-bg: rgba(255, 255, 255, 0.06);
+    --fs-glass-tab-hover: rgba(255, 255, 255, 0.13);
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    z-index: 10085 !important;
+    pointer-events: auto !important;
+    background-color: var(--fs-glass-bg) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--fs-glass-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell {
+    --fs-glass-bg: rgba(248, 250, 252, 0.80);
+    --fs-glass-header-bg: rgba(15, 23, 42, 0.04);
+    --fs-glass-border: rgba(15, 23, 42, 0.14);
+    --fs-glass-tab-bg: rgba(255, 255, 255, 0.56);
+    --fs-glass-tab-hover: rgba(255, 255, 255, 0.84);
+    box-shadow: 0 20px 54px rgba(15, 23, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    height: 38px !important;
+    flex-shrink: 0 !important;
+    padding: 0 8px 0 12px !important;
+    background-color: var(--fs-glass-header-bg) !important;
+    border-bottom: 1px solid var(--fs-glass-border) !important;
+    cursor: grab !important;
+    user-select: none !important;
+    box-sizing: border-box !important;
+}
+
+body.media-fs-dragging #media-fs-lookup-header {
+    cursor: grabbing !important;
+}
+
+.media-fs-lookup-drag-area {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+.media-fs-lookup-grip {
+    font-size: 13px !important;
+    line-height: 1 !important;
+    color: var(--text-muted) !important;
+    opacity: 0.72 !important;
+    letter-spacing: -1px !important;
+    flex-shrink: 0 !important;
+}
+
+.media-fs-lookup-title {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--text-bright) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.media-fs-lookup-close {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+.media-fs-lookup-mobile-close {
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border: none !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+.media-fs-lookup-close:hover,
+.media-fs-lookup-mobile-close:hover,
+.media-fs-lookup-mobile-close:active {
+    background-color: var(--hover-tint-md) !important;
+    color: var(--text-bright) !important;
+}
+
+/* Transparent intermediate chrome so video blur shows cleanly through the shell */
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-tabs-slot {
+    display: block !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    background-color: transparent !important;
+    border-left: none !important;
+    border-bottom: 1px solid var(--fs-glass-border) !important;
+    padding: 5px 8px !important;
+    flex-shrink: 0 !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabslayout,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #wordframe,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #wordframeid,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .wordframecontainer,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictcontainer,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dictframes {
+    background-color: transparent !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-btn-active) {
+    background-color: var(--fs-glass-tab-bg) !important;
+    border-color: var(--fs-glass-border) !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-btn-active):hover {
+    background-color: var(--fs-glass-tab-hover) !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-mobile-close-btn {
+    display: none !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #read_pane_right_body {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .wordframecontainer,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictcontainer,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dictframes {
+    height: 100% !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    border-left: none !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #wordframeid,
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictframe.dict-active {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    background-color: transparent !important;
+}
+
+/* Desktop Floating Window Side-by-Side (Term Form LEFT + Dictionary/AI RIGHT) & Resize Handles */
+@media screen and (min-width: 981px) {
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-mobile-close {
+        display: none !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:not(.is-narrow) #read_pane_right_body.panel-mode-split {
+        display: grid !important;
+        grid-template-columns: minmax(230px, var(--media-split-col, 44%)) 6px 1fr !important;
+        grid-template-rows: 1fr !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:not(.is-narrow) #read_pane_right_body.panel-mode-split .wordframecontainer {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        border-right: 1px solid var(--fs-glass-border) !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:not(.is-narrow) #read_pane_right_body.panel-mode-split .media-split-col-handle {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        display: block !important;
+        background-color: transparent !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:not(.is-narrow) #read_pane_right_body.panel-mode-split .dictcontainer {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* Stack vertically automatically when user resizes floating window narrow */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell.is-narrow #read_pane_right_body.panel-mode-split {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        grid-template-rows: 46% 1fr !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell.is-narrow #read_pane_right_body.panel-mode-split .wordframecontainer {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        border-bottom: 1px solid var(--fs-glass-border) !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell.is-narrow #read_pane_right_body.panel-mode-split .media-split-col-handle {
+        display: none !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell.is-narrow #read_pane_right_body.panel-mode-split .dictcontainer {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* Resize handles (PC floating window) */
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-handle {
+        display: block !important;
+        position: absolute !important;
+        z-index: 30 !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-e {
+        top: 38px !important;
+        right: 0 !important;
+        bottom: 14px !important;
+        width: 7px !important;
+        cursor: ew-resize !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-w {
+        top: 38px !important;
+        left: 0 !important;
+        bottom: 14px !important;
+        width: 7px !important;
+        cursor: ew-resize !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-s {
+        left: 14px !important;
+        right: 14px !important;
+        bottom: 0 !important;
+        height: 7px !important;
+        cursor: ns-resize !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-sw {
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 14px !important;
+        height: 14px !important;
+        cursor: nesw-resize !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-se {
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 16px !important;
+        height: 16px !important;
+        cursor: nwse-resize !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-se::after {
+        content: "" !important;
+        position: absolute !important;
+        right: 4px !important;
+        bottom: 4px !important;
+        width: 8px !important;
+        height: 8px !important;
+        border-right: 2px solid var(--text-muted) !important;
+        border-bottom: 2px solid var(--text-muted) !important;
+        border-bottom-right-radius: 2px !important;
+        opacity: 0.65 !important;
+    }
+}
+
+/* Mobile / Touch Landscape Fullscreen: Centered Extended Side-by-Side Floating Card */
+@media screen and (max-width: 980px), screen and (hover: none) and (pointer: coarse) {
+    body.has-media-book.media-fullscreen-active.media-fs-lookup-open div#read_pane_right {
+        display: block !important;
+        opacity: 1 !important;
+        pointer-events: none !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        background: transparent !important;
+        border: none !important;
+        z-index: 10080 !important;
+        overflow: visible !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-backdrop {
+        background-color: rgba(0, 0, 0, 0.34) !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell {
+        display: grid !important;
+        grid-template-columns: 45% 55% !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) !important;
+        width: min(92vw, 96vw) !important;
+        max-width: 96vw !important;
+        height: min(88dvh, calc(100dvh - 16px)) !important;
+        max-height: calc(100dvh - 16px) !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+    }
+
+    /* Hide desktop title bar on mobile horizontal to maximize vertical height */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-header,
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-handle {
+        display: none !important;
+    }
+
+    /* Subtle top-right close button aligned cleanly alongside dictionary tabs */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-mobile-close {
+        display: inline-flex !important;
+        position: absolute !important;
+        top: 6px !important;
+        right: 6px !important;
+        z-index: 30 !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 8px !important;
+        font-size: 15px !important;
+        color: var(--text-muted) !important;
+        background-color: var(--fs-glass-tab-bg) !important;
+        border: 1px solid var(--fs-glass-border) !important;
+    }
+
+    /* Promote .wordframecontainer and .dictcontainer into shell grid with zero iframe reparenting */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #read_pane_right_body {
+        display: contents !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .media-split-col-handle {
+        display: none !important;
+    }
+
+    /* Left column (45%): Term Form full height with smooth independent scroll */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .wordframecontainer {
+        grid-column: 1 !important;
+        grid-row: 1 / 3 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        min-width: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        border-right: 1px solid var(--fs-glass-border) !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Right column top (55%): Dict tabs bar with right clearance for subtle X button */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-tabs-slot {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+        padding: 5px 44px 5px 8px !important;
+        border-bottom: 1px solid var(--fs-glass-border) !important;
+        border-left: none !important;
+        box-sizing: border-box !important;
+        min-width: 0 !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs {
+        padding: 0 !important;
+        gap: 4px !important;
+        min-width: 0 !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-layout-toggle-btn,
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dict-ai-btn,
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dict-image-btn,
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dict-sentences-btn,
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-sentences-btn) {
+        width: 32px !important;
+        min-width: 32px !important;
+        max-width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 32px !important;
+    }
+
+    /* Right column body (55%): Dictionary / AI iframe full remaining height */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictcontainer {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    /* Term-only mode inside mobile fullscreen card */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-term) {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-term) #media-tabs-slot {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-term) .wordframecontainer {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        border-right: none !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-term) .dictcontainer {
+        display: none !important;
+    }
+
+    /* Dict-only mode inside mobile fullscreen card */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-dict) {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-dict) #media-tabs-slot {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-dict) .dictcontainer {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell:has(#read_pane_right_body.panel-mode-dict) .wordframecontainer {
+        display: none !important;
+    }
+}
+
+/* ================================================================
+   SAME-ORIGIN IFRAME GLASS SURFACE (Term Form & AI Dictionary)
+   Activated ONLY while fullscreen lookup popup is open via data-fs-glass="1"
+   (Zero impact on normal reader mode & zero edits to lookup.html)
+   ================================================================ */
+html[data-fs-glass="1"],
+html[data-fs-glass="1"] body,
+html[data-fs-glass="1"].mobile-term-form body:has(#term-form-container),
+html[data-fs-glass="1"] body:has(#term-form-container),
+html[data-fs-glass="1"] body.flash-body {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* Term Form inside fullscreen glass (Dark default) */
+html[data-fs-glass="1"] body:has(#term-form-container) {
+    padding: 10px 12px 16px 12px !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+}
+
+html[data-fs-glass="1"] #term-form-container,
+html[data-fs-glass="1"] #term {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+html[data-fs-glass="1"] #term-form-container input[type="text"],
+html[data-fs-glass="1"] #term-form-container textarea,
+html[data-fs-glass="1"] #term-form-container select,
+html[data-fs-glass="1"] #term-form-container .tagify {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    background-color: rgba(12, 14, 18, 0.44) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #F8F9FA !important;
+}
+
+html[data-fs-glass="1"] #term-form-container #status {
+    flex-wrap: wrap !important;
+}
+
+html[data-fs-glass="1"] #term-form-container .tagify__tag > div::before {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-fs-glass="1"] #term-form-container .tagify__dropdown,
+html[data-fs-glass="1"] #term-form-container .tagify__dropdown__wrapper {
+    background-color: rgba(24, 26, 32, 0.94) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Keep all native Term Form controls visible & comfortable in mobile fullscreen card */
+html[data-fs-glass="1"].mobile-term-form #term {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    align-items: stretch !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #term textarea#translation {
+    height: auto !important;
+    min-height: 54px !important;
+    max-height: 110px !important;
+    padding: 6px 8px !important;
+    font-size: 13px !important;
+    resize: vertical !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #term > #status-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #sync-status-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 12px !important;
+    color: var(--text-main) !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #status {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #status label {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 12.5px !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #term > #term-button-container {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    padding-top: 2px !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #term-button-container #btnsubmit {
+    height: 32px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+}
+
+html[data-fs-glass="1"].mobile-term-form #term-button-container #delete {
+    width: 32px !important;
+    height: 32px !important;
+}
+
+/* Light Mode Term Form inside fullscreen glass */
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container input[type="text"],
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container textarea,
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container select,
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify {
+    background-color: rgba(255, 255, 255, 0.72) !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+    color: #1A1B1E !important;
+}
+
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify__tag > div::before {
+    background-color: rgba(15, 23, 42, 0.07) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify__dropdown,
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify__dropdown__wrapper {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+/* AI Dictionary inside fullscreen glass (Dark default — zero edits to lookup.html) */
+html[data-fs-glass="1"] .ai-header {
+    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-fs-glass="1"] .ai-card {
+    background: rgba(255, 255, 255, 0.065) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-fs-glass="1"] .ai-trans-chip,
+html[data-fs-glass="1"] .ai-card-action-btn,
+html[data-fs-glass="1"] .ai-badge-source,
+html[data-fs-glass="1"] .ai-btn-primary,
+html[data-fs-glass="1"] .ai-btn-secondary {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-fs-glass="1"] .ai-icon-btn,
+html[data-fs-glass="1"] .ai-audio-speaker-btn {
+    border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* AI Dictionary inside fullscreen glass (Light Mode) */
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-header {
+    border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-card {
+    background: rgba(255, 255, 255, 0.68) !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-trans-chip,
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-card-action-btn,
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-badge-source,
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-btn-primary,
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-btn-secondary {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-icon-btn,
+html[data-fs-glass="1"][data-color-scheme="light"] .ai-audio-speaker-btn {
+    border-color: rgba(15, 23, 42, 0.16) !important;
 }
 
