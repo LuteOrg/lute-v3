@@ -269,6 +269,61 @@
       return false;
     }
 
+    let lastBodyLayoutSig = "";
+    let tapShieldEl = null;
+    let tapShieldTimer = null;
+
+    function isMobileTouchEnv() {
+      if (mediaTablet.matches) return true;
+      try {
+        return Boolean(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function clearOpenTapShield() {
+      if (tapShieldTimer) {
+        clearTimeout(tapShieldTimer);
+        tapShieldTimer = null;
+      }
+      if (tapShieldEl && tapShieldEl.parentNode) {
+        tapShieldEl.parentNode.removeChild(tapShieldEl);
+      }
+      tapShieldEl = null;
+    }
+
+    function mountOpenTapShield(containerEl, durationMs) {
+      if (!containerEl || !isMobileTouchEnv()) return;
+      clearOpenTapShield();
+      const shield = document.createElement("div");
+      shield.id = "lute-open-tap-shield";
+      shield.className = "lute-open-tap-shield";
+      shield.setAttribute("aria-hidden", "true");
+      const absorb = function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      shield.addEventListener("click", absorb, true);
+      shield.addEventListener("mousedown", absorb, true);
+      shield.addEventListener("mouseup", absorb, true);
+      shield.addEventListener("pointerdown", absorb, true);
+      shield.addEventListener("pointerup", absorb, true);
+      shield.addEventListener("touchstart", absorb, { passive: false, capture: true });
+      shield.addEventListener("touchend", absorb, { passive: false, capture: true });
+      containerEl.appendChild(shield);
+      tapShieldEl = shield;
+      const ms = (typeof durationMs === "number" && durationMs > 0) ? durationMs : 350;
+      tapShieldTimer = setTimeout(clearOpenTapShield, ms);
+    }
+
+    function getMobileLayoutVariant() {
+      if (document.body.classList.contains("media-fullscreen-active")) {
+        return "compact";
+      }
+      return "vertical";
+    }
+
     function applyToFrame(iframeEl, enabled) {
       if (!iframeEl) return;
       try {
@@ -285,10 +340,13 @@
         try {
           isCoarseTouch = Boolean(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
         } catch (err) {}
-        const isMobileGlassWordFrame = Boolean(
+        const isMobileGlassEnv = Boolean(
           enabled &&
-          iframeEl.id === "wordframeid" &&
           (mediaTablet.matches || isCoarseTouch)
+        );
+        const isMobileGlassWordFrame = Boolean(
+          isMobileGlassEnv &&
+          iframeEl.id === "wordframeid"
         );
         if (enabled) {
           doc.documentElement.dataset.fsGlass = "1";
@@ -300,10 +358,15 @@
         } else {
           delete doc.documentElement.dataset.mobileNormalCard;
         }
-        if (isMobileGlassWordFrame) {
+        if (isMobileGlassEnv) {
           doc.documentElement.dataset.fsMobile = "1";
         } else {
           delete doc.documentElement.dataset.fsMobile;
+        }
+        if (isMobileGlassWordFrame) {
+          doc.documentElement.dataset.fsLayout = getMobileLayoutVariant();
+        } else {
+          delete doc.documentElement.dataset.fsLayout;
         }
       } catch (e) {
         // Cross-origin dictionary iframe: safely ignore
@@ -354,6 +417,7 @@
     function onMobileOpen() {
       mobileOpenedAt = Date.now();
       document.body.classList.add("lute-mobile-lookup-open");
+      mountOpenTapShield(readPaneRight, 350);
       syncIframes(true);
       setTimeout(function() { syncIframes(); }, 120);
     }
@@ -363,6 +427,7 @@
       const shouldResume = mobileWasPlaying && !skipResume && !document.body.classList.contains("media-fullscreen-active");
       mobileWasPlaying = false;
       mobileOpenedAt = 0;
+      clearOpenTapShield();
       document.body.classList.remove("lute-mobile-lookup-open");
       syncIframes();
       if (shouldResume && window.LuteMediaSync && typeof window.LuteMediaSync.playMedia === "function") {
@@ -429,9 +494,25 @@
       });
     }
 
+    if (window.MutationObserver && document.body) {
+      const bodyLayoutObs = new MutationObserver(function() {
+        const glassActive = shouldUseGlass();
+        const sig = (glassActive ? "1:" : "0:") + getMobileLayoutVariant();
+        if (sig === lastBodyLayoutSig) return;
+        lastBodyLayoutSig = sig;
+        if (glassActive) {
+          syncIframes(true);
+        }
+      });
+      bodyLayoutObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    }
+
     return {
       syncIframes,
       shouldUseGlass,
+      getMobileLayoutVariant,
+      mountOpenTapShield,
+      clearOpenTapShield,
       setMobileWasPlaying,
       onMobileOpen,
       onMobileClose,

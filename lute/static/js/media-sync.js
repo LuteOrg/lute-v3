@@ -1256,6 +1256,9 @@
       fsLookupTitle.textContent = cleanTitle || 'Term Lookup';
     }
     document.body.classList.add('media-fs-lookup-open');
+    if (isMobileFsLookupLayout() && fsLookupShell && window.LuteGlassPopup && typeof window.LuteGlassPopup.mountOpenTapShield === 'function') {
+      window.LuteGlassPopup.mountOpenTapShield(fsLookupShell, 350);
+    }
     applyFsLookupRect(state.fsLookupRect || loadFsLookupRect());
     syncFsGlassToIframes(true);
     if (rightBody) {
@@ -1283,11 +1286,25 @@
     if (typeof state.activeMobileResizeCleanup === 'function') {
       state.activeMobileResizeCleanup();
     }
+    if (window.LuteGlassPopup && typeof window.LuteGlassPopup.clearOpenTapShield === 'function') {
+      window.LuteGlassPopup.clearOpenTapShield();
+    }
     document.body.classList.remove('media-fs-lookup-open');
     document.body.classList.remove('media-fs-dragging', 'media-fs-mobile-resizing');
     if (typeof window.setIFrameStatus === 'function') window.setIFrameStatus('auto');
     clearFsSubtitleSelectionHighlight();
     syncFsGlassToIframes(false);
+
+    if (wasOpen) {
+      // Clear stale Term Form document from #wordframeid (same as native Lute)
+      // so old #delete / #btnsubmit / #status buttons are never alive on reopen.
+      if (typeof window._hide_term_edit_form === 'function') {
+        window._hide_term_edit_form();
+      } else {
+        var wf = document.getElementById('wordframeid');
+        if (wf) wf.setAttribute('src', '/read/empty');
+      }
+    }
 
     if (fsLookupShell && (!state.isFullscreen || isMobileFsLookupLayout())) {
       fsLookupShell.style.removeProperty('left');
@@ -1486,10 +1503,22 @@
       }
     };
 
-    // Isolate subtitle box completely from video click-shield & touch gestures
+    // Isolate subtitle box completely from video click-shield & touch gestures,
+    // and suppress synthetic mobile click on touchend when a subtitle word handled the touch.
+    var suppressNextTouchEnd = false;
     fsSubBox.addEventListener('click', function (e) { e.stopPropagation(); });
     fsSubBox.addEventListener('mousedown', function (e) { e.stopPropagation(); });
     fsSubBox.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    fsSubBox.addEventListener('touchend', function (e) {
+      e.stopPropagation();
+      if (suppressNextTouchEnd) {
+        suppressNextTouchEnd = false;
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    fsSubBox.addEventListener('touchcancel', function () {
+      suppressNextTouchEnd = false;
+    }, { passive: true });
 
     // PC Fullscreen hover quick definition tooltip (~180ms delay)
     fsSubBox.addEventListener('pointerover', function (e) {
@@ -1533,6 +1562,7 @@
       e.preventDefault();
       if (e.pointerType === 'touch') {
         state.lastTouchTs = Date.now();
+        suppressNextTouchEnd = true;
       }
       dragSel = {
         pointerId: e.pointerId,
@@ -1564,10 +1594,14 @@
       if (!dragSel || e.pointerId !== dragSel.pointerId) return;
       e.stopPropagation();
       if (e.pointerType === 'touch') {
+        if (e.cancelable) e.preventDefault();
         state.lastTouchTs = Date.now();
       }
       var sel = dragSel;
       dragSel = null;
+      if (cancelled) {
+        suppressNextTouchEnd = false;
+      }
       if (fsSubBox.releasePointerCapture) {
         try { fsSubBox.releasePointerCapture(e.pointerId); } catch (err) {}
       }
@@ -2259,6 +2293,9 @@
       rightBody.classList.add('panel-mode-' + mode);
       rightBody.classList.toggle('split-swapped', prefs.splitSwapped);
       rightBody.style.setProperty('--media-split-col', prefs.splitColPct + '%');
+      if (isMobileViewport() && (mode === 'term' || mode === 'dict')) {
+        rightBody.style.removeProperty('grid-template-rows');
+      }
     }
 
     updateLayoutToggleBtn();
