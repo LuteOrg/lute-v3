@@ -391,6 +391,9 @@
   }
 
   function applyCustomization() {
+    if (!state.mediaInfo || !state.mediaInfo.has_media || !document.body.classList.contains('has-media-book')) {
+      return;
+    }
     dock.style.setProperty('--media-video-height', prefs.videoHeight + 'px');
 
     var heightRange = document.getElementById('media-height-range');
@@ -493,6 +496,7 @@
   }
 
   function decorateParagraphs() {
+    if (!state.mediaInfo || !state.mediaInfo.has_media) return;
     var theText = document.getElementById('thetext');
     if (!theText) return;
 
@@ -527,6 +531,7 @@
   }
 
   function decorateForPage(pNum) {
+    if (!state.mediaInfo || !state.mediaInfo.has_media) return;
     var key = String(pNum);
     state.loadedPageNum = key;
     state.activeIdx = -1;

@@ -136,9 +136,7 @@
       padding: 0 !important;
       min-height: 100% !important;
       height: auto !important;
-      overflow-x: hidden !important;
-      overflow-y: visible !important;
-      overscroll-behavior: contain !important;
+      overflow: visible !important;
       touch-action: pan-y !important;
       background-color: var(--ai-bg);
       color: var(--ai-text-main);
@@ -159,7 +157,7 @@
       margin: 0 auto;
       word-break: break-word;
       overflow-wrap: break-word;
-      overflow-x: hidden;
+      overflow-x: clip;
       position: relative;
       touch-action: pan-y !important;
     }

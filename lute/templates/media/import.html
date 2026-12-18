@@ -77,6 +77,20 @@
           <input type="text" name="title" id="media-title" class="form-control" />
         </td>
       </tr>
+
+      <tr>
+        <td><label for="book_tags">Tags</label></td>
+        <td>
+          <input type="text" name="book_tags" id="book_tags" class="form-control" value="{{ book_tags_value | default('') }}" />
+        </td>
+      </tr>
+
+      <tr>
+        <td><label for="threshold_page_tokens">Words per page</label></td>
+        <td>
+          <input type="number" name="threshold_page_tokens" id="threshold_page_tokens" class="form-control" min="1" max="1500" value="{{ threshold_page_tokens | default(250) }}" />
+        </td>
+      </tr>
     </tbody>
   </table>
 
@@ -110,6 +124,19 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Importing...';
     });
+
+    var TAGS = {{ tags | tojson }};
+    var tagslist = document.getElementById('book_tags');
+    if (tagslist && typeof Tagify !== 'undefined') {
+      new Tagify(tagslist, {
+        placeholder: 'Tags',
+        editTags: false,
+        autoComplete: { rightKey: true, tabKey: true },
+        dropdown: { enabled: 1 },
+        enforceWhitelist: false,
+        whitelist: TAGS
+      });
+    }
   })();
 </script>
 {% endblock %}

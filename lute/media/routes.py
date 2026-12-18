@@ -2,11 +2,13 @@
 Blueprint routes for Sidecar Media Sync (/media/import, /media/api/*, /media/stream/*).
 """
 
+import json
 import mimetypes
 import os
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_file
 
 import lute.utils.formutils
+from lute.book.model import Repository as BookModelRepository
 from lute.db import db
 from lute.models.repositories import UserSettingRepository
 from lute.media.service import (
@@ -26,6 +28,40 @@ from lute.media.service import (
 bp = Blueprint("media", __name__, url_prefix="/media")
 
 
+def _parse_book_tags(raw_value):
+    """Parse Tagify JSON input (or comma-separated fallback) into a list of tag strings."""
+    raw = (raw_value or "").strip()
+    if not raw:
+        return []
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, list):
+            tags = []
+            for item in parsed:
+                val = item.get("value") if isinstance(item, dict) else item
+                cleaned = str(val or "").strip()
+                if cleaned:
+                    tags.append(cleaned)
+            return tags
+    except (ValueError, TypeError):
+        pass
+    return [t.strip() for t in raw.split(",") if t.strip()]
+
+
+def _parse_words_per_page(raw_value, default=250):
+    """Parse and validate Words per page (1..1500)."""
+    raw = (raw_value or "").strip()
+    if not raw:
+        return default
+    try:
+        val = int(raw)
+    except ValueError as e:
+        raise ValueError("Words per page must be a number between 1 and 1500.") from e
+    if val < 1 or val > 1500:
+        raise ValueError("Words per page must be a number between 1 and 1500.")
+    return val
+
+
 @bp.route("/import", methods=["GET", "POST"])
 def import_media():
     """Render and handle YouTube / Local Video+Subtitle import."""
@@ -36,12 +72,22 @@ def import_media():
     except Exception:
         current_lang_id = lang_choices[0][0] if lang_choices else 1
 
+    book_tags_whitelist = BookModelRepository(db.session).get_book_tags()
+    book_tags_value = ""
+    threshold_page_tokens = 250
+
     if request.method == "POST":
         mode = (request.form.get("mode") or "youtube").strip()
         language_id = request.form.get("language_id", current_lang_id)
         custom_title = (request.form.get("title") or "").strip()
+        book_tags_value = request.form.get("book_tags", "")
+        raw_wpp = (request.form.get("threshold_page_tokens") or "").strip()
+        threshold_page_tokens = raw_wpp or 250
 
         try:
+            parsed_tags = _parse_book_tags(book_tags_value)
+            words_per_page = _parse_words_per_page(raw_wpp)
+
             if mode == "youtube":
                 yt_url = (request.form.get("youtube_url") or "").strip()
                 sub_lang = (request.form.get("sub_lang") or "").strip()
@@ -61,7 +107,8 @@ def import_media():
                     cues=meta["cues"],
                     source_url=yt_url,
                     duration_sec=meta["duration"],
-                    tags=["YouTube", "Video Sync"],
+                    tags=parsed_tags,
+                    words_per_page=words_per_page,
                 )
                 return redirect(f"/read/{book.id}/page/1", 302)
 
@@ -96,7 +143,8 @@ def import_media():
                     cues=cues,
                     source_url=None,
                     duration_sec=duration,
-                    tags=["Local Media", "Video Sync"],
+                    tags=parsed_tags,
+                    words_per_page=words_per_page,
                 )
                 return redirect(f"/read/{book.id}/page/1", 302)
 
@@ -109,6 +157,9 @@ def import_media():
         "media/import.html",
         language_choices=lang_choices,
         current_language_id=current_lang_id,
+        tags=book_tags_whitelist,
+        book_tags_value=book_tags_value,
+        threshold_page_tokens=threshold_page_tokens,
     )
 
 

@@ -273,8 +273,30 @@ function show_multiword_term_edit_form(selected) {
   } catch (e) {
     console.warn("Could not record active sentence:", e);
   }
-  const textparts = selected.toArray().map((el) => $(el).text());
-  const text = textparts.join('').trim();
+  const cjkRe = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
+  const closingPunctRe = /^[\s.,;:!?)\]\}»”’、。！？）】」』]/;
+  let text = '';
+  let prevParagraphId = null;
+  selected.toArray().forEach((el) => {
+    const $el = $(el);
+    const part = $el.text();
+    const paraId = $el.attr('data-paragraph-id');
+    if (
+      prevParagraphId !== null &&
+      paraId !== prevParagraphId &&
+      text.length > 0 &&
+      part.length > 0 &&
+      !/\s$/.test(text) &&
+      !closingPunctRe.test(part) &&
+      !cjkRe.test(text[text.length - 1]) &&
+      !cjkRe.test(part[0])
+    ) {
+      text += ' ';
+    }
+    text += part;
+    prevParagraphId = paraId;
+  });
+  text = text.trim();
   if (text == "")
     return;
   const lid = parseInt(selected.eq(0).data('lang-id'));

@@ -404,14 +404,15 @@ def get_media_duration(media_path):
     return 0.0
 
 
-def _group_cues_into_pages(cues, max_cues_per_page=24, max_words_per_page=240):
+def _group_cues_into_pages(cues, max_words_per_page=250, word_counter=None):
     """Group cues into balanced reading pages, preserving 1 cue per line."""
+    limit = max(1, int(max_words_per_page or 250))
     pages = []
     current = []
     word_acc = 0
     for cue in cues:
-        words = len(cue["text"].split())
-        if current and (len(current) >= max_cues_per_page or (word_acc + words > max_words_per_page)):
+        words = word_counter(cue["text"]) if word_counter else len(cue["text"].split())
+        if current and (word_acc + words > limit):
             pages.append(current)
             current = []
             word_acc = 0
@@ -422,7 +423,18 @@ def _group_cues_into_pages(cues, max_cues_per_page=24, max_words_per_page=240):
     return pages
 
 
-def create_synced_book(session, language_id, title, media_type, source_ref, cues, source_url=None, duration_sec=0.0, tags=None):
+def create_synced_book(
+    session,
+    language_id,
+    title,
+    media_type,
+    source_ref,
+    cues,
+    source_url=None,
+    duration_sec=0.0,
+    tags=None,
+    words_per_page=250,
+):
     """
     Create a standard Lute Book via BookService (untouched lute.db schema) and
     save exact (page_num, para_index, start_sec, end_sec) mappings into media_sync.db.
@@ -431,7 +443,20 @@ def create_synced_book(session, language_id, title, media_type, source_ref, cues
     if not lang:
         raise ValueError(f"Language ID {language_id} not found.")
 
-    pages_of_cues = _group_cues_into_pages(cues)
+    max_words = max(1, int(words_per_page or 250))
+
+    def _count_cue_words(text):
+        try:
+            toks = lang.parser.get_parsed_tokens(text, lang)
+            return sum(1 for t in toks if t.is_word)
+        except Exception:
+            return len(text.split())
+
+    pages_of_cues = _group_cues_into_pages(
+        cues,
+        max_words_per_page=max_words,
+        word_counter=_count_cue_words,
+    )
     if not pages_of_cues:
         raise ValueError("No subtitle cues to import.")
 
@@ -447,9 +472,11 @@ def create_synced_book(session, language_id, title, media_type, source_ref, cues
     b.text = full_text
     b.source_uri = source_url or (source_ref if media_type == "youtube" else None)
     # High threshold so Lute preserves our explicit '---' page boundaries
-    b.threshold_page_tokens = 10000
-    for t in (tags or ["Video Sync"]):
-        b.add_tag(t[:20])
+    b.threshold_page_tokens = max(100000, max_words * 10)
+    for t in (tags or []):
+        cleaned = str(t).strip()
+        if cleaned:
+            b.add_tag(cleaned[:20])
 
     svc = BookService()
     dbbook = svc.import_book(b, session)
