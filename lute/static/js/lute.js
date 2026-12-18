@@ -130,12 +130,14 @@ function prepareTextInteractions() {
 
   $(document).on('keydown', handle_keydown);
 
-  $('#thetext').tooltip({
-    position: _get_tooltip_pos(),
-    items: '.word',
-    show: { easing: 'easeOutCirc' },
-    content: function (setContent) { tooltip_textitem_hover_content($(this), setContent); }
-  });
+  if (!_isUserUsingMobile()) {
+    $('#thetext').tooltip({
+      position: _get_tooltip_pos(),
+      items: '.word',
+      show: { easing: 'easeOutCirc' },
+      content: function (setContent) { tooltip_textitem_hover_content($(this), setContent); }
+    });
+  }
 }
 
 
@@ -610,6 +612,9 @@ function touch_ended(e) {
 // Tap-holds define the start and end of a multi-word term.
 function _tap_hold(el, e) {
   // console.log('hold tap');
+  if (window.LuteQuickTooltip && typeof window.LuteQuickTooltip.hide === 'function') {
+    window.LuteQuickTooltip.hide({ resume: false });
+  }
   if (selection_start_el == null) {
     select_started(el, e);
     select_over(el, e);
@@ -620,13 +625,27 @@ function _tap_hold(el, e) {
   }
 }
 
-// Show the form.
+function _mobile_tap_lookup(el) {
+  if (window.LuteQuickTooltip && typeof window.LuteQuickTooltip.handleMobileWordTap === 'function' && el && el[0]) {
+    window.LuteQuickTooltip.handleMobileWordTap(el[0], function(inheritedWasPlaying) {
+      if (window.LuteGlassPopup && typeof window.LuteGlassPopup.setMobileWasPlaying === 'function') {
+        window.LuteGlassPopup.setMobileWasPlaying(Boolean(inheritedWasPlaying));
+      }
+      el.addClass('kwordmarked');
+      show_term_edit_form(el);
+    });
+    return;
+  }
+  el.addClass('kwordmarked');
+  show_term_edit_form(el);
+}
+
+// Show the form (or route through 1-tap/2nd-tap quick tooltip on mobile).
 function _double_tap(el, e) {
   // console.log('double tap');
   $(".ui-tooltip").css("display", "none");
   clear_newmultiterm_elements();
-  el.addClass('kwordmarked');
-  show_term_edit_form(el);
+  _mobile_tap_lookup(el);
 }
 
 /**
@@ -649,7 +668,7 @@ function _single_tap(el, e) {
     }
   }
 
-  show_term_edit_form(el);
+  _mobile_tap_lookup(el);
 }
 
 

@@ -5488,6 +5488,8 @@ body:not(.media-fullscreen-active) .media-fs-page-prompt {
 .media-fs-lookup-backdrop,
 .media-fs-lookup-header,
 .media-fs-lookup-mobile-close,
+.lute-mobile-lookup-backdrop,
+.lute-mobile-card-close,
 .media-fs-resize-handle {
     display: none !important;
 }
@@ -5500,6 +5502,21 @@ body.media-fs-dragging {
 
 body.media-fs-dragging iframe {
     pointer-events: none !important;
+}
+
+body.media-fs-mobile-resizing {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+.media-fs-drag-shield {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10099 !important;
+    background: transparent !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+    cursor: ew-resize !important;
 }
 
 body.media-fullscreen-active,
@@ -5530,6 +5547,37 @@ body.media-fullscreen-active .media-sync-dock {
     overflow: visible !important;
 }
 
+/* Guarantee #read_pane_right & legacy handles NEVER intercept touches over fullscreen video when lookup is closed.
+   On PC with videoPos === 'right' (body.media-dock-right), #media-sync-dock lives inside #read_pane_right > #media-right-slot,
+   so only hide & push #read_pane_right to z-index: -1 when the dock is NOT inside #read_pane_right (mobile & PC left-dock). */
+body.media-fullscreen-active:not(.media-fs-lookup-open):not(.media-dock-right) #read_pane_right {
+    visibility: hidden !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+}
+
+body.media-fullscreen-active.media-dock-right:not(.media-fs-lookup-open) #read_pane_right {
+    visibility: visible !important;
+    pointer-events: none !important;
+    z-index: 10050 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body.media-fullscreen-active:not(.media-fs-lookup-open) #media-fs-lookup-shell,
+body.media-fullscreen-active:not(.media-fs-lookup-open) #media-fs-lookup-backdrop {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+body.media-fullscreen-active:not(.media-fs-lookup-open) #read_pane_top_handle,
+body.media-fullscreen-active:not(.media-fs-lookup-open) .read-pane-right-close-btn,
+body.media-fullscreen-active:not(.media-fs-lookup-open) #lute-mobile-card-close {
+    display: none !important;
+    pointer-events: none !important;
+}
+
 body.media-fullscreen-active #media-player-viewport,
 body.media-fullscreen-active .media-sync-dock.is-podcast .media-player-viewport {
     position: fixed !important;
@@ -5539,6 +5587,7 @@ body.media-fullscreen-active .media-sync-dock.is-podcast .media-player-viewport 
     max-width: 100vw !important;
     max-height: 100dvh !important;
     border-radius: 0 !important;
+    visibility: visible !important;
     opacity: 1 !important;
     pointer-events: auto !important;
     clip-path: none !important;
@@ -6514,15 +6563,15 @@ body.has-media-book #thetext.media-text-compact {
         display: none !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar {
-        padding: 14px 6px 5px 6px !important;
+        padding: 14px 4px 6px 4px !important;
         gap: 3px !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-bar-row {
-        gap: 4px !important;
+        gap: 2px !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-bar-left {
         gap: 1px !important;
-        flex: 0 1 auto !important;
+        flex: 0 0 auto !important;
         min-width: 0 !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-bar-right {
@@ -6530,22 +6579,44 @@ body.has-media-book #thetext.media-text-compact {
         flex-shrink: 0 !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-icon-btn {
-        min-width: 25px !important;
-        height: 25px !important;
-        padding: 0 3px !important;
+        min-width: 26px !important;
+        height: 28px !important;
+        padding: 0 2px !important;
+        border-radius: 7px !important;
+    }
+    body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-icon-btn svg {
+        width: 17px !important;
+        height: 17px !important;
+    }
+    body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar #media-play-btn svg {
+        width: 18px !important;
+        height: 18px !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-cc-btn {
-        font-size: 10.5px !important;
-        padding: 0 4px !important;
+        font-size: 11px !important;
+        padding: 0 3.5px !important;
     }
     body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-time-display {
         font-size: 10px !important;
-        letter-spacing: -0.02em !important;
-        margin-left: 3px !important;
+        letter-spacing: -0.03em !important;
+        margin-left: 2px !important;
+        flex-shrink: 0 !important;
         white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        min-width: 0 !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-scrubber-wrap {
+        height: 18px !important;
+    }
+    body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-scrubber-track {
+        height: 4px !important;
+    }
+    body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-scrubber-wrap.is-dragging .media-scrubber-track {
+        height: 5.5px !important;
+    }
+    body.has-media-book:not(.media-fullscreen-active) .media-overlay-bar .media-scrubber-thumb {
+        width: 12.5px !important;
+        height: 12.5px !important;
     }
 
     /* Mobile Podcast Mode: spacious 2-tier thumb-friendly mini-player (<= 980px, non-fullscreen) */
@@ -6650,10 +6721,6 @@ body.has-media-book #thetext.media-text-compact {
     body.has-media-book.media-podcast-bottom:not(.media-fullscreen-active) .media-podcast-bar {
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34) !important;
     }
-    body.has-media-book.media-podcast-bottom.media-mobile-lookup-open div#read_pane_right.open-dict {
-        top: var(--mobile-header-h, 68px) !important;
-        bottom: var(--mobile-bottom-dock-h, 108px) !important;
-    }
     body.has-media-book:not(.media-fullscreen-active) #media-left-slot .media-player-viewport {
         border-radius: 11px !important;
         overflow: hidden !important;
@@ -6744,65 +6811,229 @@ body.has-media-book #thetext.media-text-compact {
         -webkit-overflow-scrolling: touch !important;
     }
 
-    /* Hide all drag handles on mobile media books */
-    body.has-media-book #read_pane_top_handle,
-    body.has-media-book .read-pane-right-close-btn,
-    body.has-media-book #dict_drag_handle {
+    /* Hide obsolete outer bottom-sheet handles & duplicate close button on mobile vertical (keep #dict_drag_handle usable!) */
+    body:not(.media-fullscreen-active) #read_pane_top_handle,
+    body:not(.media-fullscreen-active) .read-pane-right-close-btn,
+    body.has-media-book:not(.media-fullscreen-active) #read_pane_right #dicttabs #media-mobile-close-btn.dict-btn:not(#_x1):not(#_x2):not(#_x3) {
         display: none !important;
     }
 
-    /* Fixed 100%-below-video Dictionary / Term Form Window */
-    body.has-media-book div#read_pane_right {
+    /* Global Mobile Vertical Backdrop (lighter scrim so blurred text shows cleanly behind the card) */
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #lute-mobile-lookup-backdrop {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 10015 !important;
+        background-color: rgba(0, 0, 0, 0.16) !important;
+        pointer-events: auto !important;
+        touch-action: none !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #lute-mobile-lookup-backdrop {
+        background-color: rgba(15, 23, 42, 0.14) !important;
+    }
+
+    body.has-media-book.lute-mobile-lookup-open:not(.media-fullscreen-active) #lute-mobile-lookup-backdrop {
+        z-index: 880 !important;
+    }
+
+    /* Global Mobile Vertical Option A: Glossy Floating Split Card (Normal Books + Video Books) */
+    body:not(.media-fullscreen-active) div#read_pane_right {
         display: none !important;
         opacity: 0 !important;
         pointer-events: none !important;
         transform: none !important;
         transition: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        border-top: 1px solid var(--border) !important;
     }
 
-    body.has-media-book.media-mobile-lookup-open div#read_pane_right.open-dict {
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) div#read_pane_right.open-dict {
+        --fs-glass-bg: rgba(18, 22, 30, 0.72);
+        --fs-glass-border: rgba(255, 255, 255, 0.16);
+        --fs-glass-tab-bg: rgba(255, 255, 255, 0.10);
+        --fs-glass-tab-hover: rgba(255, 255, 255, 0.18);
+        --fs-glass-tab-border: rgba(255, 255, 255, 0.24);
         display: flex !important;
         flex-direction: column !important;
         opacity: 1 !important;
         pointer-events: auto !important;
         position: fixed !important;
-        top: var(--mobile-top-stack-h, 285px) !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: calc(100vw - 20px) !important;
+        max-width: calc(100vw - 20px) !important;
+        top: calc(var(--mobile-header-h, 74px) + 8px) !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
         height: auto !important;
         max-height: none !important;
-        z-index: 950 !important;
+        z-index: 10020 !important;
+        background-color: var(--fs-glass-bg) !important;
+        backdrop-filter: blur(20px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+        border: 1px solid var(--fs-glass-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
         overflow: hidden !important;
+        box-sizing: border-box !important;
     }
 
-    body.has-media-book #media-tabs-slot {
-        border-left: none !important;
-        padding: 4px 6px !important;
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) div#read_pane_right.open-dict {
+        --fs-glass-bg: rgba(255, 255, 255, 0.74);
+        --fs-glass-border: rgba(15, 23, 42, 0.16);
+        --fs-glass-tab-bg: rgba(255, 255, 255, 0.74);
+        --fs-glass-tab-hover: rgba(255, 255, 255, 0.94);
+        --fs-glass-tab-border: rgba(15, 23, 42, 0.28);
+        box-shadow: 0 18px 46px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
     }
 
-    body.has-media-book #media-mobile-close-btn {
+    /* Normal book with sticky native audio player: leave audio bar uncovered */
+    body:not(.has-media-book).lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_container.sticky-player div#read_pane_right.open-dict {
+        bottom: 90px !important;
+    }
+
+    /* Video book with video or Podcast dock at top: float right below the player */
+    body.has-media-book.lute-mobile-lookup-open:not(.media-fullscreen-active):not(.media-podcast-bottom) div#read_pane_right.open-dict {
+        top: calc(var(--mobile-top-stack-h, 285px) + 6px) !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 950 !important;
+    }
+
+    /* Video book with Podcast dock at bottom: float between header and Podcast bar */
+    body.has-media-book.media-podcast-bottom.lute-mobile-lookup-open:not(.media-fullscreen-active) div#read_pane_right.open-dict {
+        top: calc(var(--mobile-header-h, 68px) + 8px) !important;
+        bottom: calc(var(--mobile-bottom-dock-h, 108px) + 6px) !important;
+        z-index: 950 !important;
+    }
+
+    /* Subtle top-right close X inside the floating card */
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #lute-mobile-card-close {
         display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: absolute !important;
+        top: 6px !important;
+        right: 6px !important;
+        z-index: 130 !important;
+        width: 30px !important;
+        height: 30px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        color: var(--text-muted) !important;
+        background-color: var(--fs-glass-tab-bg) !important;
+        border: 1px solid var(--fs-glass-border) !important;
+        transition: background-color 0.14s ease, color 0.14s ease !important;
     }
 
-    body.has-media-book #read_pane_right_body {
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #lute-mobile-card-close:active {
+        background-color: var(--fs-glass-tab-hover) !important;
+        color: var(--text-bright) !important;
+    }
+
+    /* Transparent chrome inside global mobile vertical glossy card */
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #media-tabs-slot,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabslayout,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .wordframecontainer,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #wordframeid,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dictcontainer,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dictframes {
+        background-color: transparent !important;
+        border-left: none !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .wordframecontainer {
+        border-bottom: 1px solid var(--fs-glass-border) !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dictcontainer {
+        padding: 4px 6px 6px 6px !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-btn-active) {
+        background-color: var(--fs-glass-tab-bg) !important;
+        border-color: var(--fs-glass-tab-border) !important;
+        color: var(--text-bright) !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dict-btn.dict-btn-active:not(#dict-ai-btn):not(#dict-image-btn) {
+        background-color: rgba(51, 154, 240, 0.28) !important;
+        border: 1px solid var(--primary) !important;
+        border-bottom: 2px solid var(--primary) !important;
+        color: #FFFFFF !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dict-btn.dict-btn-active:not(#dict-ai-btn):not(#dict-image-btn) {
+        background-color: rgba(25, 113, 194, 0.16) !important;
+        color: var(--primary) !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabslayout .dict-btn::after {
+        display: none !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs .dict-btn:not(.dict-btn-active) img.dict-btn-fav-img {
+        opacity: 0.92 !important;
+        filter: contrast(1.06) !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs .dict-btn .dict-btn-fallback-icon {
+        color: var(--text-bright) !important;
+        opacity: 0.94 !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs .dict-btn .dict-btn-fallback-icon {
+        color: #343A40 !important;
+        opacity: 1 !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs .dict-btn.dict-btn-active .dict-btn-fallback-icon {
+        color: var(--primary) !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs .dict-sentences-btn:not(.dict-btn-active) {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs .dict-sentences-btn.dict-btn-active {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dict-drag-handle::before {
+        background-color: var(--fs-glass-tab-hover) !important;
+        border-color: var(--fs-glass-border) !important;
+        height: 18px !important;
+        width: 64px !important;
+    }
+
+    body.has-media-book.lute-mobile-lookup-open:not(.media-fullscreen-active) #media-tabs-slot {
+        border-left: none !important;
+        border-bottom: 1px solid var(--fs-glass-border) !important;
+        padding: 5px 42px 5px 8px !important;
+        min-height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    body.has-media-book.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dictcontainer {
+        padding: 0 !important;
+    }
+
+    body:not(.media-fullscreen-active) #read_pane_right_body {
         flex: 1 1 0 !important;
         min-height: 0 !important;
         grid-template-columns: 1fr !important;
     }
 
-    body.has-media-book #read_pane_right_body.panel-mode-split {
-        grid-template-rows: 36% 1fr !important;
+    body.has-media-book:not(.media-fullscreen-active) #read_pane_right_body.panel-mode-split {
+        grid-template-rows: 44% 1fr;
     }
 
-    body.has-media-book #read_pane_right_body.panel-mode-term {
+    body.has-media-book:not(.media-fullscreen-active) #read_pane_right_body.panel-mode-term {
         grid-template-rows: 1fr 0px !important;
     }
-    body.has-media-book #read_pane_right_body.panel-mode-term .dictcontainer {
+    body.has-media-book:not(.media-fullscreen-active) #read_pane_right_body.panel-mode-term .dictcontainer {
         visibility: hidden !important;
         padding: 0 !important;
         min-height: 0 !important;
@@ -6810,10 +7041,10 @@ body.has-media-book #thetext.media-text-compact {
         border: none !important;
     }
 
-    body.has-media-book #read_pane_right_body.panel-mode-dict {
+    body.has-media-book:not(.media-fullscreen-active) #read_pane_right_body.panel-mode-dict {
         grid-template-rows: 0px 1fr !important;
     }
-    body.has-media-book #read_pane_right_body.panel-mode-dict .wordframecontainer {
+    body.has-media-book:not(.media-fullscreen-active) #read_pane_right_body.panel-mode-dict .wordframecontainer {
         visibility: hidden !important;
         border: none !important;
         min-height: 0 !important;
@@ -6982,9 +7213,14 @@ body.has-media-book #thetext.media-text-compact {
    Glossy frosted-glass finish (Dark & Light) with zero DOM reparenting
    ================================================================ */
 body.media-fullscreen-active.media-fs-lookup-open #read_pane_right {
+    visibility: visible !important;
+    pointer-events: auto !important;
     z-index: 10080 !important;
     overflow: visible !important;
     transform: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 
 body.media-fullscreen-active.media-fs-lookup-open #read_pane_top_handle,
@@ -7029,8 +7265,9 @@ html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-ope
     --fs-glass-bg: rgba(248, 250, 252, 0.80);
     --fs-glass-header-bg: rgba(15, 23, 42, 0.04);
     --fs-glass-border: rgba(15, 23, 42, 0.14);
-    --fs-glass-tab-bg: rgba(255, 255, 255, 0.56);
-    --fs-glass-tab-hover: rgba(255, 255, 255, 0.84);
+    --fs-glass-tab-bg: rgba(255, 255, 255, 0.76);
+    --fs-glass-tab-hover: rgba(255, 255, 255, 0.94);
+    --fs-glass-tab-border: rgba(15, 23, 42, 0.26);
     box-shadow: 0 20px 54px rgba(15, 23, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
 }
 
@@ -7140,13 +7377,28 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dictfr
 
 body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-btn-active) {
     background-color: var(--fs-glass-tab-bg) !important;
-    border-color: var(--fs-glass-border) !important;
+    border-color: var(--fs-glass-tab-border, var(--fs-glass-border)) !important;
 }
 
 body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dict-btn:not(#dict-ai-btn):not(#dict-image-btn):not(.dict-btn-active):hover {
     background-color: var(--fs-glass-tab-hover) !important;
 }
 
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabslayout .dict-btn::after {
+    display: none !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-btn:not(.dict-btn-active) img.dict-btn-fav-img {
+    opacity: 0.92 !important;
+    filter: contrast(1.06) !important;
+}
+
+html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-btn .dict-btn-fallback-icon {
+    color: #343A40 !important;
+    opacity: 1 !important;
+}
+
+body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #media-mobile-close-btn.dict-btn:not(#_x1):not(#_x2):not(#_x3),
 body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-mobile-close-btn {
     display: none !important;
 }
@@ -7294,6 +7546,7 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
 @media screen and (max-width: 980px), screen and (hover: none) and (pointer: coarse) {
     body.has-media-book.media-fullscreen-active.media-fs-lookup-open div#read_pane_right {
         display: block !important;
+        visibility: visible !important;
         opacity: 1 !important;
         pointer-events: none !important;
         position: fixed !important;
@@ -7320,18 +7573,68 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
         right: auto !important;
         bottom: auto !important;
         transform: translate(-50%, -50%) !important;
-        width: min(92vw, 96vw) !important;
-        max-width: 96vw !important;
+        width: min(94vw, clamp(460px, 76vw, 680px)) !important;
+        min-width: 60vw !important;
+        max-width: 95vw !important;
         height: min(88dvh, calc(100dvh - 16px)) !important;
         max-height: calc(100dvh - 16px) !important;
         border-radius: 14px !important;
         overflow: hidden !important;
     }
 
-    /* Hide desktop title bar on mobile horizontal to maximize vertical height */
+    /* Hide desktop title bar & bottom/corner handles on mobile horizontal */
     body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-header,
-    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-handle {
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-s,
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-sw,
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-se {
         display: none !important;
+    }
+
+    /* Discreet left/right touch handles for symmetrical centered resizing (60vw - 95vw) */
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-e,
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-w {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: absolute !important;
+        top: 44px !important;
+        bottom: 16px !important;
+        width: 14px !important;
+        z-index: 35 !important;
+        touch-action: none !important;
+        cursor: ew-resize !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-w {
+        left: 0 !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-e {
+        right: 0 !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-e::after,
+    body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-w::after {
+        content: "" !important;
+        display: block !important;
+        width: 3px !important;
+        height: 32px !important;
+        border-radius: 999px !important;
+        background-color: rgba(255, 255, 255, 0.28) !important;
+        transition: background-color 0.14s ease, height 0.14s ease !important;
+    }
+
+    html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-e::after,
+    html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open .media-fs-resize-w::after {
+        background-color: rgba(15, 23, 42, 0.24) !important;
+    }
+
+    body.media-fs-dragging .media-fs-resize-e::after,
+    body.media-fs-dragging .media-fs-resize-w::after,
+    body.media-fs-mobile-resizing .media-fs-resize-e::after,
+    body.media-fs-mobile-resizing .media-fs-resize-w::after {
+        height: 44px !important;
+        background-color: var(--primary) !important;
     }
 
     /* Subtle top-right close button aligned cleanly alongside dictionary tabs */
@@ -7395,6 +7698,26 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
         min-width: 0 !important;
     }
 
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabslayout {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 4px !important;
+        grid-template-columns: none !important;
+        flex-shrink: 0 !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-btn .dict-btn-label {
+        display: none !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-btn .dict-btn-fav-img {
+        width: 18px !important;
+        height: 18px !important;
+        margin: 0 !important;
+        object-fit: contain !important;
+    }
+
     body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-layout-toggle-btn,
     body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dict-ai-btn,
     body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dict-image-btn,
@@ -7406,6 +7729,36 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
         height: 32px !important;
         min-height: 32px !important;
         max-height: 32px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Uniform monochromatic chat-bubble SVG icon for Sentences in mobile horizontal fullscreen (prevents "Se" truncation) */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-sentences-btn {
+        font-size: 0 !important;
+        color: transparent !important;
+        border-radius: 4px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: 17px 17px !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-sentences-btn.dict-btn-active {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23339AF0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+        border-color: var(--primary) !important;
+    }
+
+    html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-sentences-btn:not(.dict-btn-active) {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+    }
+
+    html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-sentences-btn.dict-btn-active {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
     }
 
     /* Right column body (55%): Dictionary / AI iframe full remaining height */
@@ -7492,17 +7845,29 @@ html[data-fs-glass="1"] #term {
 html[data-fs-glass="1"] #term-form-container input[type="text"],
 html[data-fs-glass="1"] #term-form-container textarea,
 html[data-fs-glass="1"] #term-form-container select,
-html[data-fs-glass="1"] #term-form-container .tagify {
+html[data-fs-glass="1"] #term-form-container .tagify,
+html[data-fs-glass="1"].mobile-term-form #term-form-container #term input#text,
+html[data-fs-glass="1"].mobile-term-form #term-form-container #term input#romanization,
+html[data-fs-glass="1"].mobile-term-form #term-form-container #term textarea#translation,
+html[data-fs-glass="1"].mobile-term-form #term-form-container #term .tagify {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    background-color: rgba(12, 14, 18, 0.44) !important;
+    background-color: rgba(12, 15, 22, 0.42) !important;
     border-color: rgba(255, 255, 255, 0.16) !important;
     color: #F8F9FA !important;
 }
 
+html[data-fs-glass="1"].mobile-term-form #term-form-container #term input#text {
+    color: var(--primary) !important;
+}
+
 html[data-fs-glass="1"] #term-form-container #status {
     flex-wrap: wrap !important;
+}
+
+html[data-fs-glass="1"][data-mobile-normal-card="1"] #term > div:has(#text) {
+    padding-right: 36px !important;
 }
 
 html[data-fs-glass="1"] #term-form-container .tagify__tag > div::before {
@@ -7516,76 +7881,192 @@ html[data-fs-glass="1"] #term-form-container .tagify__dropdown__wrapper {
     border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* Keep all native Term Form controls visible & comfortable in mobile fullscreen card */
-html[data-fs-glass="1"].mobile-term-form #term {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 7px !important;
-    align-items: stretch !important;
+/* Keep all native Term Form controls visible & compact in mobile vertical AND mobile fullscreen cards
+   (data-fs-mobile="1" is set ONLY on mobile/touch — zero effect on desktop PC) */
+html[data-fs-glass="1"][data-fs-mobile="1"] body:has(#term-form-container) {
+    padding: 8px 10px 14px 10px !important;
 }
 
+html[data-fs-glass="1"][data-fs-mobile="1"] #term,
+html[data-fs-glass="1"].mobile-term-form #term {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 6px 8px !important;
+    align-items: center !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #term > div:not(#status-container):not(#term-button-container),
+html[data-fs-glass="1"].mobile-term-form #term > div:not(#status-container):not(#term-button-container) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #term > div:has(#termtagslist),
+html[data-fs-glass="1"][data-fs-mobile="1"] #term > div:nth-last-of-type(2),
+html[data-fs-glass="1"].mobile-term-form #term > div:has(#termtagslist),
+html[data-fs-glass="1"].mobile-term-form #term > div:nth-last-of-type(2) {
+    grid-column: 1 / -1 !important;
+    order: 7 !important;
+    width: 100% !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #term textarea#translation,
 html[data-fs-glass="1"].mobile-term-form #term textarea#translation {
     height: auto !important;
-    min-height: 54px !important;
-    max-height: 110px !important;
-    padding: 6px 8px !important;
+    min-height: 48px !important;
+    max-height: 98px !important;
+    padding: 5px 8px !important;
     font-size: 13px !important;
     resize: vertical !important;
 }
 
+/* Promote #status (full row 1-5 + ✓ + ⊘) and #sync-status-container (same row as Delete + Save) into grid */
+html[data-fs-glass="1"][data-fs-mobile="1"] #term > #status-container,
 html[data-fs-glass="1"].mobile-term-form #term > #status-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 6px !important;
-    width: 100% !important;
+    display: contents !important;
 }
 
-html[data-fs-glass="1"].mobile-term-form #sync-status-container {
+html[data-fs-glass="1"][data-fs-mobile="1"] #term-form-container #status,
+html[data-fs-glass="1"].mobile-term-form #term-form-container #status {
+    grid-column: 1 / -1 !important;
+    order: 5 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status li,
+html[data-fs-glass="1"].mobile-term-form #status li {
+    flex: 1 1 0 !important;
+    min-width: 20px !important;
+    max-width: 30px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status li:last-child,
+html[data-fs-glass="1"].mobile-term-form #status li:last-child {
+    margin-left: 3px !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status label,
+html[data-fs-glass="1"].mobile-term-form #status label {
+    width: 100% !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
     display: flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status input:not(:checked) + label {
+    border: 1px solid rgba(165, 165, 165, 0.45) !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status label:not([for="status-5"]):not([for="status-6"]),
+html[data-fs-glass="1"].mobile-term-form #status label:not([for="status-5"]):not([for="status-6"]) {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status label[for="status-5"],
+html[data-fs-glass="1"][data-fs-mobile="1"] #status label[for="status-6"],
+html[data-fs-glass="1"].mobile-term-form #status label[for="status-5"],
+html[data-fs-glass="1"].mobile-term-form #status label[for="status-6"] {
+    font-size: 0 !important;
+    color: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #status label[for="status-5"]::after,
+html[data-fs-glass="1"][data-fs-mobile="1"] #status label[for="status-6"]::after,
+html[data-fs-glass="1"].mobile-term-form #status label[for="status-5"]::after,
+html[data-fs-glass="1"].mobile-term-form #status label[for="status-6"]::after {
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
+}
+
+/* Same horizontal row: Link to parent (left) + Delete & Save (right) */
+html[data-fs-glass="1"][data-fs-mobile="1"] #sync-status-container,
+html[data-fs-glass="1"].mobile-term-form #sync-status-container {
+    grid-column: 1 !important;
+    order: 6 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    min-width: 0 !important;
     font-size: 12px !important;
     color: var(--text-main) !important;
 }
 
-html[data-fs-glass="1"].mobile-term-form #status {
-    flex-wrap: wrap !important;
-    gap: 4px !important;
+html[data-fs-glass="1"][data-fs-mobile="1"] #sync-status-container label,
+html[data-fs-glass="1"].mobile-term-form #sync-status-container label {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 12px !important;
 }
 
-html[data-fs-glass="1"].mobile-term-form #status label {
+html[data-fs-glass="1"][data-fs-mobile="1"] #term > #term-button-container,
+html[data-fs-glass="1"].mobile-term-form #term > #term-button-container {
+    grid-column: 2 !important;
+    order: 6 !important;
+    width: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html[data-fs-glass="1"][data-fs-mobile="1"] #term-button-container #delete,
+html[data-fs-glass="1"].mobile-term-form #term-button-container #delete {
     width: 30px !important;
     height: 30px !important;
-    font-size: 12.5px !important;
+    flex-shrink: 0 !important;
 }
 
-html[data-fs-glass="1"].mobile-term-form #term > #term-button-container {
-    width: 100% !important;
-    justify-content: flex-end !important;
-    gap: 8px !important;
-    padding-top: 2px !important;
+html[data-fs-glass="1"][data-fs-mobile="1"]:not(.mobile-term-form) #term-button-container #btnsubmit {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0 !important;
 }
 
 html[data-fs-glass="1"].mobile-term-form #term-button-container #btnsubmit {
-    height: 32px !important;
-    padding: 0 16px !important;
-    font-size: 13px !important;
-}
-
-html[data-fs-glass="1"].mobile-term-form #term-button-container #delete {
-    width: 32px !important;
-    height: 32px !important;
+    height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+    flex-shrink: 0 !important;
 }
 
 /* Light Mode Term Form inside fullscreen glass */
 html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container input[type="text"],
 html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container textarea,
 html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container select,
-html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify {
-    background-color: rgba(255, 255, 255, 0.72) !important;
+html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify,
+html[data-fs-glass="1"][data-color-scheme="light"].mobile-term-form #term-form-container #term input#text,
+html[data-fs-glass="1"][data-color-scheme="light"].mobile-term-form #term-form-container #term input#romanization,
+html[data-fs-glass="1"][data-color-scheme="light"].mobile-term-form #term-form-container #term textarea#translation,
+html[data-fs-glass="1"][data-color-scheme="light"].mobile-term-form #term-form-container #term .tagify {
+    background-color: rgba(255, 255, 255, 0.68) !important;
     border-color: rgba(15, 23, 42, 0.16) !important;
     color: #1A1B1E !important;
+}
+
+html[data-fs-glass="1"][data-color-scheme="light"].mobile-term-form #term-form-container #term input#text {
+    color: var(--primary) !important;
 }
 
 html[data-fs-glass="1"][data-color-scheme="light"] #term-form-container .tagify__tag > div::before {
@@ -7645,5 +8126,116 @@ html[data-fs-glass="1"][data-color-scheme="light"] .ai-btn-secondary {
 html[data-fs-glass="1"][data-color-scheme="light"] .ai-icon-btn,
 html[data-fs-glass="1"][data-color-scheme="light"] .ai-audio-speaker-btn {
     border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+/* ================================================================
+   UNIFIED GLOSSY QUICK DEFINITION TOOLTIP (#lute-quick-tooltip)
+   PC Fullscreen hover + Global Mobile 1-tap / 2nd-tap preview
+   z-index: 10075 (above fullscreen viewport 10060, below lookup 10082)
+   ================================================================ */
+.lute-quick-tooltip {
+    position: fixed !important;
+    z-index: 10075 !important;
+    max-width: min(320px, calc(100vw - 24px)) !important;
+    max-height: min(46dvh, 260px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 10px 13px !important;
+    border-radius: 11px !important;
+    background-color: rgba(18, 20, 26, 0.84) !important;
+    color: #E9ECEF !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 13px !important;
+    line-height: 1.42 !important;
+    box-sizing: border-box !important;
+    pointer-events: auto !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+html[data-color-scheme="light"] .lute-quick-tooltip {
+    background-color: rgba(250, 251, 253, 0.88) !important;
+    color: #212529 !important;
+    border: 1px solid rgba(15, 23, 42, 0.15) !important;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+}
+
+.lute-quick-tooltip p {
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+}
+
+.lute-quick-tooltip p:last-child {
+    margin-bottom: 0 !important;
+}
+
+.lute-quick-tooltip b {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+html[data-color-scheme="light"] .lute-quick-tooltip b {
+    color: #1A1B1E !important;
+}
+
+.lute-quick-tooltip i {
+    color: rgba(226, 232, 240, 0.78) !important;
+}
+
+html[data-color-scheme="light"] .lute-quick-tooltip i {
+    color: #495057 !important;
+}
+
+.lute-quick-tooltip .termpopup-tag {
+    display: inline-block !important;
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    padding: 1px 6px !important;
+    border-radius: 5px !important;
+    font-size: 11px !important;
+    margin-left: 4px !important;
+    vertical-align: middle !important;
+}
+
+html[data-color-scheme="light"] .lute-quick-tooltip .termpopup-tag {
+    background-color: rgba(15, 23, 42, 0.06) !important;
+    color: #1A1B1E !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+.lute-quick-tooltip .small-flash-notice {
+    color: var(--primary) !important;
+    font-weight: 500 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 0 6px 0 !important;
+}
+
+.lute-quick-tooltip .tooltip-image {
+    max-width: 100% !important;
+    max-height: 110px !important;
+    border-radius: 6px !important;
+    margin: 4px 6px 4px 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-color-scheme="light"] .lute-quick-tooltip .tooltip-image {
+    border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+.lute-quick-tooltip > div {
+    margin-top: 8px !important;
+    padding-top: 7px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-color-scheme="light"] .lute-quick-tooltip > div {
+    border-top-color: rgba(15, 23, 42, 0.12) !important;
 }
 

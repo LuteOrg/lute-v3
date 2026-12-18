@@ -109,7 +109,7 @@ if (topDragHandle) {
   let isDragging = false;
 
   topDragHandle.addEventListener("pointerdown", function(e) {
-    if (document.body.classList.contains("has-media-book") && window.innerWidth <= 980) return;
+    if (window.innerWidth <= 980) return;
     e.stopPropagation();
     e.preventDefault();
     startY = e.clientY || e.pageY || e.y;
@@ -235,7 +235,7 @@ if (dictDragHandle) {
   }
 
   dictDragHandle.addEventListener("pointerdown", function(e) {
-    if (document.body.classList.contains("has-media-book") && window.innerWidth <= 980) return;
+    if (document.body.classList.contains("media-fullscreen-active")) return;
     e.stopPropagation();
     e.preventDefault();
     startY = e.clientY || e.pageY || e.y;
@@ -339,6 +339,7 @@ readPaneRight.addEventListener("dblclick", function(e){
 if (dictContainer) {
   dictContainer.addEventListener("pointerdown", function(e){
     if (window.innerWidth <= 980) return;
+    if (document.body.classList.contains("media-fullscreen-active")) return;
     // resize only if the top border is selected (fixes: clicking tabs area doesn't resize)
     if (e.target !== e.currentTarget) return;
 

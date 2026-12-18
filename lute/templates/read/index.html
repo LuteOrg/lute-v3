@@ -162,11 +162,14 @@
   </div>
 </div>
 
+<div id="lute-mobile-lookup-backdrop" class="lute-mobile-lookup-backdrop" aria-hidden="true"></div>
+
 <div id="read_pane_right">
   <div id="read_pane_top_handle" class="read-pane-top-handle" title="Drag to move, tap to expand/collapse">
     <div class="sheet-handle-pill"></div>
   </div>
   <button class="read-pane-right-close-btn" onclick="closeRightPane()" title="Close pane"></button>
+  <button type="button" id="lute-mobile-card-close" class="lute-mobile-card-close" title="Close" aria-label="Close lookup">&#10005;</button>
   <div id="media-right-slot" class="media-right-slot" style="display: none;"></div>
   <div id="media-fs-lookup-backdrop" class="media-fs-lookup-backdrop" aria-hidden="true"></div>
   <div id="media-fs-lookup-shell" class="media-fs-lookup-shell">
@@ -213,6 +216,8 @@
 
 </div>
 
+<div id="lute-quick-tooltip" class="lute-quick-tooltip" style="display: none;" role="tooltip" aria-live="polite"></div>
+
 <script>
   LookupButton.LANG_ID = {{ lang_id | safe }};
   LookupButton.TERM_DICTS = {{ term_dicts | safe }};
@@ -235,8 +240,494 @@
   mediaTablet.addEventListener("change", function() {
     if (!mediaTablet.matches) {
       readPaneRight.style.removeProperty("transform");
+      readPaneRight.style.removeProperty("height");
+      readPaneRight.style.removeProperty("opacity");
+      document.body.classList.remove("lute-mobile-lookup-open", "media-mobile-lookup-open");
+      if (window.LuteGlassPopup && !document.body.classList.contains("media-fullscreen-active")) {
+        window.LuteGlassPopup.syncIframes(false);
+      }
     }
-  })
+  });
+
+  // =========================================================================
+  // GLOBAL GLASS IFRAME CONTROLLER & MOBILE FLOATING CARD BACKDROP
+  // Runs in ALL books (normal text books + video/media books), zero PC impact
+  // =========================================================================
+  window.LuteGlassPopup = (function() {
+    let mobileOpenedAt = 0;
+    let mobileWasPlaying = false;
+    let dictObsWired = false;
+
+    function shouldUseGlass() {
+      const b = document.body;
+      if (b.classList.contains("media-fullscreen-active") && b.classList.contains("media-fs-lookup-open")) {
+        return true;
+      }
+      if (mediaTablet.matches && !b.classList.contains("media-fullscreen-active") && b.classList.contains("lute-mobile-lookup-open")) {
+        return true;
+      }
+      return false;
+    }
+
+    function applyToFrame(iframeEl, enabled) {
+      if (!iframeEl) return;
+      try {
+        const doc = iframeEl.contentDocument;
+        if (!doc || !doc.documentElement) return;
+        const isNormalMobileWordFrame = Boolean(
+          enabled &&
+          iframeEl.id === "wordframeid" &&
+          mediaTablet.matches &&
+          !document.body.classList.contains("has-media-book") &&
+          !document.body.classList.contains("media-fullscreen-active")
+        );
+        let isCoarseTouch = false;
+        try {
+          isCoarseTouch = Boolean(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+        } catch (err) {}
+        const isMobileGlassWordFrame = Boolean(
+          enabled &&
+          iframeEl.id === "wordframeid" &&
+          (mediaTablet.matches || isCoarseTouch)
+        );
+        if (enabled) {
+          doc.documentElement.dataset.fsGlass = "1";
+        } else {
+          delete doc.documentElement.dataset.fsGlass;
+        }
+        if (isNormalMobileWordFrame) {
+          doc.documentElement.dataset.mobileNormalCard = "1";
+        } else {
+          delete doc.documentElement.dataset.mobileNormalCard;
+        }
+        if (isMobileGlassWordFrame) {
+          doc.documentElement.dataset.fsMobile = "1";
+        } else {
+          delete doc.documentElement.dataset.fsMobile;
+        }
+      } catch (e) {
+        // Cross-origin dictionary iframe: safely ignore
+      }
+    }
+
+    function wireFrame(iframeEl) {
+      if (!iframeEl || iframeEl.__luteGlassWired) return;
+      iframeEl.__luteGlassWired = true;
+      iframeEl.addEventListener("load", function() {
+        applyToFrame(iframeEl, shouldUseGlass());
+      });
+    }
+
+    function syncIframes(active) {
+      const flag = (typeof active === "boolean") ? active : shouldUseGlass();
+      const wf = document.getElementById("wordframeid");
+      if (wf) {
+        wireFrame(wf);
+        applyToFrame(wf, flag);
+      }
+      const df = document.getElementById("dictframes");
+      if (df) {
+        const frames = df.querySelectorAll("iframe");
+        for (let i = 0; i < frames.length; i++) {
+          wireFrame(frames[i]);
+          applyToFrame(frames[i], flag);
+        }
+        if (!dictObsWired && window.MutationObserver) {
+          dictObsWired = true;
+          const obs = new MutationObserver(function() {
+            const latest = df.querySelectorAll("iframe");
+            const curFlag = shouldUseGlass();
+            for (let j = 0; j < latest.length; j++) {
+              wireFrame(latest[j]);
+              applyToFrame(latest[j], curFlag);
+            }
+          });
+          obs.observe(df, { childList: true, subtree: true });
+        }
+      }
+    }
+
+    function setMobileWasPlaying(flag) {
+      mobileWasPlaying = Boolean(flag);
+    }
+
+    function onMobileOpen() {
+      mobileOpenedAt = Date.now();
+      document.body.classList.add("lute-mobile-lookup-open");
+      syncIframes(true);
+      setTimeout(function() { syncIframes(); }, 120);
+    }
+
+    function onMobileClose(opts) {
+      const skipResume = Boolean(opts && opts.skipResume);
+      const shouldResume = mobileWasPlaying && !skipResume && !document.body.classList.contains("media-fullscreen-active");
+      mobileWasPlaying = false;
+      mobileOpenedAt = 0;
+      document.body.classList.remove("lute-mobile-lookup-open");
+      syncIframes();
+      if (shouldResume && window.LuteMediaSync && typeof window.LuteMediaSync.playMedia === "function") {
+        window.LuteMediaSync.playMedia();
+      }
+    }
+
+    function canCloseFromClickAway() {
+      return (Date.now() - mobileOpenedAt) >= 380;
+    }
+
+    // Wire global mobile floating card close button & anti-ghost-click backdrop
+    const mobileCloseBtn = document.getElementById("lute-mobile-card-close");
+    if (mobileCloseBtn) {
+      const stopBtn = function(e) { e.stopPropagation(); };
+      mobileCloseBtn.addEventListener("pointerdown", stopBtn);
+      mobileCloseBtn.addEventListener("touchstart", stopBtn, { passive: true });
+      mobileCloseBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeRightPane();
+      });
+    }
+
+    const mobileBackdrop = document.getElementById("lute-mobile-lookup-backdrop");
+    if (mobileBackdrop) {
+      let downId = null;
+      const stopEvt = function(e) { e.stopPropagation(); };
+      mobileBackdrop.addEventListener("mousedown", stopEvt);
+      mobileBackdrop.addEventListener("touchstart", stopEvt, { passive: true });
+      mobileBackdrop.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      mobileBackdrop.addEventListener("pointerdown", function(e) {
+        e.stopPropagation();
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (e.target !== mobileBackdrop || !document.body.classList.contains("lute-mobile-lookup-open")) {
+          downId = null;
+          return;
+        }
+        if (!canCloseFromClickAway()) {
+          downId = null;
+          return;
+        }
+        downId = e.pointerId;
+      });
+      mobileBackdrop.addEventListener("pointerup", function(e) {
+        e.stopPropagation();
+        const matched = (downId !== null && e.pointerId === downId);
+        downId = null;
+        if (!matched) return;
+        if (e.target !== mobileBackdrop || !document.body.classList.contains("lute-mobile-lookup-open")) return;
+        if (!canCloseFromClickAway()) return;
+        e.preventDefault();
+        if (e.pointerType === "touch" && window.LuteMediaSync && typeof window.LuteMediaSync.markTouchTs === "function") {
+          window.LuteMediaSync.markTouchTs();
+        }
+        closeRightPane();
+      });
+      mobileBackdrop.addEventListener("pointercancel", function(e) {
+        e.stopPropagation();
+        if (downId !== null && e.pointerId === downId) downId = null;
+      });
+    }
+
+    return {
+      syncIframes,
+      shouldUseGlass,
+      setMobileWasPlaying,
+      onMobileOpen,
+      onMobileClose,
+      canCloseFromClickAway
+    };
+  })();
+
+  // =========================================================================
+  // UNIFIED GLOSSY QUICK DEFINITION TOOLTIP (#lute-quick-tooltip)
+  // - PC Fullscreen: hover (~180ms) on #media-fs-subtitle-box span.word[data-wid]
+  // - Global Mobile (Fullscreen + Normal Vertical): 1st tap shows quick tooltip
+  //   (auto-pausing video if playing), 2nd tap on SAME word opens full lookup
+  //   (transferring auto-resume state). Unknown/empty words open full on 1st tap.
+  // =========================================================================
+  window.LuteQuickTooltip = (function() {
+    const tipEl = document.getElementById("lute-quick-tooltip");
+    let cache = Object.create(null);
+    let isOpen = false;
+    let mode = null; // 'hover' | 'touch' | null
+    let activeKey = null;
+    let activeEl = null;
+    let openedAt = 0;
+    let wasPlayingBeforeTooltip = false;
+    let hoverTimer = null;
+    let fetchSeq = 0;
+    let tipPointerDownId = null;
+
+    function invalidateCache(wid) {
+      if (wid !== undefined && wid !== null && wid !== "") {
+        delete cache[String(wid)];
+      } else {
+        cache = Object.create(null);
+      }
+    }
+
+    function getWordKey(el) {
+      if (!el) return "";
+      const ord = el.getAttribute("data-order") || el.id || "";
+      const wid = el.getAttribute("data-wid") || "";
+      return ord + ":" + wid;
+    }
+
+    function fetchPopupHtml(wid) {
+      const key = String(wid);
+      if (Object.prototype.hasOwnProperty.call(cache, key)) {
+        return Promise.resolve(cache[key]);
+      }
+      return fetch(`/read/termpopup/${encodeURIComponent(key)}`, { credentials: "same-origin" })
+        .then(function(resp) {
+          if (!resp.ok) return "";
+          return resp.text();
+        })
+        .then(function(html) {
+          const clean = (html || "").trim();
+          cache[key] = clean;
+          return clean;
+        })
+        .catch(function() {
+          return "";
+        });
+    }
+
+    function positionNear(anchorEl) {
+      if (!tipEl || !anchorEl) return;
+      const rect = anchorEl.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+
+      tipEl.style.visibility = "hidden";
+      tipEl.style.display = "block";
+      tipEl.style.left = "0px";
+      tipEl.style.top = "0px";
+
+      const tipW = tipEl.offsetWidth || 220;
+      const tipH = tipEl.offsetHeight || 64;
+      const pad = 10;
+
+      let left = rect.left + (rect.width / 2) - (tipW / 2);
+      left = Math.max(pad, Math.min(vw - tipW - pad, left));
+
+      let top = rect.top - tipH - 10;
+      if (top < pad) {
+        top = rect.bottom + 10;
+      }
+      if (top + tipH > vh - pad) {
+        top = Math.max(pad, vh - tipH - pad);
+      }
+
+      tipEl.style.left = Math.round(left) + "px";
+      tipEl.style.top = Math.round(top) + "px";
+      tipEl.style.visibility = "visible";
+    }
+
+    function hide(opts) {
+      const options = opts || {};
+      const shouldResume = (options.resume !== false) && wasPlayingBeforeTooltip;
+      if (hoverTimer) {
+        clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      fetchSeq += 1;
+      isOpen = false;
+      mode = null;
+      activeKey = null;
+      activeEl = null;
+      openedAt = 0;
+      if (tipEl) {
+        tipEl.style.display = "none";
+        tipEl.innerHTML = "";
+      }
+      if (shouldResume) {
+        wasPlayingBeforeTooltip = false;
+        if (window.LuteMediaSync && typeof window.LuteMediaSync.playMedia === "function") {
+          window.LuteMediaSync.playMedia();
+        }
+      } else if (options.clearResume) {
+        wasPlayingBeforeTooltip = false;
+      }
+    }
+
+    function showTooltip(anchorEl, html, nextMode, key) {
+      if (!tipEl || !anchorEl || !html) return;
+      tipEl.innerHTML = html;
+      isOpen = true;
+      mode = nextMode;
+      activeKey = key || getWordKey(anchorEl);
+      activeEl = anchorEl;
+      openedAt = Date.now();
+      positionNear(anchorEl);
+    }
+
+    function scheduleHover(wordEl) {
+      if (!tipEl || !wordEl) return;
+      if (!document.body.classList.contains("media-fullscreen-active")) return;
+      if (document.body.classList.contains("media-fs-lookup-open")) return;
+      try {
+        if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
+      } catch (e) {}
+
+      const wid = parseInt(wordEl.getAttribute("data-wid"), 10);
+      if (isNaN(wid) || wid <= 0) {
+        cancelHover();
+        return;
+      }
+      const key = getWordKey(wordEl);
+      if (isOpen && mode === "hover" && activeKey === key) return;
+
+      if (hoverTimer) clearTimeout(hoverTimer);
+      const mySeq = ++fetchSeq;
+      hoverTimer = setTimeout(function() {
+        hoverTimer = null;
+        if (!document.body.classList.contains("media-fullscreen-active") || document.body.classList.contains("media-fs-lookup-open")) return;
+        fetchPopupHtml(wid).then(function(html) {
+          if (mySeq !== fetchSeq) return;
+          if (!document.body.classList.contains("media-fullscreen-active") || document.body.classList.contains("media-fs-lookup-open")) return;
+          if (!wordEl.isConnected) return;
+          if (!html) {
+            if (isOpen && mode === "hover") hide({ resume: false });
+            return;
+          }
+          showTooltip(wordEl, html, "hover", key);
+        });
+      }, 180);
+    }
+
+    function cancelHover() {
+      if (hoverTimer) {
+        clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      fetchSeq += 1;
+      if (isOpen && mode === "hover") {
+        hide({ resume: false });
+      }
+    }
+
+    function handleMobileWordTap(wordEl, openFullCallback) {
+      if (!wordEl || typeof openFullCallback !== "function") return;
+      const wid = parseInt(wordEl.getAttribute("data-wid"), 10);
+      const key = getWordKey(wordEl);
+
+      // 2nd tap on the SAME word while tooltip is open -> transfer pause state & open full lookup
+      if (isOpen && mode === "touch" && activeKey === key) {
+        const inherited = wasPlayingBeforeTooltip;
+        wasPlayingBeforeTooltip = false;
+        hide({ resume: false });
+        openFullCallback(inherited);
+        return;
+      }
+
+      // Unknown word (status 0 / no data-wid) -> open full lookup directly on 1st tap
+      if (isNaN(wid) || wid <= 0) {
+        const inherited = wasPlayingBeforeTooltip;
+        wasPlayingBeforeTooltip = false;
+        if (isOpen) hide({ resume: false });
+        openFullCallback(inherited);
+        return;
+      }
+
+      const mySeq = ++fetchSeq;
+      fetchPopupHtml(wid).then(function(html) {
+        if (mySeq !== fetchSeq) return;
+        // Known/saved word WITHOUT notes/translation/tags/components -> open full lookup on 1st tap
+        if (!html) {
+          const inherited = wasPlayingBeforeTooltip;
+          wasPlayingBeforeTooltip = false;
+          if (isOpen) hide({ resume: false });
+          openFullCallback(inherited);
+          return;
+        }
+
+        // Auto-pause video on 1st tap if playing (fullscreen or vertical video book)
+        if (!wasPlayingBeforeTooltip && window.LuteMediaSync && typeof window.LuteMediaSync.isPlaying === "function") {
+          if (window.LuteMediaSync.isPlaying()) {
+            wasPlayingBeforeTooltip = true;
+            if (typeof window.LuteMediaSync.pauseMedia === "function") {
+              window.LuteMediaSync.pauseMedia();
+            }
+          }
+        }
+        showTooltip(wordEl, html, "touch", key);
+      });
+    }
+
+    // Tapping inside the tooltip closes it cleanly without opening full lookup or touching video
+    if (tipEl) {
+      const stopTip = function(e) { e.stopPropagation(); };
+      tipEl.addEventListener("mousedown", stopTip);
+      tipEl.addEventListener("touchstart", stopTip, { passive: true });
+      tipEl.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      tipEl.addEventListener("pointerdown", function(e) {
+        e.stopPropagation();
+        if (!isOpen || mode !== "touch") return;
+        tipPointerDownId = e.pointerId;
+      });
+      tipEl.addEventListener("pointerup", function(e) {
+        e.stopPropagation();
+        const matched = (tipPointerDownId !== null && e.pointerId === tipPointerDownId);
+        tipPointerDownId = null;
+        if (!matched || !isOpen || mode !== "touch") return;
+        e.preventDefault();
+        if (e.pointerType === "touch" && window.LuteMediaSync && typeof window.LuteMediaSync.markTouchTs === "function") {
+          window.LuteMediaSync.markTouchTs();
+        }
+        hide({ resume: true });
+      });
+      tipEl.addEventListener("pointercancel", function() {
+        tipPointerDownId = null;
+      });
+    }
+
+    // Tap outside closes touch tooltip (and prevents accidental video play/pause/seek)
+    document.addEventListener("pointerdown", function(e) {
+      if (!isOpen || mode !== "touch") return;
+      if (Date.now() - openedAt < 260) return;
+      const tgt = e.target;
+      if (tgt && tgt.closest && (tgt.closest("#lute-quick-tooltip") || tgt.closest("span.word"))) {
+        return;
+      }
+      const hitVideoArea = Boolean(tgt && tgt.closest && (tgt.closest("#media-click-shield") || tgt.closest("#media-player-viewport")));
+      if (hitVideoArea) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType === "touch" && window.LuteMediaSync && typeof window.LuteMediaSync.markTouchTs === "function") {
+          window.LuteMediaSync.markTouchTs();
+        }
+      }
+      hide({ resume: true });
+    }, true);
+
+    window.addEventListener("scroll", function() {
+      if (isOpen && mode === "touch" && activeEl && activeEl.isConnected) {
+        positionNear(activeEl);
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", function() {
+      if (isOpen && activeEl && activeEl.isConnected) {
+        positionNear(activeEl);
+      }
+    });
+
+    return {
+      isOpen: function() { return isOpen; },
+      getMode: function() { return mode; },
+      invalidateCache,
+      scheduleHover,
+      cancelHover,
+      handleMobileWordTap,
+      hide
+    };
+  })();
 
   // Display the term form when a multi-word term is created on
   // mobile. This must be "pointerup", and not "click", because the
@@ -268,7 +759,10 @@
     if (!tgt.closest("#reading_menu") && !tgt.closest(".hamburger-btn"))
       closeMenu();
     if (mediaTablet.matches && !document.body.classList.contains("media-fullscreen-active")) {
-      if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.closest(".textitem") && !tgt.closest(".word") && !tgt.closest("#media-sync-dock") && !tgt.closest(".media-ts-pill")) {
+      if (window.LuteGlassPopup && !window.LuteGlassPopup.canCloseFromClickAway()) {
+        return;
+      }
+      if (!tgt.closest("#read_pane_right") && tgt.parentNode != readPaneRight && !tgt.closest(".textitem") && !tgt.closest(".word") && !tgt.closest("#media-sync-dock") && !tgt.closest(".media-ts-pill") && !tgt.closest("#lute-quick-tooltip") && !tgt.closest("#lute-mobile-lookup-backdrop")) {
         closeRightPane();
       }
     }
@@ -287,6 +781,9 @@
       }
 
       if (mediaTablet.matches) {
+        if (window.LuteQuickTooltip) {
+          window.LuteQuickTooltip.hide({ resume: false });
+        }
         if (document.body.classList.contains("has-media-book")) {
           const textScroller = document.getElementById("media-text-scroll");
           window._mediaTextScrollTop = textScroller ? textScroller.scrollTop : 0;
@@ -295,16 +792,17 @@
           readPaneRight.style.removeProperty("height");
           readPaneRight.style.removeProperty("transform");
           readPaneRight.style.removeProperty("opacity");
+          if (window.LuteGlassPopup) window.LuteGlassPopup.onMobileOpen();
           if (window.LuteMediaSync && typeof window.LuteMediaSync.updateMobileLayoutMetrics === "function") {
             window.LuteMediaSync.updateMobileLayoutMetrics();
           }
         } else {
           readPaneRight.classList.add("open-dict");
-          btmMarginCont.classList.add("open-dict");
-
-          readPaneRight.style.setProperty("height", "64vh", "important");
-          readPaneRight.style.setProperty("transform", "translateY(0)", "important");
-          readPaneRight.style.opacity = "1";
+          btmMarginCont.classList.remove("open-dict");
+          readPaneRight.style.removeProperty("height");
+          readPaneRight.style.removeProperty("transform");
+          readPaneRight.style.removeProperty("opacity");
+          if (window.LuteGlassPopup) window.LuteGlassPopup.onMobileOpen();
 
           // Sometimes there's an unnecessary text scroll when clicking on
           // a word. Return to the previous scroll position
@@ -328,9 +826,13 @@
         marked_id = $(marked[0]).attr('id');
       }
 
-      // Force remove the old popup.
+      // Force remove the old popup & invalidate quick tooltip cache.
       // ref https://stackoverflow.com/questions/19266886/tooltip-not-disappearing
       $('div.ui-tooltip').remove();
+      if (window.LuteQuickTooltip) {
+        window.LuteQuickTooltip.invalidateCache();
+        window.LuteQuickTooltip.hide({ resume: false });
+      }
 
       if (!document.body.classList.contains("has-media-book")) {
         $(".dictcontainer").css('display', 'none');
@@ -589,7 +1091,7 @@
 
   function closeRightPane() {
       if (!mediaTablet.matches) {
-        document.body.classList.remove("media-mobile-lookup-open");
+        document.body.classList.remove("media-mobile-lookup-open", "lute-mobile-lookup-open");
         readPaneRight.style.removeProperty("transform");
         readPaneRight.style.removeProperty("opacity");
         return;
@@ -600,6 +1102,7 @@
         readPaneRight.style.removeProperty("transform");
         readPaneRight.style.removeProperty("height");
         readPaneRight.style.removeProperty("opacity");
+        if (window.LuteGlassPopup) window.LuteGlassPopup.onMobileClose();
         const textScroller = document.getElementById("media-text-scroll");
         if (textScroller && typeof window._mediaTextScrollTop === "number") {
           textScroller.scrollTop = window._mediaTextScrollTop;
@@ -609,8 +1112,10 @@
       readPaneRight.classList.remove("open-dict");
       btmMarginCont.classList.remove("open-dict");
       btmMarginCont.style.removeProperty("margin-top");
-      readPaneRight.style.transform = "translateY(105%)";
+      readPaneRight.style.removeProperty("transform");
+      readPaneRight.style.removeProperty("height");
       readPaneRight.style.removeProperty("opacity");
+      if (window.LuteGlassPopup) window.LuteGlassPopup.onMobileClose();
   }
 
   function edit_current_page() {
