@@ -9,13 +9,49 @@
     <!-- Transparent click/tap interceptor over YouTube iframe & local video -->
     <div id="media-click-shield" class="media-click-shield" aria-hidden="true"></div>
 
-    <!-- Subtle transient center Play/Pause indicator -->
+    <!-- Subtle transient center Play/Pause indicator (PC mouse flash) -->
     <div id="media-center-indicator" class="media-center-indicator" aria-hidden="true"></div>
 
-    <!-- Discrete corner pill to exit Native YouTube Mode -->
-    <button type="button" id="media-exit-native-yt-btn" class="media-exit-native-yt-btn" title="Return to custom player">
-      ← Custom player
-    </button>
+    <!-- Floating monochrome center Play/Pause button (touch / mobile controls) -->
+    <button type="button" id="media-center-play-btn" class="media-center-play-btn" title="Play / Pause" aria-label="Play or Pause"></button>
+
+    <!-- Double-tap left/right seek feedback overlays (touch / mobile) -->
+    <div id="media-seek-feedback-left" class="media-seek-feedback media-seek-feedback-left" aria-hidden="true"></div>
+    <div id="media-seek-feedback-right" class="media-seek-feedback media-seek-feedback-right" aria-hidden="true"></div>
+
+    <!-- Discrete corner controls to exit Native YouTube Mode (and Fullscreen when active) -->
+    <div id="media-native-yt-actions" class="media-native-yt-actions">
+      <button type="button" id="media-exit-native-yt-btn" class="media-exit-native-yt-btn" title="Return to custom player">
+        ← Custom player
+      </button>
+      <button type="button" id="media-exit-fs-native-btn" class="media-exit-native-yt-btn media-exit-fs-native-btn" title="Exit fullscreen" aria-label="Exit fullscreen">
+        ✕ Exit fullscreen
+      </button>
+    </div>
+
+    <!-- Fullscreen End-of-Page Floating Prompt (Light & Dark Mode themed) -->
+    <div id="media-fs-page-prompt" class="media-fs-page-prompt" style="display: none;" role="dialog" aria-label="Page completed">
+      <div class="media-fs-prompt-head">
+        <span id="media-fs-prompt-title" class="media-fs-prompt-title">Page 1 / 1 completed</span>
+        <button type="button" id="media-fs-prompt-close" class="media-fs-prompt-close" title="Dismiss" aria-label="Dismiss">✕</button>
+      </div>
+      <div class="media-fs-prompt-actions">
+        <button type="button" id="media-fs-prompt-known" class="media-fs-prompt-btn media-fs-prompt-btn-known" title="Mark rest as known, mark page as read, then go to next page">
+          <span class="media-fs-prompt-icon">&#x2714;</span>
+          <span id="media-fs-prompt-known-label">Mark rest as known &amp; Next</span>
+        </button>
+        <button type="button" id="media-fs-prompt-read" class="media-fs-prompt-btn media-fs-prompt-btn-read" title="Mark page as read, then go to next page">
+          <span class="media-fs-prompt-icon">&#8250;</span>
+          <span id="media-fs-prompt-read-label">Mark as read &amp; Next</span>
+        </button>
+      </div>
+      <button type="button" id="media-fs-prompt-hint" class="media-fs-prompt-hint">Configurable in ⚙</button>
+    </div>
+
+    <!-- Fullscreen Interactive Lute Subtitle Layer (only visible in Fullscreen when CC is On) -->
+    <div id="media-fs-subtitle-layer" class="media-fs-subtitle-layer is-hidden">
+      <div id="media-fs-subtitle-box" class="media-fs-subtitle-box"></div>
+    </div>
 
     <!-- Bottom Overlay Control Bar (always dark for video contrast) -->
     <div id="media-overlay-bar" class="media-overlay-bar">
@@ -30,8 +66,8 @@
       <div class="media-bar-row">
         <div class="media-bar-left">
           <button type="button" class="media-icon-btn" id="media-play-btn" title="Play / Pause" aria-label="Play or Pause"></button>
-          <button type="button" class="media-skip-btn" id="media-skip-back-btn" title="Rewind">-5s</button>
-          <button type="button" class="media-skip-btn" id="media-skip-fwd-btn" title="Forward">+5s</button>
+          <button type="button" class="media-icon-btn media-skip-btn" id="media-skip-back-btn" title="Rewind 5s" aria-label="Rewind 5s"></button>
+          <button type="button" class="media-icon-btn media-skip-btn" id="media-skip-fwd-btn" title="Forward 5s" aria-label="Forward 5s"></button>
           <div class="media-vol-wrap media-desktop-only">
             <button type="button" class="media-icon-btn" id="media-mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute"></button>
             <input type="range" id="media-vol-slider" class="media-vol-slider" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
@@ -50,7 +86,7 @@
     </div>
   </div>
 
-  <!-- Compact Horizontal Bar for Podcast Mode & Local Audio (Light / Dark themed) -->
+  <!-- High-Contrast Mini-Player Dock for Podcast Mode & Local Audio -->
   <div id="media-podcast-bar" class="media-podcast-bar" style="display: none;">
     <div class="media-podcast-top">
       <div class="media-scrubber-wrap media-scrubber-podcast" data-scrubber-role="podcast">
@@ -64,9 +100,9 @@
 
     <div class="media-podcast-controls">
       <div class="media-bar-left">
-        <button type="button" class="media-icon-btn" id="media-pod-play-btn" title="Play / Pause" aria-label="Play or Pause"></button>
-        <button type="button" class="media-skip-btn" id="media-pod-skip-back-btn" title="Rewind">-5s</button>
-        <button type="button" class="media-skip-btn" id="media-pod-skip-fwd-btn" title="Forward">+5s</button>
+        <button type="button" class="media-icon-btn media-pod-play-btn" id="media-pod-play-btn" title="Play / Pause" aria-label="Play or Pause"></button>
+        <button type="button" class="media-icon-btn media-skip-btn" id="media-pod-skip-back-btn" title="Rewind 5s" aria-label="Rewind 5s"></button>
+        <button type="button" class="media-icon-btn media-skip-btn" id="media-pod-skip-fwd-btn" title="Forward 5s" aria-label="Forward 5s"></button>
         <div class="media-vol-wrap media-desktop-only">
           <button type="button" class="media-icon-btn" id="media-pod-mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute"></button>
           <input type="range" id="media-pod-vol-slider" class="media-vol-slider" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
@@ -77,43 +113,96 @@
       <div class="media-bar-right">
         <button type="button" class="media-icon-btn media-loop-btn" id="media-pod-loop-btn" title="Loop cue: Off" aria-label="Loop cue"></button>
         <button type="button" class="media-icon-btn" id="media-pod-settings-btn" title="Player settings" aria-label="Player settings"></button>
+        <button type="button" class="media-icon-btn" id="media-pod-pos-btn" title="Move player to bottom" aria-label="Move player top or bottom"></button>
         <button type="button" class="media-show-video-btn" id="media-pod-show-btn" title="Show video" aria-label="Show video"></button>
       </div>
     </div>
   </div>
 
-  <!-- Quick Settings Popover (⚙) - Light & Dark Mode themed -->
+  <!-- Quick Settings Popover (⚙) - YouTube-style 2-View Video Player Menu -->
   <div id="media-settings-popover" class="media-settings-popover" style="display: none;" role="dialog" aria-label="Player settings">
-    <div class="media-pop-group">
-      <div class="media-pop-label">Speed</div>
-      <div class="media-pop-pills" id="media-pop-speed">
-        <button type="button" class="media-pop-pill" data-speed="0.5">0.5x</button>
-        <button type="button" class="media-pop-pill" data-speed="0.75">0.75x</button>
-        <button type="button" class="media-pop-pill" data-speed="1">1.0x</button>
-        <button type="button" class="media-pop-pill" data-speed="1.25">1.25x</button>
-        <button type="button" class="media-pop-pill" data-speed="1.5">1.5x</button>
-        <button type="button" class="media-pop-pill" data-speed="1.75">1.75x</button>
-        <button type="button" class="media-pop-pill" data-speed="2">2.0x</button>
+    <!-- Main View -->
+    <div id="media-pop-view-main" class="media-pop-view">
+      <div class="media-pop-row">
+        <label class="media-pop-row-label" for="media-pop-speed">Speed</label>
+        <select id="media-pop-speed" class="media-pop-select" autocomplete="off" aria-label="Playback speed">
+          <option value="0.5">0.5x</option>
+          <option value="0.75">0.75x</option>
+          <option value="1">1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="1.75">1.75x</option>
+          <option value="2">2.0x</option>
+        </select>
       </div>
-    </div>
 
-    <div class="media-pop-group">
-      <div class="media-pop-label">Skip</div>
-      <div class="media-pop-pills" id="media-pop-skip">
-        <button type="button" class="media-pop-pill" data-skip="3">3s</button>
-        <button type="button" class="media-pop-pill" data-skip="5">5s</button>
-        <button type="button" class="media-pop-pill" data-skip="10">10s</button>
+      <div class="media-pop-row">
+        <label class="media-pop-row-label" for="media-pop-skip">Skip</label>
+        <select id="media-pop-skip" class="media-pop-select" autocomplete="off" aria-label="Skip interval">
+          <option value="3">3s</option>
+          <option value="5">5s</option>
+          <option value="10">10s</option>
+        </select>
       </div>
+
+      <label class="media-pop-row media-pop-row-clickable" for="media-pop-autopause">
+        <span class="media-pop-row-label">Auto-pause per cue</span>
+        <input type="checkbox" id="media-pop-autopause" class="media-pop-toggle" autocomplete="off" />
+      </label>
+
+      <label class="media-pop-row media-pop-row-clickable" id="media-pop-native-yt-row" for="media-pop-native-yt" style="display: none;">
+        <span class="media-pop-row-label">Native YouTube</span>
+        <input type="checkbox" id="media-pop-native-yt" class="media-pop-toggle" autocomplete="off" />
+      </label>
+
+      <div class="media-pop-divider media-pop-fs-only" role="separator"></div>
+
+      <div class="media-pop-row media-pop-fs-only">
+        <label class="media-pop-row-label" for="media-pop-fs-page-mode">On page end</label>
+        <select id="media-pop-fs-page-mode" class="media-pop-select" autocomplete="off" aria-label="On page end behavior">
+          <option value="ask">Ask</option>
+          <option value="auto_read">Auto read</option>
+          <option value="auto_known">Auto known</option>
+          <option value="auto_next">Auto next</option>
+        </select>
+      </div>
+
+      <button type="button" id="media-pop-open-subtitles" class="media-pop-row media-pop-row-btn media-pop-fs-only" aria-label="Subtitle settings">
+        <span class="media-pop-row-label">Subtitles</span>
+        <span class="media-pop-nav-right">
+          <span id="media-pop-subtitles-summary" class="media-pop-summary">26px · 12%</span>
+          <span class="media-pop-chevron" aria-hidden="true">›</span>
+        </span>
+      </button>
     </div>
 
-    <div class="media-pop-toggle-row">
-      <label for="media-pop-autopause">Auto-pause per cue</label>
-      <input type="checkbox" id="media-pop-autopause" class="media-pop-switch" />
-    </div>
+    <!-- Sub-view: Subtitles -->
+    <div id="media-pop-view-subtitles" class="media-pop-view" style="display: none;">
+      <button type="button" id="media-pop-back-main" class="media-pop-subhead" aria-label="Back to settings">
+        <span class="media-pop-back-arrow" aria-hidden="true">‹</span>
+        <span>Subtitles</span>
+      </button>
 
-    <div class="media-pop-toggle-row" id="media-pop-native-yt-row" style="display: none;">
-      <label for="media-pop-native-yt">Native YouTube mode</label>
-      <input type="checkbox" id="media-pop-native-yt" class="media-pop-switch" />
+      <div class="media-pop-row media-pop-row-slider">
+        <label class="media-pop-row-label" for="media-pop-fs-size">Subtitle size</label>
+        <div class="media-pop-slider-ctrl">
+          <input type="range" id="media-pop-fs-size" class="media-pop-range" min="16" max="44" step="1" value="26" autocomplete="off" aria-label="Fullscreen subtitle size" />
+          <span id="media-pop-fs-size-val" class="media-pop-val">26px</span>
+        </div>
+      </div>
+
+      <div class="media-pop-row media-pop-row-slider">
+        <label class="media-pop-row-label" for="media-pop-fs-pos">Vertical position</label>
+        <div class="media-pop-slider-ctrl">
+          <input type="range" id="media-pop-fs-pos" class="media-pop-range" min="6" max="45" step="1" value="12" autocomplete="off" aria-label="Fullscreen subtitle vertical position" />
+          <span id="media-pop-fs-pos-val" class="media-pop-val">12%</span>
+        </div>
+      </div>
+
+      <label class="media-pop-row media-pop-row-clickable" for="media-pop-fs-hide-colors">
+        <span class="media-pop-row-label">Hide status colors</span>
+        <input type="checkbox" id="media-pop-fs-hide-colors" class="media-pop-toggle" autocomplete="off" />
+      </label>
     </div>
   </div>
 </div>

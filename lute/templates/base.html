@@ -96,8 +96,11 @@
   </script>
   <script type="text/javascript">
     (function() {
-      // Lock orientation strictly to portrait on mobile/PWA devices
+      // Lock orientation strictly to portrait on mobile/PWA devices (except video fullscreen)
       function lockPortraitOrientation() {
+        if (document.body && document.body.classList.contains('media-fullscreen-active')) {
+          return;
+        }
         try {
           if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
             window.screen.orientation.lock('portrait').catch(function() {
