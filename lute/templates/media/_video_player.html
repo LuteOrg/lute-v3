@@ -1,28 +1,119 @@
-<!-- Sidecar Media Sync Dock (only shown when book has media_sync.db entry) -->
+<!-- Sidecar Media Sync Unified Player (only shown when book has media_sync.db entry) -->
 <div id="media-sync-dock" class="media-sync-dock" style="display: none;">
-  <button type="button" id="media-pill-wake-zone" class="media-pill-wake-zone" title="Show video controls"><span class="media-wake-bar"></span></button>
-  <button type="button" id="media-toolbar-pill" class="media-toolbar-pill" title="Show video controls">
-    <span id="media-pill-time">00:00</span> ▾
-  </button>
-  <div class="media-sync-toolbar">
-    <div class="media-sync-meta">
-      <span id="media-sync-badge" class="media-sync-badge">Video</span>
-      <span id="media-sync-time" class="media-sync-time">00:00</span>
+  <!-- Video Visual Area (collapsed via audio-safe CSS in Podcast Mode) -->
+  <div id="media-player-viewport" class="media-player-viewport">
+    <div id="media-player-stage" class="media-player-stage">
+      <div id="media-yt-mount"></div>
     </div>
-    <div class="media-sync-actions">
-      <button type="button" id="media-loop-btn" class="media-ctrl-btn" title="Loop current sentence">Loop</button>
-      <button type="button" id="media-autoscroll-btn" class="media-ctrl-btn is-active" title="Auto-scroll to active line">Sync</button>
-      <select id="media-rate-select" class="media-rate-select" title="Playback speed">
-        <option value="0.75">0.75x</option>
-        <option value="0.9">0.9x</option>
-        <option value="1" selected>1.0x</option>
-        <option value="1.25">1.25x</option>
-      </select>
-      <button type="button" id="media-collapse-btn" class="media-ctrl-btn" title="Hide / Show video">Hide</button>
-      <button type="button" id="media-toolbar-close-btn" class="media-ctrl-btn" title="Hide controls">✕</button>
+
+    <!-- Transparent click/tap interceptor over YouTube iframe & local video -->
+    <div id="media-click-shield" class="media-click-shield" aria-hidden="true"></div>
+
+    <!-- Subtle transient center Play/Pause indicator -->
+    <div id="media-center-indicator" class="media-center-indicator" aria-hidden="true"></div>
+
+    <!-- Discrete corner pill to exit Native YouTube Mode -->
+    <button type="button" id="media-exit-native-yt-btn" class="media-exit-native-yt-btn" title="Return to custom player">
+      ← Custom player
+    </button>
+
+    <!-- Bottom Overlay Control Bar (always dark for video contrast) -->
+    <div id="media-overlay-bar" class="media-overlay-bar">
+      <div class="media-scrubber-wrap" data-scrubber-role="overlay">
+        <div class="media-scrubber-track">
+          <div class="media-scrubber-fill" id="media-overlay-fill"></div>
+          <div class="media-scrubber-thumb" id="media-overlay-thumb"></div>
+        </div>
+        <input type="range" id="media-overlay-scrubber" class="media-scrubber-input" min="0" max="100" step="0.1" value="0" aria-label="Seek video" />
+      </div>
+
+      <div class="media-bar-row">
+        <div class="media-bar-left">
+          <button type="button" class="media-icon-btn" id="media-play-btn" title="Play / Pause" aria-label="Play or Pause"></button>
+          <button type="button" class="media-skip-btn" id="media-skip-back-btn" title="Rewind">-5s</button>
+          <button type="button" class="media-skip-btn" id="media-skip-fwd-btn" title="Forward">+5s</button>
+          <div class="media-vol-wrap media-desktop-only">
+            <button type="button" class="media-icon-btn" id="media-mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute"></button>
+            <input type="range" id="media-vol-slider" class="media-vol-slider" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+          </div>
+          <span class="media-time-display" id="media-time-display">00:00 / 00:00</span>
+        </div>
+
+        <div class="media-bar-right">
+          <button type="button" class="media-icon-btn media-cc-btn" id="media-cc-btn" title="Toggle subtitles (CC)" aria-label="Subtitles">CC</button>
+          <button type="button" class="media-icon-btn media-loop-btn" id="media-loop-btn" title="Loop cue: Off" aria-label="Loop cue"></button>
+          <button type="button" class="media-icon-btn" id="media-podcast-btn" title="Podcast mode (hide video)" aria-label="Hide video"></button>
+          <button type="button" class="media-icon-btn" id="media-settings-btn" title="Player settings" aria-label="Player settings"></button>
+          <button type="button" class="media-icon-btn" id="media-fs-btn" title="Fullscreen" aria-label="Fullscreen"></button>
+        </div>
+      </div>
     </div>
   </div>
-  <div id="media-player-stage" class="media-player-stage">
-    <div id="media-yt-mount"></div>
+
+  <!-- Compact Horizontal Bar for Podcast Mode & Local Audio (Light / Dark themed) -->
+  <div id="media-podcast-bar" class="media-podcast-bar" style="display: none;">
+    <div class="media-podcast-top">
+      <div class="media-scrubber-wrap media-scrubber-podcast" data-scrubber-role="podcast">
+        <div class="media-scrubber-track">
+          <div class="media-scrubber-fill" id="media-podcast-fill"></div>
+          <div class="media-scrubber-thumb" id="media-podcast-thumb"></div>
+        </div>
+        <input type="range" id="media-podcast-scrubber" class="media-scrubber-input" min="0" max="100" step="0.1" value="0" aria-label="Seek audio" />
+      </div>
+    </div>
+
+    <div class="media-podcast-controls">
+      <div class="media-bar-left">
+        <button type="button" class="media-icon-btn" id="media-pod-play-btn" title="Play / Pause" aria-label="Play or Pause"></button>
+        <button type="button" class="media-skip-btn" id="media-pod-skip-back-btn" title="Rewind">-5s</button>
+        <button type="button" class="media-skip-btn" id="media-pod-skip-fwd-btn" title="Forward">+5s</button>
+        <div class="media-vol-wrap media-desktop-only">
+          <button type="button" class="media-icon-btn" id="media-pod-mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute"></button>
+          <input type="range" id="media-pod-vol-slider" class="media-vol-slider" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+        </div>
+        <span class="media-time-display" id="media-pod-time-display">00:00 / 00:00</span>
+      </div>
+
+      <div class="media-bar-right">
+        <button type="button" class="media-icon-btn media-loop-btn" id="media-pod-loop-btn" title="Loop cue: Off" aria-label="Loop cue"></button>
+        <button type="button" class="media-icon-btn" id="media-pod-settings-btn" title="Player settings" aria-label="Player settings"></button>
+        <button type="button" class="media-show-video-btn" id="media-pod-show-btn" title="Show video" aria-label="Show video"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Settings Popover (⚙) - Light & Dark Mode themed -->
+  <div id="media-settings-popover" class="media-settings-popover" style="display: none;" role="dialog" aria-label="Player settings">
+    <div class="media-pop-group">
+      <div class="media-pop-label">Speed</div>
+      <div class="media-pop-pills" id="media-pop-speed">
+        <button type="button" class="media-pop-pill" data-speed="0.5">0.5x</button>
+        <button type="button" class="media-pop-pill" data-speed="0.75">0.75x</button>
+        <button type="button" class="media-pop-pill" data-speed="1">1.0x</button>
+        <button type="button" class="media-pop-pill" data-speed="1.25">1.25x</button>
+        <button type="button" class="media-pop-pill" data-speed="1.5">1.5x</button>
+        <button type="button" class="media-pop-pill" data-speed="1.75">1.75x</button>
+        <button type="button" class="media-pop-pill" data-speed="2">2.0x</button>
+      </div>
+    </div>
+
+    <div class="media-pop-group">
+      <div class="media-pop-label">Skip</div>
+      <div class="media-pop-pills" id="media-pop-skip">
+        <button type="button" class="media-pop-pill" data-skip="3">3s</button>
+        <button type="button" class="media-pop-pill" data-skip="5">5s</button>
+        <button type="button" class="media-pop-pill" data-skip="10">10s</button>
+      </div>
+    </div>
+
+    <div class="media-pop-toggle-row">
+      <label for="media-pop-autopause">Auto-pause per cue</label>
+      <input type="checkbox" id="media-pop-autopause" class="media-pop-switch" />
+    </div>
+
+    <div class="media-pop-toggle-row" id="media-pop-native-yt-row" style="display: none;">
+      <label for="media-pop-native-yt">Native YouTube mode</label>
+      <input type="checkbox" id="media-pop-native-yt" class="media-pop-switch" />
+    </div>
   </div>
 </div>

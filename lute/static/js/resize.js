@@ -306,7 +306,9 @@ if (dictDragHandle) {
 // Desktop Desktop-Only Left/Right column resizing
 readPaneRight.addEventListener("mousedown", function(e){
   if (window.innerWidth <= 980) return;
-  if (e.offsetX < borderWidth) {
+  if (e.target && e.target.closest && e.target.closest("#media-sync-dock")) return;
+  const rect = readPaneRight.getBoundingClientRect();
+  if (e.clientX - rect.left < borderWidth) {
     setIFrameStatus("none");
     mouse_pos = e.x;
     document.addEventListener("mousemove", resizeCol);
