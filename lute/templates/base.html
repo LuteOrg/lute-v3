@@ -251,6 +251,24 @@
       $("#anki_export_index").css('display', 'none');
     }
 
+    // Highlight active section in the top navigation bar (used on mobile)
+    const path = (window.location.pathname || '/').toLowerCase();
+    let activeSelector = null;
+    if (path === '/' || path.startsWith('/book') || path.startsWith('/media')) {
+      activeSelector = '.menu-item-books';
+    } else if (path.startsWith('/term')) {
+      activeSelector = '.menu-item-terms';
+    } else if (path.startsWith('/settings') || path.startsWith('/language') || path.startsWith('/ankiexport')) {
+      activeSelector = '.menu-item-settings';
+    } else if (path.startsWith('/backup')) {
+      activeSelector = '.menu-item-backup';
+    } else if (path.startsWith('/version') || path.startsWith('/stats')) {
+      activeSelector = '.menu-item-about';
+    }
+    if (activeSelector) {
+      $(activeSelector).addClass('menu-item-active');
+    }
+
     // Mobile & touch toggle for top navbar dropdown menus
     $('.menu-item').on('click', function(e) {
       if ($(e.target).closest('ul.sub-menu a').length) {

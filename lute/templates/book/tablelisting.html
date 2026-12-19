@@ -164,6 +164,37 @@
     }
   }
 
+  let setup_mobile_header_language_filter = function() {
+    const dropdown = document.getElementById('defaultLanguageSelect');
+    const header = document.querySelector('.menu-bar .header');
+    const searchContainer = document.getElementById('header-search-container');
+    if (!dropdown || !header || !searchContainer || !dropdown.parentNode) {
+      return;
+    }
+
+    // Preserve the original DataTables position when switching between mobile and desktop.
+    const anchor = document.createComment('defaultLanguageSelect-anchor');
+    dropdown.parentNode.insertBefore(anchor, dropdown);
+
+    const mq = window.matchMedia('(max-width: 768px)');
+    const syncPosition = function() {
+      if (mq.matches) {
+        if (dropdown.parentNode !== header) {
+          header.insertBefore(dropdown, searchContainer);
+        }
+      } else if (anchor.parentNode && dropdown.parentNode === header) {
+        anchor.parentNode.insertBefore(dropdown, anchor.nextSibling);
+      }
+    };
+
+    syncPosition();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', syncPosition);
+    } else if (typeof mq.addListener === 'function') {
+      mq.addListener(syncPosition);
+    }
+  };
+
   $(document).ready(function () {
     const current_language_id = {{ current_language_id }};
     // Language filter is set up first, because its value
@@ -172,6 +203,7 @@
     setup_book_datatable("{{ initial_search or '' }}");
 
     move_datatables_controls_to_config_widget();
+    setup_mobile_header_language_filter();
 
     $("#datatables_config_toggle").click(function() {
       $("#datatables_config_items").toggle();
