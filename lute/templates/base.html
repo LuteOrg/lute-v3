@@ -45,6 +45,11 @@
   <link rel="stylesheet" type="text/css" href="/theme/current">
   <link rel="stylesheet" type="text/css" href="/theme/custom_styles">
 
+  {% set is_reader_view = request.blueprint == 'read' or request.path.startswith('/read/') %}
+  {% if not is_reader_view %}
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/app_ui_overhaul.css') }}" />
+  {% endif %}
+
   {% block preloadassets %}{% endblock %}
 
   <script type="text/javascript" src="{{ url_for('static', filename='vendor/jquery/jquery.js') }}" charset="utf-8"></script>
@@ -122,7 +127,7 @@
     })();
   </script>
 </head>
-<body>
+<body{% if not is_reader_view %} class="lute-app-ui"{% endif %}>
 
 <div class="container">
   {% if config.ENV == 'dev' %}

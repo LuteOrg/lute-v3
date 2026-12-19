@@ -1,0 +1,1544 @@
+/* ==========================================================================
+   Lute App UI Overhaul — Sprint 1: Mobile Forms (Pattern 1)
+   Firewall: Loaded ONLY on non-/read/ pages extending base.html,
+   strictly scoped to `body.lute-app-ui` and `@media screen and (max-width: 768px)`.
+   Zero impact on desktop (> 768px), /read/..., term iframes, or lookup.html.
+   ========================================================================== */
+
+@media screen and (max-width: 768px) {
+
+  /* ------------------------------------------------------------------------
+     1. Base container safety, headings, helper notes & validation errors
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui .container {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body.lute-app-ui h1#luteTitle {
+    color: var(--text-bright);
+    letter-spacing: -0.01em;
+  }
+
+  body.lute-app-ui .container > h2,
+  body.lute-app-ui form h2,
+  body.lute-app-ui table.settingstable h2 {
+    margin: 0 0 8px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: 0.01em;
+  }
+
+  /* Helper paragraphs / inline-width notes on form pages */
+  body.lute-app-ui .container > p:has(+ form),
+  body.lute-app-ui .container > p:has(+ br + form),
+  body.lute-app-ui form > p {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    margin: 8px 0 12px 0 !important;
+    padding: 0 2px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  body.lute-app-ui .container > p a,
+  body.lute-app-ui form > p a {
+    color: var(--primary);
+  }
+
+  body.lute-app-ui .formfieldcomment,
+  body.lute-app-ui table#book td i {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  /* Help blockquote in Settings (custom_styles_help) */
+  body.lute-app-ui #custom_styles_help {
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 8px 0 0 0 !important;
+    padding: 10px 12px;
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    background: var(--surface-elevated);
+    color: var(--text-main);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* WTForms validation errors & flash notices */
+  body.lute-app-ui .flash-notice,
+  body.lute-app-ui .flash-notice-narrow,
+  body.lute-app-ui .errors {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 0 12px 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--danger-border) !important;
+    background: var(--danger-soft) !important;
+    color: var(--danger) !important;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  body.lute-app-ui .flash-notice p,
+  body.lute-app-ui .flash-notice-narrow p,
+  body.lute-app-ui .errors li {
+    margin: 0 0 4px 0;
+    color: var(--danger);
+  }
+
+  body.lute-app-ui .flash-notice ul,
+  body.lute-app-ui .flash-notice-narrow ul {
+    margin: 4px 0 0 18px;
+    padding: 0;
+  }
+
+  /* Remove awkward spacer <br> before forms on import_webpage / termimport */
+  body.lute-app-ui .container > p + br {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Card containers for all Pattern 1 forms
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui form:has(> table#book),
+  body.lute-app-ui form:has(> table#termimport),
+  body.lute-app-ui form:has(> table#termtag),
+  body.lute-app-ui form:has(> table#language),
+  body.lute-app-ui form:has(> table.settingstable),
+  body.lute-app-ui form:has(> table#ankiexport),
+  body.lute-app-ui form:has(> table#shortcutstable),
+  body.lute-app-ui form[action="/book/new"],
+  body.lute-app-ui #term-form-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 8px 0 14px 0;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Two-column table forms stacked vertically
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui table#book,
+  body.lute-app-ui table#termimport,
+  body.lute-app-ui table#termtag,
+  body.lute-app-ui table#language,
+  body.lute-app-ui table.settingstable,
+  body.lute-app-ui table#ankiexport {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui table#book tbody,
+  body.lute-app-ui table#termimport tbody,
+  body.lute-app-ui table#termtag tbody,
+  body.lute-app-ui table#language tbody,
+  body.lute-app-ui table.settingstable tbody,
+  body.lute-app-ui table#ankiexport tbody {
+    display: block;
+    width: 100%;
+  }
+
+  body.lute-app-ui table#book tr,
+  body.lute-app-ui table#termimport tr,
+  body.lute-app-ui table#termtag tr,
+  body.lute-app-ui table#language tr,
+  body.lute-app-ui table.settingstable tr,
+  body.lute-app-ui table#ankiexport tr {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    margin: 0 0 14px 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  /* Preserve hidden rows controlled by inline style (e.g., #languageSel, media-row-local) */
+  body.lute-app-ui table#book tr[style*="display:none"],
+  body.lute-app-ui table#book tr[style*="display: none"],
+  body.lute-app-ui table#language tr[style*="display:none"],
+  body.lute-app-ui table#language tr[style*="display: none"] {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#book td,
+  body.lute-app-ui table#termimport td,
+  body.lute-app-ui table#termtag td,
+  body.lute-app-ui table#language td,
+  body.lute-app-ui table.settingstable td,
+  body.lute-app-ui table#ankiexport td {
+    display: block;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    text-align: left !important;
+    vertical-align: top;
+    border: none;
+  }
+
+  /* Labels (first column) */
+  body.lute-app-ui table#book td:first-child,
+  body.lute-app-ui table#termimport td:first-child,
+  body.lute-app-ui table#termtag td:first-child,
+  body.lute-app-ui table#language td:first-child,
+  body.lute-app-ui table.settingstable td:first-child,
+  body.lute-app-ui table#ankiexport td:first-child,
+  body.lute-app-ui form[action="/book/new"] label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+
+  body.lute-app-ui table#book td:first-child label,
+  body.lute-app-ui table#termimport td:first-child label,
+  body.lute-app-ui table#termtag td:first-child label,
+  body.lute-app-ui table#language td:first-child label,
+  body.lute-app-ui table.settingstable td:first-child label,
+  body.lute-app-ui table#ankiexport td:first-child label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  /* Settings section header rows (single td containing h2) */
+  body.lute-app-ui table.settingstable tr:has(h2) {
+    margin: 18px 0 10px 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  body.lute-app-ui table.settingstable tr:first-child:has(h2) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  body.lute-app-ui table.settingstable tr:has(h2) td {
+    padding-bottom: 2px !important;
+  }
+
+  /* Checkbox / Radio rows stay horizontal & aligned cleanly */
+  body.lute-app-ui table#book tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child),
+  body.lute-app-ui table#termimport tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child),
+  body.lute-app-ui table#termtag tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child),
+  body.lute-app-ui table#language tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child),
+  body.lute-app-ui table.settingstable tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child),
+  body.lute-app-ui table#ankiexport tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child),
+  body.lute-app-ui table.settingstable tr:has(> td:nth-child(2) > input[type="radio"]) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    margin-bottom: 8px;
+  }
+
+  body.lute-app-ui table#book tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:first-child,
+  body.lute-app-ui table#termimport tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:first-child,
+  body.lute-app-ui table#termtag tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:first-child,
+  body.lute-app-ui table#language tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:first-child,
+  body.lute-app-ui table.settingstable tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:first-child,
+  body.lute-app-ui table#ankiexport tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:first-child {
+    flex: 1 1 auto;
+    width: auto !important;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+
+  body.lute-app-ui table#book tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:nth-child(2),
+  body.lute-app-ui table#termimport tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:nth-child(2),
+  body.lute-app-ui table#termtag tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:nth-child(2),
+  body.lute-app-ui table#language tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:nth-child(2),
+  body.lute-app-ui table.settingstable tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:nth-child(2),
+  body.lute-app-ui table#ankiexport tr:has(> td:nth-child(2) > input[type="checkbox"]:only-child) > td:nth-child(2) {
+    flex: 0 0 auto;
+    width: auto !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Touch-friendly form controls (inputs, selects, textareas, Tagify)
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui form:has(> table#book) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form:has(> table#termimport) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form:has(> table#termtag) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form:has(> table#language) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form:has(> table.settingstable) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form:has(> table#ankiexport) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form[action="/book/new"] input[type="text"],
+  body.lute-app-ui #term-form-container input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  body.lute-app-ui form:has(> table#book) select,
+  body.lute-app-ui form:has(> table#termimport) select,
+  body.lute-app-ui form:has(> table#termtag) select,
+  body.lute-app-ui form:has(> table#language) select,
+  body.lute-app-ui form:has(> table.settingstable) select,
+  body.lute-app-ui form:has(> table#ankiexport) select,
+  body.lute-app-ui #term-form-container select,
+  body.lute-app-ui form:has(> table#book) textarea,
+  body.lute-app-ui form:has(> table#termimport) textarea,
+  body.lute-app-ui form:has(> table#termtag) textarea,
+  body.lute-app-ui form:has(> table#language) textarea,
+  body.lute-app-ui form:has(> table.settingstable) textarea,
+  body.lute-app-ui form:has(> table#ankiexport) textarea,
+  body.lute-app-ui #term-form-container textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 40px;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 15px !important;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  body.lute-app-ui form:has(> table#book) input:focus,
+  body.lute-app-ui form:has(> table#termimport) input:focus,
+  body.lute-app-ui form:has(> table#termtag) input:focus,
+  body.lute-app-ui form:has(> table#language) input:focus,
+  body.lute-app-ui form:has(> table.settingstable) input:focus,
+  body.lute-app-ui form:has(> table#ankiexport) input:focus,
+  body.lute-app-ui form[action="/book/new"] input[type="text"]:focus,
+  body.lute-app-ui #term-form-container input:focus,
+  body.lute-app-ui form:has(> table#book) select:focus,
+  body.lute-app-ui form:has(> table#language) select:focus,
+  body.lute-app-ui form:has(> table.settingstable) select:focus,
+  body.lute-app-ui form:has(> table#ankiexport) select:focus,
+  body.lute-app-ui #term-form-container select:focus,
+  body.lute-app-ui form:has(> table#book) textarea:focus,
+  body.lute-app-ui form:has(> table#termtag) textarea:focus,
+  body.lute-app-ui form:has(> table.settingstable) textarea:focus,
+  body.lute-app-ui form:has(> table#ankiexport) textarea:focus,
+  body.lute-app-ui #term-form-container textarea:focus {
+    outline: none !important;
+    border-color: var(--primary) !important;
+  }
+
+  /* Textareas */
+  body.lute-app-ui form:has(> table#book) textarea,
+  body.lute-app-ui form:has(> table#termtag) textarea,
+  body.lute-app-ui form:has(> table.settingstable) textarea,
+  body.lute-app-ui form:has(> table#ankiexport) textarea,
+  body.lute-app-ui #term-form-container textarea {
+    min-height: 110px !important;
+    resize: vertical;
+  }
+
+  /* Tagify wrapper & inner editable input */
+  body.lute-app-ui .tagify {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 40px !important;
+    padding: 5px 8px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 15px !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  body.lute-app-ui .tagify.tagify--focus {
+    border-color: var(--primary) !important;
+  }
+
+  body.lute-app-ui .tagify__input {
+    margin: 0 !important;
+    padding: 4px !important;
+    font-size: 15px !important;
+    color: var(--text-bright) !important;
+    min-width: 80px;
+  }
+
+  /* Checkboxes & radios — keep compact, touch-friendly, never stretched */
+  body.lute-app-ui form input[type="checkbox"],
+  body.lute-app-ui form input[type="radio"] {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    max-width: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* File inputs */
+  body.lute-app-ui form input[type="file"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 40px;
+    padding: 6px 8px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-main) !important;
+    font-size: 13px !important;
+    overflow: hidden;
+  }
+
+  body.lute-app-ui form input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--text-bright);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  body.lute-app-ui form input[type="file"]::file-selector-button:active {
+    background-color: var(--surface-elevated);
+  }
+
+  /* Existing audio file badge in Edit Book */
+  body.lute-app-ui #current_file_div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 0 0 0 !important;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    font-size: 12.5px;
+    color: var(--text-main);
+    word-break: break-all;
+  }
+
+  body.lute-app-ui #current_file_div img {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0 !important;
+    cursor: pointer;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Action buttons & hierarchy (Primary / Secondary / Destructive)
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui form button,
+  body.lute-app-ui form input[type="submit"],
+  body.lute-app-ui form input[type="button"],
+  body.lute-app-ui .container > button {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 8px 16px !important;
+    border-radius: 6px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.2;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    vertical-align: middle;
+  }
+
+  /* Primary submit buttons */
+  body.lute-app-ui form button.btn-primary,
+  body.lute-app-ui form button[type="submit"]:not(#delete):not(#btnDelete),
+  body.lute-app-ui form#edit-lang #submit,
+  body.lute-app-ui form:has(> table#termimport) #btnSubmit,
+  body.lute-app-ui form input[type="submit"] {
+    border-color: var(--primary) !important;
+    background-color: var(--primary) !important;
+    color: #ffffff !important;
+  }
+
+  body.lute-app-ui form button.btn-primary:active,
+  body.lute-app-ui form button[type="submit"]:not(#delete):not(#btnDelete):active,
+  body.lute-app-ui form input[type="submit"]:active {
+    background-color: var(--primary-hover) !important;
+    border-color: var(--primary-hover) !important;
+  }
+
+  /* Destructive buttons (Delete term, Delete anki spec, Delete language) */
+  body.lute-app-ui #delete,
+  body.lute-app-ui #btnDelete,
+  body.lute-app-ui form#delete-lang button[type="submit"] {
+    border-color: var(--danger-border) !important;
+    background-color: var(--danger-soft) !important;
+    color: var(--danger) !important;
+  }
+
+  /* Spacing between adjacent buttons */
+  body.lute-app-ui form > button,
+  body.lute-app-ui form > input[type="submit"],
+  body.lute-app-ui .container > button {
+    margin: 6px 8px 6px 0 !important;
+  }
+
+  body.lute-app-ui form#delete-lang {
+    display: inline-block;
+    margin: 0 8px 6px 0;
+  }
+
+  /* Media import source switch (YouTube / Local file) */
+  body.lute-app-ui #media-import-form .media-source-switch {
+    display: flex;
+    width: 100%;
+    gap: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  body.lute-app-ui #media-import-form .media-tab-btn {
+    flex: 1 1 50%;
+    margin: 0 !important;
+    min-height: 40px;
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-muted) !important;
+    font-weight: 600 !important;
+  }
+
+  body.lute-app-ui #media-import-form .media-tab-btn.is-active {
+    background-color: var(--primary) !important;
+    color: #ffffff !important;
+  }
+
+  body.lute-app-ui #media-import-form div[style*="display: flex"] {
+    gap: 8px !important;
+    margin-top: 12px !important;
+  }
+
+  body.lute-app-ui #media-import-form div[style*="display: flex"] > button {
+    flex: 1 1 0;
+    margin: 0 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Book import webpage (non-table form)
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui form[action="/book/new"] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  body.lute-app-ui form[action="/book/new"] br {
+    display: none;
+  }
+
+  body.lute-app-ui form[action="/book/new"] #import {
+    width: 100%;
+    margin: 4px 0 0 0 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Language dictionaries list & Anki field mapping rows
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui #dictionary_entities {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  body.lute-app-ui #dictionary_entities .dict_entry {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-color);
+  }
+
+  body.lute-app-ui #dictionary_entities .dict_entry .drag-handle {
+    font-size: 16px;
+    color: var(--text-muted);
+    padding: 4px 2px;
+    cursor: grab;
+  }
+
+  body.lute-app-ui #dictionary_entities .dict_entry select.dict-usefor,
+  body.lute-app-ui #dictionary_entities .dict_entry select.dict-type {
+    flex: 1 1 calc(50% - 24px);
+    min-width: 120px;
+    width: auto !important;
+  }
+
+  body.lute-app-ui #dictionary_entities .dict_entry input.dict-uri {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui #dictionary_entities .dict_entry .test-dict-entity,
+  body.lute-app-ui #dictionary_entities .dict_entry .remove-dict-entity {
+    margin-left: 4px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  body.lute-app-ui #add-dict-entity,
+  body.lute-app-ui #add_mapping_row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px dashed var(--border);
+    background: var(--surface-elevated);
+    cursor: pointer;
+  }
+
+  body.lute-app-ui #mappingContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  body.lute-app-ui #mappingContainer > div,
+  body.lute-app-ui #mappingContainer tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    align-items: center;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Term form page (term/form.html & term/_form.html outside /read/)
+     ------------------------------------------------------------------------ */
+  /* Counteract leaked `.mobile-term-form` iframe rules from Mantine_Dark.css */
+  body.lute-app-ui:has(#term-form-container) {
+    background-color: var(--bg-color) !important;
+  }
+
+  body.lute-app-ui #term-form-container {
+    margin: 8px 0 14px 0 !important;
+    padding: 14px 16px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  body.lute-app-ui #term_form_left,
+  body.lute-app-ui #term_form_right {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+    padding: 0 !important;
+    margin: 0 0 14px 0 !important;
+  }
+
+  /* Hide dictionary card while no dictionary frame is active */
+  body.lute-app-ui #term_form_right:not(:has(.dictframe.dict-active)),
+  body.lute-app-ui #term_form_right .dictcontainer:not(:has(.dictframe.dict-active)) {
+    display: none !important;
+  }
+
+  body.lute-app-ui #term_form_right .dictcontainer {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 10px !important;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface) !important;
+    box-shadow: var(--shadow-sm);
+  }
+
+  body.lute-app-ui #term_form_right #dictframes {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body.lute-app-ui #term_form_right #dictframes:has(.dictframe.dict-active) {
+    min-height: 420px !important;
+  }
+
+  body.lute-app-ui #term_form_right .dictframe.dict-active {
+    min-height: 420px !important;
+  }
+
+  /* Polished secondary Back to list link aligned with card edge */
+  body.lute-app-ui #term_form_left > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-main);
+    text-decoration: none;
+    margin: 0 0 12px 0;
+  }
+
+  body.lute-app-ui #term_form_left > a::before {
+    content: "←";
+    margin-right: 6px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  body.lute-app-ui #term_form_left > a:active {
+    background: var(--surface-elevated);
+    color: var(--text-bright);
+  }
+
+  body.lute-app-ui #term-form #term {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  /* Explicit Flexbox order: Language -> Text -> Parents -> Romanization ->
+     Translation -> Status -> Tags -> Save/Delete buttons at bottom */
+  body.lute-app-ui #term-form #term > #languageSel {
+    order: 0 !important;
+  }
+
+  body.lute-app-ui #term-form #term > div:has(#text) {
+    order: 1 !important;
+  }
+
+  body.lute-app-ui #term-form #term > div:has(#parentslist) {
+    order: 2 !important;
+  }
+
+  body.lute-app-ui #term-form #term > div:has(#romanization) {
+    order: 3 !important;
+  }
+
+  body.lute-app-ui #term-form #term > #translation-container {
+    order: 4 !important;
+  }
+
+  body.lute-app-ui #term-form #term > #status-container {
+    order: 5 !important;
+  }
+
+  body.lute-app-ui #term-form #term > div:has(#termtagslist) {
+    order: 6 !important;
+  }
+
+  body.lute-app-ui #term-form #term > #term-button-container {
+    order: 7 !important;
+  }
+
+  /* Unified placeholder contrast across inputs, textarea & Tagify (Dark/Light) */
+  body.lute-app-ui #term-form #text::placeholder,
+  body.lute-app-ui #term-form #romanization::placeholder,
+  body.lute-app-ui #term-form #translation::placeholder,
+  body.lute-app-ui #term-form .tagify__input::before,
+  body.lute-app-ui #term-form .tagify__input:empty::before {
+    color: var(--text-muted) !important;
+    opacity: 0.85 !important;
+  }
+
+  body.lute-app-ui #term-form #languageSel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  body.lute-app-ui #term-form #languageSel[style*="display:none"],
+  body.lute-app-ui #term-form #languageSel[style*="display: none"] {
+    display: none !important;
+  }
+
+  body.lute-app-ui #term-form #languageSel select {
+    flex: 1 1 auto;
+  }
+
+  /* Dictionary load button (book-open icon): crisp contrast in Dark & Light */
+  body.lute-app-ui #term-form #load-dicts-btn,
+  body.lute-app-ui #term-form #load-dicts-btn:hover {
+    position: relative !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    background-image: none !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 6px !important;
+    font-size: 0 !important;
+    filter: none !important;
+    outline: none !important;
+  }
+
+  body.lute-app-ui #term-form #load-dicts-btn::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: 20px !important;
+    height: 20px !important;
+    background-color: var(--text-bright) !important;
+    -webkit-mask-image: url("../icn/book-open-text.svg") !important;
+    mask-image: url("../icn/book-open-text.svg") !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-repeat: no-repeat !important;
+    -webkit-mask-position: center !important;
+    mask-position: center !important;
+    -webkit-mask-size: contain !important;
+    mask-size: contain !important;
+    pointer-events: none;
+    filter: none !important;
+  }
+
+  body.lute-app-ui #term-form #load-dicts-btn:focus,
+  body.lute-app-ui #term-form #load-dicts-btn:focus-visible,
+  body.lute-app-ui #term-form #load-dicts-btn:active,
+  body.lute-app-ui #term-form #load-dicts-btn.is-active,
+  body.lute-app-ui #term-form #load-dicts-btn.active {
+    background-color: var(--primary-soft) !important;
+    border-color: var(--primary-border) !important;
+    filter: none !important;
+    outline: none !important;
+  }
+
+  body.lute-app-ui #term-form #load-dicts-btn:focus::after,
+  body.lute-app-ui #term-form #load-dicts-btn:focus-visible::after,
+  body.lute-app-ui #term-form #load-dicts-btn:active::after,
+  body.lute-app-ui #term-form #load-dicts-btn.is-active::after,
+  body.lute-app-ui #term-form #load-dicts-btn.active::after {
+    background-color: var(--primary) !important;
+    filter: none !important;
+  }
+
+  @media (hover: hover) {
+    body.lute-app-ui #term-form #load-dicts-btn:hover {
+      background-color: var(--primary-soft) !important;
+      border-color: var(--primary-border) !important;
+      filter: none !important;
+    }
+
+    body.lute-app-ui #term-form #load-dicts-btn:hover::after {
+      background-color: var(--primary) !important;
+      filter: none !important;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     8a. Segmented status pills: [1|2|3|4|5]  [✓|⊘]
+         Deterministic fixed compact square-ish dimensions (38px x 36px),
+         matching the floating mobile reading card in Dark & Light modes.
+         High specificity beats `.mobile-term-form #term > #status-container`
+         and `#term #status` in Mantine_Dark.css identically on /term/new,
+         /term/edit/<id>, and #bulkEditDiv.
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui #term > #status-container,
+  body.lute-app-ui #bulkEditDiv #status-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui #term #status,
+  body.lute-app-ui #bulkEditDiv #status {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 4px 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Fixed compact uniform item width: 5*38 - 4 + 8 + 2*38 - 1 = 269px (fits cleanly in 360px) */
+  body.lute-app-ui #term #status > li,
+  body.lute-app-ui #bulkEditDiv #status > li {
+    position: relative !important;
+    display: flex !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 36px !important;
+    margin: 0 0 0 -1px !important;
+    padding: 0 !important;
+    list-style: none !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui #term #status > li:first-child,
+  body.lute-app-ui #bulkEditDiv #status > li:first-child {
+    margin-left: 0 !important;
+  }
+
+  body.lute-app-ui #term #status > li:nth-child(6),
+  body.lute-app-ui #bulkEditDiv #status > li:nth-child(6) {
+    margin-left: 8px !important;
+  }
+
+  body.lute-app-ui #term #status > li:nth-child(7),
+  body.lute-app-ui #bulkEditDiv #status > li:nth-child(7) {
+    margin-left: -1px !important;
+  }
+
+  body.lute-app-ui #term #status input[type="radio"],
+  body.lute-app-ui #bulkEditDiv #status input[type="radio"] {
+    position: absolute !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+
+  body.lute-app-ui #term #status > li > label,
+  body.lute-app-ui #bulkEditDiv #status > li > label {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    cursor: pointer;
+    z-index: 0 !important;
+  }
+
+  html[data-color-scheme="light"] body.lute-app-ui #term #status > li > label,
+  html[data-color-scheme="light"] body.lute-app-ui #bulkEditDiv #status > li > label {
+    background-color: var(--surface) !important;
+    font-weight: 600 !important;
+  }
+
+  /* Outer rounded corners only: [1|2|3|4|5] and [✓|⊘] */
+  body.lute-app-ui #term #status > li:first-child > label[for="status-0"],
+  body.lute-app-ui #bulkEditDiv #status > li:first-child > label[for="status-0"] {
+    border-radius: 6px 0 0 6px !important;
+  }
+
+  body.lute-app-ui #term #status > li:nth-child(5) > label[for="status-4"],
+  body.lute-app-ui #bulkEditDiv #status > li:nth-child(5) > label[for="status-4"] {
+    border-radius: 0 6px 6px 0 !important;
+  }
+
+  body.lute-app-ui #term #status > li:nth-child(6) > label[for="status-5"],
+  body.lute-app-ui #bulkEditDiv #status > li:nth-child(6) > label[for="status-5"] {
+    border-radius: 6px 0 0 6px !important;
+    z-index: 1 !important;
+  }
+
+  body.lute-app-ui #term #status > li:nth-child(7) > label[for="status-6"],
+  body.lute-app-ui #bulkEditDiv #status > li:nth-child(7) > label[for="status-6"] {
+    border-radius: 0 6px 6px 0 !important;
+  }
+
+  /* Unchecked 1–5 borders & high-contrast text (matches floating reading card) */
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-0"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-0"] {
+    border: 1px solid var(--status-1-color) !important;
+    color: var(--status-1-color) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-1"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-1"] {
+    border: 1px solid var(--status-2-color) !important;
+    color: var(--status-2-color) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-2"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-2"] {
+    border: 1px solid var(--status-3-color) !important;
+    color: var(--status-3-color) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-3"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-3"] {
+    border: 1px solid var(--status-4-color) !important;
+    color: var(--status-4-color) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-4"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-4"] {
+    border: 1px solid var(--status-5-color) !important;
+    color: var(--status-5-color) !important;
+  }
+
+  /* Checked 1–5: elevated z-index: 2, soft status tint + crisp full 4-side border */
+  body.lute-app-ui #term #status #status-0:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-0:checked + label {
+    background-color: var(--status-1-bg) !important;
+    border: 1px solid var(--status-1-color) !important;
+    box-shadow: inset 0 0 0 1px var(--status-1-color) !important;
+    color: var(--text-bright) !important;
+    font-weight: 700 !important;
+    z-index: 2 !important;
+  }
+
+  body.lute-app-ui #term #status #status-1:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-1:checked + label {
+    background-color: var(--status-2-bg) !important;
+    border: 1px solid var(--status-2-color) !important;
+    box-shadow: inset 0 0 0 1px var(--status-2-color) !important;
+    color: var(--text-bright) !important;
+    font-weight: 700 !important;
+    z-index: 2 !important;
+  }
+
+  body.lute-app-ui #term #status #status-2:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-2:checked + label {
+    background-color: var(--status-3-bg) !important;
+    border: 1px solid var(--status-3-color) !important;
+    box-shadow: inset 0 0 0 1px var(--status-3-color) !important;
+    color: var(--text-bright) !important;
+    font-weight: 700 !important;
+    z-index: 2 !important;
+  }
+
+  body.lute-app-ui #term #status #status-3:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-3:checked + label {
+    background-color: var(--status-4-bg) !important;
+    border: 1px solid var(--status-4-color) !important;
+    box-shadow: inset 0 0 0 1px var(--status-4-color) !important;
+    color: var(--text-bright) !important;
+    font-weight: 700 !important;
+    z-index: 2 !important;
+  }
+
+  body.lute-app-ui #term #status #status-4:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-4:checked + label {
+    background-color: var(--status-5-bg) !important;
+    border: 1px solid var(--status-5-color) !important;
+    box-shadow: inset 0 0 0 1px var(--status-5-color) !important;
+    color: var(--text-bright) !important;
+    font-weight: 700 !important;
+    z-index: 2 !important;
+  }
+
+  /* Well Known (status-5 / ✓) and Ignored (status-6 / ⊘):
+     hide raw Wkn/Ign text completely and center crisp SVG mask icons */
+  body.lute-app-ui #term #status > li > label[for="status-5"],
+  body.lute-app-ui #term #status > li > label[for="status-6"],
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-5"],
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-6"] {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    text-indent: 0 !important;
+    color: transparent !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.lute-app-ui #term #status > li > label[for="status-5"]::before,
+  body.lute-app-ui #term #status > li > label[for="status-6"]::before,
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-5"]::before,
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-6"]::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  body.lute-app-ui #term #status > li > label[for="status-5"]::after,
+  body.lute-app-ui #term #status > li > label[for="status-6"]::after,
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-5"]::after,
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-6"]::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    margin: auto !important;
+    display: block !important;
+    width: 15px !important;
+    height: 15px !important;
+    transform: none !important;
+    background-image: none !important;
+    filter: none !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-repeat: no-repeat !important;
+    -webkit-mask-position: center !important;
+    mask-position: center !important;
+    -webkit-mask-size: contain !important;
+    mask-size: contain !important;
+    pointer-events: none;
+  }
+
+  body.lute-app-ui #term #status > li > label[for="status-5"]::after,
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-5"]::after {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E") !important;
+  }
+
+  body.lute-app-ui #term #status > li > label[for="status-6"]::after,
+  body.lute-app-ui #bulkEditDiv #status > li > label[for="status-6"]::after {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m5.64 5.64 12.72 12.72'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m5.64 5.64 12.72 12.72'/%3E%3C/svg%3E") !important;
+  }
+
+  /* ✓ (Well Known) unchecked / checked */
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-5"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-5"] {
+    border: 1px solid var(--status-99-color) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-5"]::after,
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-5"]::after {
+    background-color: var(--status-99-color) !important;
+  }
+
+  body.lute-app-ui #term #status #status-5:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-5:checked + label {
+    background-color: var(--status-5-bg) !important;
+    border: 1px solid var(--status-99-color) !important;
+    box-shadow: inset 0 0 0 1px var(--status-99-color) !important;
+    z-index: 2 !important;
+  }
+
+  body.lute-app-ui #term #status #status-5:checked + label::after,
+  body.lute-app-ui #bulkEditDiv #status #status-5:checked + label::after {
+    background-color: var(--text-bright) !important;
+  }
+
+  /* ⊘ (Ignored) unchecked / checked */
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-6"],
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-6"] {
+    border: 1px solid var(--border-strong) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:checked) + label[for="status-6"]::after,
+  body.lute-app-ui #bulkEditDiv #status input:not(:checked) + label[for="status-6"]::after {
+    background-color: var(--text-main) !important;
+  }
+
+  body.lute-app-ui #term #status #status-6:checked + label,
+  body.lute-app-ui #bulkEditDiv #status #status-6:checked + label {
+    background-color: var(--danger-soft) !important;
+    border: 1px solid var(--danger) !important;
+    box-shadow: inset 0 0 0 1px var(--danger) !important;
+    z-index: 2 !important;
+  }
+
+  body.lute-app-ui #term #status #status-6:checked + label::after,
+  body.lute-app-ui #bulkEditDiv #status #status-6:checked + label::after {
+    background-color: var(--text-bright) !important;
+  }
+
+  html[data-color-scheme="light"] body.lute-app-ui #term #status #status-6:checked + label::after,
+  html[data-color-scheme="light"] body.lute-app-ui #bulkEditDiv #status #status-6:checked + label::after {
+    background-color: var(--danger) !important;
+  }
+
+  body.lute-app-ui #term #status input:not(:disabled) + label,
+  body.lute-app-ui #bulkEditDiv #status input:not(:disabled) + label {
+    opacity: 1 !important;
+    filter: none !important;
+    cursor: pointer !important;
+  }
+
+  body.lute-app-ui #term #status input:disabled + label,
+  body.lute-app-ui #bulkEditDiv #status input:disabled + label {
+    opacity: 0.65 !important;
+    cursor: not-allowed !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     8b. Bulk Edit card & Actions dropdown (Dark & Light unified)
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui #bulkEditDiv {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 0 14px 0 !important;
+    padding: 16px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  body.lute-app-ui #term-bulk-form-fields {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui #term-bulk-form-fields > div:empty,
+  body.lute-app-ui #term-bulk-form-fields > div:has(> input[type="hidden"]:only-child) {
+    display: none !important;
+  }
+
+  body.lute-app-ui #term-bulk-form-fields > div:has(> input[type="checkbox"]) {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui #term-bulk-form-fields > div:has(> input[type="checkbox"]) > label {
+    flex: 1 1 auto !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    color: var(--text-main) !important;
+    cursor: pointer;
+  }
+
+  body.lute-app-ui #bulkEditDiv #term-button-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 4px 0 0 0 !important;
+  }
+
+  body.lute-app-ui #bulkEditDiv #term-button-container button,
+  body.lute-app-ui #bulkEditDiv #term-button-container #btnsubmit,
+  body.lute-app-ui #bulkEditDiv #term-button-container #btncancel {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 16px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body.lute-app-ui #bulkEditDiv #term-button-container #btnsubmit {
+    border: 1px solid var(--primary) !important;
+    background-color: var(--primary) !important;
+    color: #ffffff !important;
+  }
+
+  body.lute-app-ui #bulkEditDiv #term-button-container #btncancel {
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+  }
+
+  body.lute-app-ui #bulkEditDiv #term-button-container #btnsubmit::before,
+  body.lute-app-ui #bulkEditDiv #term-button-container #btnsubmit::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* Unified Actions dropdown button & popover (Dark & Light) */
+  body.lute-app-ui .term-action-button {
+    min-height: 36px !important;
+    padding: 6px 14px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+  }
+
+  body.lute-app-ui .term-action-dropdown:hover .term-action-button,
+  body.lute-app-ui .term-action-button:active {
+    background-color: var(--surface-hover) !important;
+    border-color: var(--primary) !important;
+  }
+
+  body.lute-app-ui .term-action-content {
+    min-width: 196px !important;
+    padding: 6px !important;
+    margin-top: 4px !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--shadow-md) !important;
+    z-index: 50 !important;
+  }
+
+  body.lute-app-ui .term-action-content a {
+    display: block !important;
+    padding: 10px 14px !important;
+    border-radius: 6px !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    color: var(--text-bright) !important;
+    text-decoration: none !important;
+  }
+
+  body.lute-app-ui .term-action-content a:active,
+  body.lute-app-ui .term-action-content a:hover {
+    background-color: var(--surface-hover) !important;
+  }
+
+  body.lute-app-ui .term-action-content a.actionDisabled {
+    color: var(--text-disabled) !important;
+  }
+
+  body.lute-app-ui .term-action-content #term_action_bulk_delete:not(.actionDisabled) {
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui .term-action-content #term_action_bulk_delete:not(.actionDisabled):active,
+  body.lute-app-ui .term-action-content #term_action_bulk_delete:not(.actionDisabled):hover {
+    background-color: var(--danger-soft) !important;
+  }
+
+  body.lute-app-ui #term-form #sync-status-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-main);
+  }
+
+  /* Full-width Save (and balanced Delete on /term/edit/<id>) at bottom */
+  body.lute-app-ui #term-form #term-button-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 4px 0 0 0 !important;
+    padding: 0 !important;
+  }
+
+  body.lute-app-ui #term-form #term-button-container #btnsubmit,
+  body.lute-app-ui #term-form #term-button-container #delete {
+    width: 100% !important;
+    min-height: 42px !important;
+    height: auto !important;
+    padding: 8px 16px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 1 1 0 !important;
+  }
+
+  body.lute-app-ui #term-form #term-button-container #btnsubmit {
+    border: 1px solid var(--primary) !important;
+    background-color: var(--primary) !important;
+    color: #ffffff !important;
+  }
+
+  body.lute-app-ui #term-form #term-button-container #delete {
+    border: 1px solid var(--danger-border) !important;
+    background-color: var(--danger-soft) !important;
+    color: var(--danger) !important;
+  }
+
+  /* Hide icon-only pseudo-elements inherited from Mantine_Dark.css */
+  body.lute-app-ui #term-form #term-button-container #btnsubmit::before,
+  body.lute-app-ui #term-form #term-button-container #btnsubmit::after,
+  body.lute-app-ui #term-form #term-button-container #delete::before,
+  body.lute-app-ui #term-form #term-button-container #delete::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Shortcuts table (settings/shortcuts.html) — stacked compact cards
+     ------------------------------------------------------------------------ */
+  body.lute-app-ui table#shortcutstable {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  body.lute-app-ui table#shortcutstable tbody {
+    display: block;
+    width: 100%;
+  }
+
+  /* Hide desktop table header row */
+  body.lute-app-ui table#shortcutstable tr:has(> th) {
+    display: none;
+  }
+
+  /* Category header rows */
+  body.lute-app-ui table#shortcutstable tr:has(> td.settingcategory) {
+    display: block;
+    margin: 16px 0 8px 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  body.lute-app-ui table#shortcutstable tr:first-child + tr:has(> td.settingcategory),
+  body.lute-app-ui table#shortcutstable tbody > tr:first-child:has(> td.settingcategory) {
+    margin-top: 0;
+  }
+
+  body.lute-app-ui table#shortcutstable td.settingcategory {
+    display: block;
+    width: 100%;
+    padding: 6px 0 !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Data rows: setting name + checkbox top, shortcut input below */
+  body.lute-app-ui table#shortcutstable tr:not(:has(> th)):not(:has(> td.settingcategory)) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label toggle"
+      "input input";
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    margin: 0 0 8px 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-color);
+  }
+
+  body.lute-app-ui table#shortcutstable tr:not(:has(> th)):not(:has(> td.settingcategory)) > td:nth-child(1) {
+    grid-area: label;
+    padding: 0 !important;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-main);
+  }
+
+  body.lute-app-ui table#shortcutstable tr:not(:has(> th)):not(:has(> td.settingcategory)) > td:nth-child(2) {
+    grid-area: input;
+    padding: 0 !important;
+    width: 100%;
+  }
+
+  body.lute-app-ui table#shortcutstable tr:not(:has(> th)):not(:has(> td.settingcategory)) > td:nth-child(3) {
+    grid-area: toggle;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 0; /* hide leading &nbsp; spacer */
+  }
+
+  body.lute-app-ui table#shortcutstable input.shortcutdefinition {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 38px;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  body.lute-app-ui table#shortcutstable input.shortcutdefinition.dupShortcut {
+    border-color: var(--danger) !important;
+    background-color: var(--danger-soft) !important;
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui form:has(> table#shortcutstable) > div[style*="margin-top:40px"] {
+    margin-top: 16px !important;
+    display: flex;
+    gap: 8px;
+  }
+
+  body.lute-app-ui form:has(> table#shortcutstable) > div[style*="margin-top:40px"] > button {
+    flex: 1 1 0;
+    margin: 0 !important;
+  }
+
+}
