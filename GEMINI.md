@@ -36,3 +36,9 @@
 - **Term Form en PC (`html:not([data-fs-mobile="1"])`):** 3 niveles adaptativos según ancho del iframe `#wordframeid`:
   - Estrecho (`<= 299px`), Medio (`300px–440px`), Ancho (`>= 441px`).
 - **Reproductor de video:** Barra inferior siempre oscura monocromática (`#media-overlay-bar`), iconos curvos `↺`/`↻` (sin texto `-5s`/`+5s`), popover `#media-settings-popover` de 2 vistas (`Main` y `‹ Subtitles`), Modo Podcast High-Contrast (arriba/abajo) y doble clic / tecla `F` para Pantalla Completa en PC.
+## 4. Flujo automático de Git (gestionado por el agente)
+- **Rama base estable:** `feat/media-sync-prototype`.
+- **Antes de editar código en cualquier tarea nueva:** Verifica `git status`. Si el árbol está limpio y estamos en la rama base, crea y cambia automáticamente a una rama temporal descriptiva (ej. `feat/nombre-corto` o `fix/nombre-corto`) antes de modificar archivos.
+- **Cierre cuando el usuario aprueba la prueba:** Haz commit claro, actualiza `PROJECT_STATE.md` de forma breve, fusiona la rama temporal en `feat/media-sync-prototype` y elimina la rama temporal local.
+- **Si el usuario pide descartar o revertir:** Descarta los cambios locales, regresa a `feat/media-sync-prototype` y borra la rama temporal.
+- **Límites estrictos:** Nunca ejecutes `git push`, `git push --force`, ni borres tags o commits previos sin orden explícita del usuario. Nunca incluyas archivos `.db`, `.sqlite` ni credenciales en un commit.
