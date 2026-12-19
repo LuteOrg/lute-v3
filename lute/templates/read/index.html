@@ -162,6 +162,7 @@
   </div>
 </div>
 
+<div id="reading-menu-backdrop" class="reading-menu-backdrop" aria-hidden="true"></div>
 <div id="lute-mobile-lookup-backdrop" class="lute-mobile-lookup-backdrop" aria-hidden="true"></div>
 
 <div id="read_pane_right">
@@ -272,6 +273,90 @@
     let lastBodyLayoutSig = "";
     let tapShieldEl = null;
     let tapShieldTimer = null;
+    let wordRevealTimer = null;
+    let dictRevealTimer = null;
+
+    function getFrameAttrs(frameId) {
+      const enabled = shouldUseGlass();
+      const isWf = (frameId === "wordframeid");
+      let isCoarseTouch = false;
+      try {
+        isCoarseTouch = Boolean(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+      } catch (err) {}
+      const mobile = Boolean(enabled && (mediaTablet.matches || isCoarseTouch));
+      const mobileNormalCard = Boolean(
+        enabled &&
+        isWf &&
+        mediaTablet.matches &&
+        !document.body.classList.contains("has-media-book") &&
+        !document.body.classList.contains("media-fullscreen-active")
+      );
+      const layout = (mobile && isWf) ? getMobileLayoutVariant() : "";
+      return {
+        glass: enabled,
+        mobile,
+        layout,
+        mobileNormalCard
+      };
+    }
+
+    function markWordFrameLoading(autoReveal) {
+      const wf = document.getElementById("wordframeid");
+      if (!wf) return;
+      if (wordRevealTimer) {
+        clearTimeout(wordRevealTimer);
+        wordRevealTimer = null;
+      }
+      wf.classList.add("lute-frame-loading");
+      if (autoReveal !== false) {
+        wordRevealTimer = setTimeout(function() {
+          wordRevealTimer = null;
+          wf.classList.remove("lute-frame-loading");
+        }, 650);
+      }
+    }
+
+    function revealWordFrame() {
+      if (wordRevealTimer) {
+        clearTimeout(wordRevealTimer);
+        wordRevealTimer = null;
+      }
+      const wf = document.getElementById("wordframeid");
+      if (wf) wf.classList.remove("lute-frame-loading");
+    }
+
+    function markDictLoading() {
+      const df = document.getElementById("dictframes");
+      if (!df) return;
+      if (dictRevealTimer) {
+        clearTimeout(dictRevealTimer);
+        dictRevealTimer = null;
+      }
+      df.classList.add("lute-frame-loading");
+      dictRevealTimer = setTimeout(function() {
+        dictRevealTimer = null;
+        df.classList.remove("lute-frame-loading");
+      }, 650);
+    }
+
+    function revealDictFrame() {
+      if (dictRevealTimer) {
+        clearTimeout(dictRevealTimer);
+        dictRevealTimer = null;
+      }
+      const df = document.getElementById("dictframes");
+      if (df) df.classList.remove("lute-frame-loading");
+    }
+
+    function beginFrameLoading(scope) {
+      const s = scope || "both";
+      if (s === "word" || s === "both") {
+        markWordFrameLoading(true);
+      }
+      if (s === "dict" || s === "both") {
+        markDictLoading();
+      }
+    }
 
     function isMobileTouchEnv() {
       if (mediaTablet.matches) return true;
@@ -474,6 +559,105 @@
       scheduleSync();
     }
 
+    const COMPACT_TRANS_H_KEY = "lute_mobile_fs_translation_h";
+
+    function wireCompactTranslationResize(doc, isCompact) {
+      if (!doc || !doc.documentElement) return;
+      const ta = doc.querySelector("#term-form-container #term textarea#translation");
+      if (!ta) return;
+
+      if (!isCompact) {
+        ta.style.removeProperty("height");
+        return;
+      }
+
+      const win = doc.defaultView || window;
+      const getMaxH = function() {
+        const vh = (win && win.innerHeight) ? win.innerHeight : 340;
+        return Math.max(120, Math.min(240, vh - 90));
+      };
+      const clampH = function(px) {
+        return Math.max(52, Math.min(getMaxH(), Math.round(px)));
+      };
+
+      try {
+        const saved = parseInt(window.localStorage.getItem(COMPACT_TRANS_H_KEY) || "", 10);
+        if (!isNaN(saved) && saved >= 52) {
+          ta.style.setProperty("height", clampH(saved) + "px", "important");
+        }
+      } catch (err) {}
+
+      const parentBox = ta.parentElement;
+      if (!parentBox || parentBox.querySelector(".lute-trans-resize-handle")) return;
+
+      const handle = doc.createElement("div");
+      handle.className = "lute-trans-resize-handle";
+      handle.setAttribute("role", "separator");
+      handle.setAttribute("aria-orientation", "horizontal");
+      handle.setAttribute("aria-label", "Resize translation height");
+      parentBox.appendChild(handle);
+
+      let activeId = null;
+      let startY = 0;
+      let startH = 0;
+      let lastH = 0;
+
+      function finishDrag(shouldSave) {
+        if (activeId === null) return;
+        const pid = activeId;
+        activeId = null;
+        handle.classList.remove("is-resizing");
+        try {
+          if (handle.hasPointerCapture && handle.hasPointerCapture(pid)) {
+            handle.releasePointerCapture(pid);
+          }
+        } catch (err) {}
+        if (shouldSave && lastH >= 52) {
+          try {
+            window.localStorage.setItem(COMPACT_TRANS_H_KEY, String(lastH));
+          } catch (err) {}
+        }
+      }
+
+      handle.addEventListener("pointerdown", function(e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        activeId = e.pointerId;
+        startY = e.clientY;
+        startH = ta.getBoundingClientRect().height || 62;
+        lastH = clampH(startH);
+        handle.classList.add("is-resizing");
+        try {
+          handle.setPointerCapture(activeId);
+        } catch (err) {}
+      });
+
+      handle.addEventListener("pointermove", function(e) {
+        if (activeId === null || e.pointerId !== activeId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const nextH = clampH(startH + (e.clientY - startY));
+        lastH = nextH;
+        ta.style.setProperty("height", nextH + "px", "important");
+      });
+
+      handle.addEventListener("pointerup", function(e) {
+        if (activeId === null || e.pointerId !== activeId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        finishDrag(true);
+      });
+
+      handle.addEventListener("pointercancel", function() {
+        finishDrag(true);
+      });
+
+      handle.addEventListener("lostpointercapture", function() {
+        finishDrag(true);
+      });
+    }
+
     function applyToFrame(iframeEl, enabled) {
       if (!iframeEl) return;
       try {
@@ -517,9 +701,14 @@
           delete doc.documentElement.dataset.fsMobile;
         }
         if (isMobileGlassWordFrame) {
-          doc.documentElement.dataset.fsLayout = getMobileLayoutVariant();
+          const layoutVariant = getMobileLayoutVariant();
+          doc.documentElement.dataset.fsLayout = layoutVariant;
+          wireCompactTranslationResize(doc, layoutVariant === "compact");
         } else {
           delete doc.documentElement.dataset.fsLayout;
+          if (iframeEl.id === "wordframeid") {
+            wireCompactTranslationResize(doc, false);
+          }
         }
       } catch (e) {
         // Cross-origin dictionary iframe: safely ignore
@@ -531,6 +720,25 @@
       iframeEl.__luteGlassWired = true;
       iframeEl.addEventListener("load", function() {
         applyToFrame(iframeEl, shouldUseGlass());
+        if (iframeEl.id === "wordframeid") {
+          let href = "";
+          try {
+            href = (iframeEl.contentWindow && iframeEl.contentWindow.location && iframeEl.contentWindow.location.href) || "";
+          } catch (e) {
+            href = iframeEl.getAttribute("src") || "";
+          }
+          if (!href || href === "about:blank" || href.indexOf("/read/empty") !== -1) {
+            markWordFrameLoading(false);
+          } else if (href.indexOf("/read/edit_term/") === -1 && href.indexOf("/read/termform/") === -1) {
+            // Non-termform pages inside #wordframeid (e.g. updated flash or bulk form) do not post LuteTermFormOpened
+            revealWordFrame();
+          }
+        } else if (iframeEl.classList.contains("dict-active")) {
+          const srcAttr = iframeEl.getAttribute("src") || "";
+          if (srcAttr && srcAttr !== "about:blank") {
+            revealDictFrame();
+          }
+        }
       });
     }
 
@@ -662,11 +870,18 @@
 
     // Wire #dictframes observer immediately on both PC and mobile so AI header helper always attaches
     syncIframes();
+    markWordFrameLoading(false);
 
     return {
       syncIframes,
       shouldUseGlass,
+      getFrameAttrs,
       getMobileLayoutVariant,
+      markWordFrameLoading,
+      revealWordFrame,
+      markDictLoading,
+      revealDictFrame,
+      beginFrameLoading,
       mountOpenTapShield,
       clearOpenTapShield,
       setMobileWasPlaying,
@@ -693,8 +908,35 @@
     let openedAt = 0;
     let wasPlayingBeforeTooltip = false;
     let hoverTimer = null;
+    let hideHoverTimer = null;
+    let isPointerInsideTooltip = false;
     let fetchSeq = 0;
     let tipPointerDownId = null;
+
+    function isHoverAutoPauseEnabled() {
+      try {
+        return window.localStorage.getItem("lute_media_hover_autopause") === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyScale(rawPct) {
+      let pct = parseInt(rawPct, 10);
+      if (isNaN(pct)) {
+        try {
+          pct = parseInt(window.localStorage.getItem("lute_quick_tooltip_scale") || "100", 10);
+        } catch (e) {
+          pct = 100;
+        }
+      }
+      if (isNaN(pct)) pct = 100;
+      pct = Math.max(100, Math.min(160, pct));
+      document.documentElement.style.setProperty("--lute-tip-scale", (pct / 100).toFixed(2));
+      return pct;
+    }
+
+    applyScale();
 
     function invalidateCache(wid) {
       if (wid !== undefined && wid !== null && wid !== "") {
@@ -750,9 +992,9 @@
       let left = rect.left + (rect.width / 2) - (tipW / 2);
       left = Math.max(pad, Math.min(vw - tipW - pad, left));
 
-      let top = rect.top - tipH - 10;
+      let top = rect.top - tipH - 6;
       if (top < pad) {
-        top = rect.bottom + 10;
+        top = rect.bottom + 6;
       }
       if (top + tipH > vh - pad) {
         top = Math.max(pad, vh - tipH - pad);
@@ -770,6 +1012,11 @@
         clearTimeout(hoverTimer);
         hoverTimer = null;
       }
+      if (hideHoverTimer) {
+        clearTimeout(hideHoverTimer);
+        hideHoverTimer = null;
+      }
+      isPointerInsideTooltip = false;
       fetchSeq += 1;
       isOpen = false;
       mode = null;
@@ -788,6 +1035,22 @@
       } else if (options.clearResume) {
         wasPlayingBeforeTooltip = false;
       }
+    }
+
+    function consumeHoverForLookup() {
+      if (hoverTimer) {
+        clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      if (hideHoverTimer) {
+        clearTimeout(hideHoverTimer);
+        hideHoverTimer = null;
+      }
+      const inherited = wasPlayingBeforeTooltip;
+      wasPlayingBeforeTooltip = false;
+      isPointerInsideTooltip = false;
+      hide({ resume: false });
+      return inherited;
     }
 
     function showTooltip(anchorEl, html, nextMode, key) {
@@ -814,6 +1077,10 @@
         cancelHover();
         return;
       }
+      if (hideHoverTimer) {
+        clearTimeout(hideHoverTimer);
+        hideHoverTimer = null;
+      }
       const key = getWordKey(wordEl);
       if (isOpen && mode === "hover" && activeKey === key) return;
 
@@ -827,23 +1094,41 @@
           if (!document.body.classList.contains("media-fullscreen-active") || document.body.classList.contains("media-fs-lookup-open")) return;
           if (!wordEl.isConnected) return;
           if (!html) {
-            if (isOpen && mode === "hover") hide({ resume: false });
+            if (isOpen && mode === "hover") hide({ resume: true });
             return;
+          }
+          if (isHoverAutoPauseEnabled() && !wasPlayingBeforeTooltip && window.LuteMediaSync && typeof window.LuteMediaSync.isPlaying === "function") {
+            if (window.LuteMediaSync.isPlaying()) {
+              wasPlayingBeforeTooltip = true;
+              if (typeof window.LuteMediaSync.pauseMedia === "function") {
+                window.LuteMediaSync.pauseMedia();
+              }
+            }
           }
           showTooltip(wordEl, html, "hover", key);
         });
       }, 180);
     }
 
-    function cancelHover() {
+    function cancelHover(immediate) {
       if (hoverTimer) {
         clearTimeout(hoverTimer);
         hoverTimer = null;
       }
       fetchSeq += 1;
-      if (isOpen && mode === "hover") {
-        hide({ resume: false });
+      if (!isOpen || mode !== "hover") return;
+      if (immediate === true) {
+        hide({ resume: true });
+        return;
       }
+      if (isPointerInsideTooltip) return;
+      if (hideHoverTimer) clearTimeout(hideHoverTimer);
+      hideHoverTimer = setTimeout(function() {
+        hideHoverTimer = null;
+        if (!isPointerInsideTooltip && isOpen && mode === "hover") {
+          hide({ resume: true });
+        }
+      }, 220);
     }
 
     function handleMobileWordTap(wordEl, openFullCallback) {
@@ -894,11 +1179,33 @@
       });
     }
 
-    // Tapping inside the tooltip closes it cleanly without opening full lookup or touching video
+    // Tapping inside the tooltip closes it cleanly on touch; on PC hover, allow entering & scrolling freely
     if (tipEl) {
       const stopTip = function(e) { e.stopPropagation(); };
       tipEl.addEventListener("mousedown", stopTip);
       tipEl.addEventListener("touchstart", stopTip, { passive: true });
+      tipEl.addEventListener("wheel", stopTip, { passive: true });
+      tipEl.addEventListener("pointerenter", function(e) {
+        if (e.pointerType !== "mouse") return;
+        isPointerInsideTooltip = true;
+        if (hideHoverTimer) {
+          clearTimeout(hideHoverTimer);
+          hideHoverTimer = null;
+        }
+      });
+      tipEl.addEventListener("pointerleave", function(e) {
+        if (e.pointerType !== "mouse") return;
+        isPointerInsideTooltip = false;
+        if (isOpen && mode === "hover") {
+          if (hideHoverTimer) clearTimeout(hideHoverTimer);
+          hideHoverTimer = setTimeout(function() {
+            hideHoverTimer = null;
+            if (!isPointerInsideTooltip && isOpen && mode === "hover") {
+              hide({ resume: true });
+            }
+          }, 220);
+        }
+      });
       tipEl.addEventListener("click", function(e) {
         e.preventDefault();
         e.stopPropagation();
@@ -958,9 +1265,12 @@
     return {
       isOpen: function() { return isOpen; },
       getMode: function() { return mode; },
+      isPointerInside: function() { return isPointerInsideTooltip; },
+      applyScale,
       invalidateCache,
       scheduleHover,
       cancelHover,
+      consumeHoverForLookup,
       handleMobileWordTap,
       hide
     };
@@ -1014,6 +1324,10 @@
         if (window.LuteMediaSync && typeof window.LuteMediaSync.onFsTermFormOpened === "function") {
           window.LuteMediaSync.onFsTermFormOpened(wordFrame);
         }
+        if (window.LuteGlassPopup) {
+          window.LuteGlassPopup.syncIframes();
+          window.LuteGlassPopup.revealWordFrame();
+        }
         return;
       }
 
@@ -1029,7 +1343,10 @@
           readPaneRight.style.removeProperty("height");
           readPaneRight.style.removeProperty("transform");
           readPaneRight.style.removeProperty("opacity");
-          if (window.LuteGlassPopup) window.LuteGlassPopup.onMobileOpen();
+          if (window.LuteGlassPopup) {
+            window.LuteGlassPopup.onMobileOpen();
+            window.LuteGlassPopup.revealWordFrame();
+          }
           if (window.LuteMediaSync && typeof window.LuteMediaSync.updateMobileLayoutMetrics === "function") {
             window.LuteMediaSync.updateMobileLayoutMetrics();
           }
@@ -1039,7 +1356,10 @@
           readPaneRight.style.removeProperty("height");
           readPaneRight.style.removeProperty("transform");
           readPaneRight.style.removeProperty("opacity");
-          if (window.LuteGlassPopup) window.LuteGlassPopup.onMobileOpen();
+          if (window.LuteGlassPopup) {
+            window.LuteGlassPopup.onMobileOpen();
+            window.LuteGlassPopup.revealWordFrame();
+          }
 
           // Sometimes there's an unnecessary text scroll when clicking on
           // a word. Return to the previous scroll position
@@ -1048,6 +1368,10 @@
       } else {
         readPaneRight.style.removeProperty("transform");
         readPaneRight.style.removeProperty("opacity");
+        if (window.LuteGlassPopup) {
+          window.LuteGlassPopup.syncIframes();
+          window.LuteGlassPopup.revealWordFrame();
+        }
       }
     }
 
@@ -1319,12 +1643,58 @@
 
   function closeMenu() {
     $(".reading-menu-sublist.active").removeClass("active");
+    $(".reading-menu-top-level-li.is-expanded").removeClass("is-expanded");
     $("#reading_menu").removeClass("open-menu");
+    document.body.classList.remove("reading-menu-open");
   }
 
   function toggleMenu() {
-    $("#reading_menu").toggleClass("open-menu");
+    const isOpen = $("#reading_menu").toggleClass("open-menu").hasClass("open-menu");
+    document.body.classList.toggle("reading-menu-open", isOpen);
+    if (!isOpen) {
+      $(".reading-menu-sublist.active").removeClass("active");
+      $(".reading-menu-top-level-li.is-expanded").removeClass("is-expanded");
+    }
   }
+
+  (function wireReadingMenuBackdropAndHeaderMetrics() {
+    const backdrop = document.getElementById("reading-menu-backdrop");
+    if (backdrop) {
+      const handleClose = function(e) {
+        if (!document.body.classList.contains("reading-menu-open")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeMenu();
+      };
+      backdrop.addEventListener("pointerdown", handleClose);
+      backdrop.addEventListener("click", handleClose);
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && document.body.classList.contains("reading-menu-open")) {
+        closeMenu();
+      }
+    });
+
+    const hdr = document.getElementById("reading-header");
+    if (hdr) {
+      const syncHdrHeight = function() {
+        if (window.innerWidth <= 980) {
+          const h = Math.ceil(hdr.getBoundingClientRect().height);
+          if (h > 0) {
+            document.documentElement.style.setProperty("--mobile-header-h", h + "px");
+          }
+        } else if (!document.body.classList.contains("has-media-book")) {
+          document.documentElement.style.removeProperty("--mobile-header-h");
+        }
+      };
+      syncHdrHeight();
+      window.addEventListener("resize", syncHdrHeight, { passive: true });
+      if (window.ResizeObserver) {
+        new ResizeObserver(syncHdrHeight).observe(hdr);
+      }
+    }
+  })();
 
   function closeRightPane() {
       if (!mediaTablet.matches) {

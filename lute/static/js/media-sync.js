@@ -68,6 +68,9 @@
   var popHideDelaySelect = document.getElementById('media-pop-hide-delay');
   var menuScrollPauseSelect = document.getElementById('media-scroll-pause-select');
   var popAutopause = document.getElementById('media-pop-autopause');
+  var popHoverAutopause = document.getElementById('media-pop-hover-autopause');
+  var popTipScale = document.getElementById('media-pop-tip-scale');
+  var popTipScaleVal = document.getElementById('media-pop-tip-scale-val');
   var popNativeYtRow = document.getElementById('media-pop-native-yt-row');
   var popNativeYt = document.getElementById('media-pop-native-yt');
   var popFsSize = document.getElementById('media-pop-fs-size');
@@ -178,6 +181,7 @@
   var defaultFsSubSize = mobileMQ.matches ? 20 : 26;
   var parsedFsSubSize = readClampedIntPref('lute_media_fs_sub_size', defaultFsSubSize, 16, 44);
   var parsedFsSubPos = readClampedIntPref('lute_media_fs_sub_pos', 12, 6, 45);
+  var parsedTipScale = readClampedIntPref('lute_quick_tooltip_scale', 100, 100, 160);
 
   var parsedFsPageMode = readPref('lute_media_fs_page_mode', 'ask');
   if (ALLOWED_FS_PAGE_MODES.indexOf(parsedFsPageMode) === -1) parsedFsPageMode = 'ask';
@@ -204,6 +208,8 @@
     overlayHideMs: parsedHideDelay,
     autoScrollPauseMs: parsedScrollPause,
     autoPause: readPref('lute_media_autopause', '0') === '1',
+    hoverAutoPause: readPref('lute_media_hover_autopause', '0') === '1',
+    tooltipScale: parsedTipScale,
     podcastMode: readPref('lute_media_podcast_mode', '0') === '1',
     podcastPos: readPref('lute_media_podcast_pos', 'top') === 'bottom' ? 'bottom' : 'top',
     ccEnabled: readPref('lute_media_cc_enabled', '1') !== '0',
@@ -272,6 +278,14 @@
     lastBackendSaveMs: 0,
     lastSavedSec: -1,
     uiPlaying: false,
+    pendingPlayUntil: 0,
+    scrubberCache: {
+      mode: null,
+      label: '',
+      pctStr: '',
+      maxStr: '',
+      valStr: ''
+    },
     mounted: false
   };
 
@@ -351,13 +365,18 @@
     if (state.htmlMedia) return !state.htmlMedia.paused && !state.htmlMedia.ended;
     if (state.ytPlayer && typeof state.ytPlayer.getPlayerState === 'function') {
       try {
-        return state.ytPlayer.getPlayerState() === 1;
+        var ytState = state.ytPlayer.getPlayerState();
+        if (ytState === 1) return true;
+        if (ytState === 3 && state.uiPlaying) return true;
+        if (ytState !== 0 && state.uiPlaying && Date.now() < state.pendingPlayUntil) return true;
+        return false;
       } catch (e) {}
     }
     return false;
   }
 
   function playMedia() {
+    state.pendingPlayUntil = Date.now() + 1500;
     if (state.htmlMedia) {
       state.htmlMedia.play().catch(function () {});
     } else if (state.ytPlayer && typeof state.ytPlayer.playVideo === 'function') {
@@ -369,6 +388,7 @@
   }
 
   function pauseMedia() {
+    state.pendingPlayUntil = 0;
     if (state.htmlMedia && !state.htmlMedia.paused) {
       state.htmlMedia.pause();
     } else if (state.ytPlayer && typeof state.ytPlayer.pauseVideo === 'function') {
@@ -725,31 +745,50 @@
     }
   }
 
-  function updateScrubberUI(currentSec, durationSec) {
+  function updateScrubberUI(currentSec, durationSec, forceWrite) {
     var cur = Math.max(0, currentSec || 0);
     var dur = Math.max(0, durationSec || 0);
     var pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
-    var pctStr = pct.toFixed(3) + '%';
+    var pctStr = pct.toFixed(2) + '%';
     var label = formatSec(cur) + ' / ' + formatSec(dur);
+    var maxStr = dur > 0 ? String(dur) : '100';
+    var valStr = dur > 0 ? String(Math.round(cur * 5) / 5) : '0';
 
-    if (timeDisplay) timeDisplay.textContent = label;
-    if (podTimeDisplay) podTimeDisplay.textContent = label;
+    var activeMode = (prefs.podcastMode || isAudioOnly()) && !state.isFullscreen ? 'podcast' : 'video';
+    var cache = state.scrubberCache;
+    var modeChanged = forceWrite || cache.mode !== activeMode;
 
-    if (overlayFill) overlayFill.style.width = pctStr;
-    if (overlayThumb) overlayThumb.style.left = pctStr;
-    if (podcastFill) podcastFill.style.width = pctStr;
-    if (podcastThumb) podcastThumb.style.left = pctStr;
-
-    if (!state.scrubberDragging) {
-      if (overlayScrubber) {
-        overlayScrubber.max = dur > 0 ? String(dur) : '100';
-        overlayScrubber.value = dur > 0 ? String(cur) : '0';
+    if (activeMode === 'podcast') {
+      if (modeChanged || cache.label !== label) {
+        if (podTimeDisplay) podTimeDisplay.textContent = label;
       }
-      if (podcastScrubber) {
-        podcastScrubber.max = dur > 0 ? String(dur) : '100';
-        podcastScrubber.value = dur > 0 ? String(cur) : '0';
+      if (modeChanged || cache.pctStr !== pctStr) {
+        if (podcastFill) podcastFill.style.width = pctStr;
+        if (podcastThumb) podcastThumb.style.left = pctStr;
+      }
+      if (!state.scrubberDragging && podcastScrubber) {
+        if (modeChanged || cache.maxStr !== maxStr) podcastScrubber.max = maxStr;
+        if (modeChanged || cache.valStr !== valStr) podcastScrubber.value = valStr;
+      }
+    } else {
+      if (modeChanged || cache.label !== label) {
+        if (timeDisplay) timeDisplay.textContent = label;
+      }
+      if (modeChanged || cache.pctStr !== pctStr) {
+        if (overlayFill) overlayFill.style.width = pctStr;
+        if (overlayThumb) overlayThumb.style.left = pctStr;
+      }
+      if (!state.scrubberDragging && overlayScrubber) {
+        if (modeChanged || cache.maxStr !== maxStr) overlayScrubber.max = maxStr;
+        if (modeChanged || cache.valStr !== valStr) overlayScrubber.value = valStr;
       }
     }
+
+    cache.mode = activeMode;
+    cache.label = label;
+    cache.pctStr = pctStr;
+    cache.maxStr = maxStr;
+    cache.valStr = valStr;
   }
 
   function updateLoopUI() {
@@ -899,7 +938,10 @@
     var hasText = (fsSubBox.textContent || '').replace(/\u200B/g, '').trim().length > 0;
     fsSubLayer.classList.toggle('is-hidden', !hasText);
     if (window.LuteQuickTooltip && window.LuteQuickTooltip.getMode && window.LuteQuickTooltip.getMode() === 'hover') {
-      window.LuteQuickTooltip.cancelHover();
+      var pointerInTip = Boolean(window.LuteQuickTooltip.isPointerInside && window.LuteQuickTooltip.isPointerInside());
+      if (!pointerInTip) {
+        window.LuteQuickTooltip.cancelHover();
+      }
     }
 
     try {
@@ -1298,6 +1340,9 @@
     if (wasOpen) {
       // Clear stale Term Form document from #wordframeid (same as native Lute)
       // so old #delete / #btnsubmit / #status buttons are never alive on reopen.
+      if (window.LuteGlassPopup && typeof window.LuteGlassPopup.markWordFrameLoading === 'function') {
+        window.LuteGlassPopup.markWordFrameLoading(false);
+      }
       if (typeof window._hide_term_edit_form === 'function') {
         window._hide_term_edit_form();
       } else {
@@ -1421,13 +1466,16 @@
       window.save_curr_data_order($real);
     }
     var labelText = ($real.data('text') || $real.text() || '').replace(/\u200B/g, '').trim();
+    if (window.LuteGlassPopup && typeof window.LuteGlassPopup.beginFrameLoading === 'function') {
+      window.LuteGlassPopup.beginFrameLoading('both');
+    }
     openFsLookup(labelText, inheritedWasPlaying);
     if (typeof window.show_term_edit_form === 'function') {
       window.show_term_edit_form($real);
     }
   }
 
-  function triggerFsMultiwordLookup(minOrd, maxOrd) {
+  function triggerFsMultiwordLookup(minOrd, maxOrd, inheritedWasPlaying) {
     if (!state.isFullscreen || typeof window.$ !== 'function') return;
     if (state.theTextRefreshing) {
       state.pendingFsLookup = { type: 'multi', minOrd: minOrd, maxOrd: maxOrd };
@@ -1455,7 +1503,10 @@
       if (txt) titleParts.push(txt);
     });
     var titleText = titleParts.join('').replace(/\s+/g, ' ').trim();
-    openFsLookup(titleText || 'Multi-word Term');
+    if (window.LuteGlassPopup && typeof window.LuteGlassPopup.beginFrameLoading === 'function') {
+      window.LuteGlassPopup.beginFrameLoading('both');
+    }
+    openFsLookup(titleText || 'Multi-word Term', inheritedWasPlaying);
     if (typeof window.show_multiword_term_edit_form === 'function') {
       window.show_multiword_term_edit_form($selected);
     }
@@ -1546,18 +1597,29 @@
       e.stopPropagation();
       if (!state.isFullscreen) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var inheritedHoverPlay = false;
       if (e.pointerType === 'mouse' && window.LuteQuickTooltip) {
-        window.LuteQuickTooltip.cancelHover();
+        if (typeof window.LuteQuickTooltip.consumeHoverForLookup === 'function') {
+          inheritedHoverPlay = Boolean(window.LuteQuickTooltip.consumeHoverForLookup());
+        } else {
+          window.LuteQuickTooltip.cancelHover(true);
+        }
       }
 
       var wordEl = e.target && e.target.closest ? e.target.closest('span.word') : null;
       if (!wordEl || !fsSubBox.contains(wordEl)) {
         wordEl = findWordAtPoint(e.clientX, e.clientY);
       }
-      if (!wordEl || !fsSubBox.contains(wordEl)) return;
+      if (!wordEl || !fsSubBox.contains(wordEl)) {
+        if (inheritedHoverPlay) playMedia();
+        return;
+      }
 
       var ord = parseInt(wordEl.getAttribute('data-order'), 10);
-      if (isNaN(ord)) return;
+      if (isNaN(ord)) {
+        if (inheritedHoverPlay) playMedia();
+        return;
+      }
 
       e.preventDefault();
       if (e.pointerType === 'touch') {
@@ -1568,7 +1630,8 @@
         pointerId: e.pointerId,
         startWord: wordEl,
         startOrd: ord,
-        endOrd: ord
+        endOrd: ord,
+        inheritedWasPlaying: inheritedHoverPlay
       };
       highlightRangeInBox(ord, ord);
       if (fsSubBox.setPointerCapture) {
@@ -1606,7 +1669,10 @@
         try { fsSubBox.releasePointerCapture(e.pointerId); } catch (err) {}
       }
       clearFsSubtitleSelectionHighlight();
-      if (cancelled) return;
+      if (cancelled) {
+        if (sel.inheritedWasPlaying) playMedia();
+        return;
+      }
 
       var minOrd = Math.min(sel.startOrd, sel.endOrd);
       var maxOrd = Math.max(sel.startOrd, sel.endOrd);
@@ -1617,11 +1683,11 @@
           });
         } else {
           if (window.LuteQuickTooltip) window.LuteQuickTooltip.hide({ resume: false });
-          triggerFsWordLookup(sel.startWord);
+          triggerFsWordLookup(sel.startWord, sel.inheritedWasPlaying);
         }
       } else {
         if (window.LuteQuickTooltip) window.LuteQuickTooltip.hide({ resume: false });
-        triggerFsMultiwordLookup(minOrd, maxOrd);
+        triggerFsMultiwordLookup(minOrd, maxOrd, sel.inheritedWasPlaying);
       }
     };
 
@@ -2056,6 +2122,14 @@
     if (popAutopause) {
       popAutopause.checked = prefs.autoPause;
     }
+    if (popHoverAutopause) {
+      popHoverAutopause.checked = prefs.hoverAutoPause;
+    }
+    if (popTipScale) {
+      popTipScale.value = String(prefs.tooltipScale);
+      updateRangeFill(popTipScale);
+    }
+    if (popTipScaleVal) popTipScaleVal.textContent = prefs.tooltipScale + '%';
     if (popNativeYtRow) {
       var isYt = Boolean(state.mediaInfo && state.mediaInfo.media_type === 'youtube');
       popNativeYtRow.style.display = isYt ? 'flex' : 'none';
@@ -2561,12 +2635,13 @@
     }
 
     var playing = isPlaying();
-    if (playing !== state.uiPlaying) {
+    var withinOptimisticPlay = state.uiPlaying && Date.now() < state.pendingPlayUntil;
+    if (playing !== state.uiPlaying && !withinOptimisticPlay) {
       state.uiPlaying = playing;
       updatePlayPauseUI();
     }
 
-    if (!playing && viewport && viewport.classList.contains('overlay-hidden')) {
+    if (!playing && !withinOptimisticPlay && viewport && viewport.classList.contains('overlay-hidden')) {
       showOverlayBar(false);
     }
 
@@ -2845,9 +2920,38 @@
     applyCcState();
   }
 
+  function applyTooltipScale(pct) {
+    var clamped = Math.max(100, Math.min(160, parseInt(pct, 10) || 100));
+    prefs.tooltipScale = clamped;
+    document.documentElement.style.setProperty('--lute-tip-scale', (clamped / 100).toFixed(2));
+    if (window.LuteQuickTooltip && typeof window.LuteQuickTooltip.applyScale === 'function') {
+      window.LuteQuickTooltip.applyScale(clamped);
+    }
+    if (popTipScale) {
+      popTipScale.value = String(clamped);
+      updateRangeFill(popTipScale);
+    }
+    if (popTipScaleVal) popTipScaleVal.textContent = clamped + '%';
+  }
+
+  function ensurePlayerVisibleOverFocusMode() {
+    if (isMobileViewport() || prefs.videoPos !== 'right') return;
+    var container = document.getElementById('read_pane_container');
+    if (container && container.classList.contains('focus-mode-active')) {
+      container.classList.remove('focus-mode-active');
+      var focusChkEl = document.getElementById('focus');
+      if (focusChkEl) focusChkEl.checked = false;
+      try {
+        localStorage.setItem('focusMode-book' + bookId, 'false');
+      } catch (e) {}
+    }
+  }
+
   function mountPlayer(info) {
     document.body.classList.add('has-media-book');
     if (rightPane) rightPane.classList.add('has-media-panel');
+    ensurePlayerVisibleOverFocusMode();
+    applyTooltipScale(prefs.tooltipScale);
 
     initStaticIcons();
     placeDock(true);
@@ -3021,10 +3125,20 @@
           if (!ev) return;
           updateScrubberUI(getEffectiveTime(), getDuration());
           if (ev.data === 1) {
+            state.pendingPlayUntil = 0;
             state.uiPlaying = true;
             updatePlayPauseUI();
             showOverlayBar(true);
+          } else if (ev.data === 3) {
+            // BUFFERING: keep optimistic playing UI intact (do not revert button or re-show overlay)
+            if (state.uiPlaying) {
+              state.pendingPlayUntil = Math.max(state.pendingPlayUntil, Date.now() + 1200);
+            }
           } else if (ev.data === 2 || ev.data === 0) {
+            if (ev.data === 2 && !state.nativeYtMode && state.uiPlaying && Date.now() < state.pendingPlayUntil) {
+              return;
+            }
+            state.pendingPlayUntil = 0;
             state.uiPlaying = false;
             updatePlayPauseUI();
             if (ev.data === 2) persistProgress(true);
@@ -3125,6 +3239,7 @@
     });
     if (clickShield) {
       var activeTouch = null;
+      var clickTimer = null;
 
       clickShield.addEventListener('pointerdown', function (e) {
         if (e.pointerType !== 'touch') return;
@@ -3164,12 +3279,40 @@
       clickShield.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        if (Date.now() - state.lastTouchTs < 550) return;
+        if (Date.now() - state.lastTouchTs < 600) return;
         if (state.settingsOpen) {
+          if (clickTimer) {
+            clearTimeout(clickTimer);
+            clickTimer = null;
+          }
           setSettingsOpen(false);
           return;
         }
-        togglePlayPause(true);
+        if (clickTimer) clearTimeout(clickTimer);
+        clickTimer = setTimeout(function () {
+          clickTimer = null;
+          togglePlayPause(true);
+        }, 210);
+      });
+
+      clickShield.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (Date.now() - state.lastTouchTs < 600) return;
+        if (clickTimer) {
+          clearTimeout(clickTimer);
+          clickTimer = null;
+        }
+        if (state.settingsOpen) {
+          setSettingsOpen(false);
+        }
+        if (!isAudioOnly()) {
+          if (typeof state.fullscreenHandler === 'function') {
+            state.fullscreenHandler();
+          } else {
+            toggleFullscreen();
+          }
+        }
       });
     }
 
@@ -3384,10 +3527,37 @@
     document.addEventListener('mozfullscreenchange', onFullscreenChange);
     document.addEventListener('MSFullscreenChange', onFullscreenChange);
 
-    // Fullscreen-exclusive hotkeys (capture phase; completely inert outside fullscreen)
+    // Desktop KeyF fullscreen toggle (normal + fullscreen) & Fullscreen-exclusive hotkeys (capture phase)
     window.addEventListener('keydown', function (e) {
-      if (!state.isFullscreen) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // PC Video books: KeyF toggles Fullscreen cleanly instead of triggering Focus mode (which hides #read_pane_right)
+      if (e.code === 'KeyF' && state.mounted && !isMobileViewport() && !isAudioOnly() && !state.fsLookupOpen) {
+        var aiModal = document.getElementById('ai-global-settings-modal');
+        if (aiModal && aiModal.classList.contains('open')) return;
+        var tgtEl = e.target || document.activeElement;
+        var tgtTag = tgtEl && tgtEl.tagName ? tgtEl.tagName.toUpperCase() : '';
+        var tgtEditable = Boolean(
+          tgtEl && (
+            tgtTag === 'INPUT' ||
+            tgtTag === 'TEXTAREA' ||
+            tgtTag === 'SELECT' ||
+            tgtEl.isContentEditable
+          )
+        );
+        if (!tgtEditable) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (typeof state.fullscreenHandler === 'function') {
+            state.fullscreenHandler();
+          } else {
+            toggleFullscreen();
+          }
+          return;
+        }
+      }
+
+      if (!state.isFullscreen) return;
 
       if (state.fsLookupOpen) {
         if (e.code === 'Escape') {
@@ -3639,6 +3809,23 @@
       });
     }
 
+    if (popHoverAutopause) {
+      popHoverAutopause.addEventListener('change', function () {
+        prefs.hoverAutoPause = Boolean(popHoverAutopause.checked);
+        writePref('lute_media_hover_autopause', prefs.hoverAutoPause ? '1' : '0');
+      });
+    }
+
+    if (popTipScale) {
+      var onTipScaleChange = function () {
+        var val = Math.max(100, Math.min(160, parseInt(popTipScale.value, 10) || 100));
+        writePref('lute_quick_tooltip_scale', String(val));
+        applyTooltipScale(val);
+      };
+      popTipScale.addEventListener('input', onTipScaleChange);
+      popTipScale.addEventListener('change', onTipScaleChange);
+    }
+
     if (popNativeYt) {
       popNativeYt.addEventListener('change', function () {
         setNativeYtMode(Boolean(popNativeYt.checked));
@@ -3832,12 +4019,22 @@
 
             var theText = document.getElementById('thetext');
             if (theText && window.MutationObserver) {
-              var obs = new MutationObserver(function () {
+              var mutRafId = null;
+              var flushTheTextMutation = function () {
+                mutRafId = null;
                 var curPage = String(pageNumEl.value || state.loadedPageNum);
                 if (curPage !== state.loadedPageNum) {
                   decorateForPage(curPage);
-                } else {
+                } else if (theText.querySelector('p:not([data-media-decorated="1"])')) {
                   decorateParagraphs();
+                }
+              };
+              var obs = new MutationObserver(function () {
+                if (mutRafId !== null) return;
+                if (typeof window.requestAnimationFrame === 'function') {
+                  mutRafId = window.requestAnimationFrame(flushTheTextMutation);
+                } else {
+                  mutRafId = setTimeout(flushTheTextMutation, 16);
                 }
               });
               obs.observe(theText, { childList: true, subtree: true });

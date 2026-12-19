@@ -274,16 +274,22 @@
    */
   function _handle_top_level_menu_clicks_for_mobile() {
     $(".reading-menu-top-level-li").on("click", function (e) {
+      if ($(e.target).closest(".reading-menu-sublist").length) {
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
 
-      // Close all submenus except this one.
-      const submenu = $(this).find(".reading-menu-sublist").first();
+      // Close all submenus except this one (vertical accordion on both PC and mobile).
+      const $li = $(this);
+      const submenu = $li.find(".reading-menu-sublist").first();
       if (submenu.length) {
         const isActive = submenu.hasClass("active");
         $(".reading-menu-sublist.active").removeClass("active");
+        $(".reading-menu-top-level-li.is-expanded").removeClass("is-expanded");
         if (!isActive) {
           submenu.addClass("active");
+          $li.addClass("is-expanded");
         }
       }
     });

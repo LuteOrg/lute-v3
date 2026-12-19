@@ -10,12 +10,47 @@
           var scheme = (pref === 'light' || pref === 'dark')
             ? pref
             : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-          document.documentElement.setAttribute('data-color-scheme', scheme);
-          document.documentElement.setAttribute('data-color-scheme-pref', pref);
-          document.documentElement.style.colorScheme = scheme;
+          var root = document.documentElement;
+          root.setAttribute('data-color-scheme', scheme);
+          root.setAttribute('data-color-scheme-pref', pref);
+          root.style.colorScheme = scheme;
+
+          var isGlass = false;
+          try {
+            var gp = window.parent && window.parent.LuteGlassPopup;
+            if (gp && typeof gp.getFrameAttrs === 'function') {
+              var attrs = gp.getFrameAttrs('wordframeid');
+              if (attrs && attrs.glass) {
+                isGlass = true;
+                root.dataset.fsGlass = '1';
+                if (attrs.mobile) root.dataset.fsMobile = '1';
+                if (attrs.layout) root.dataset.fsLayout = attrs.layout;
+                if (attrs.mobileNormalCard) root.dataset.mobileNormalCard = '1';
+              }
+            } else if (gp && typeof gp.shouldUseGlass === 'function' && gp.shouldUseGlass()) {
+              isGlass = true;
+              root.dataset.fsGlass = '1';
+            }
+          } catch (e2) {}
+
+          if (isGlass) {
+            root.style.backgroundColor = 'transparent';
+          } else if (scheme === 'dark') {
+            root.style.backgroundColor = '#1a1b1e';
+          }
         } catch (e) {}
       })();
     </script>
+    <style id="lute-prepaint-bg">
+      html[data-fs-glass="1"],
+      html[data-fs-glass="1"] body {
+        background-color: transparent !important;
+      }
+      html[data-color-scheme="dark"]:not([data-fs-glass="1"]),
+      html[data-color-scheme="dark"]:not([data-fs-glass="1"]) body {
+        background-color: #1a1b1e;
+      }
+    </style>
     
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='vendor/jquery/jquery-ui.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='vendor/tagify/tagify.css') }}" />

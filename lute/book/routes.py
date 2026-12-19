@@ -33,6 +33,7 @@ from lute.models.repositories import (
     LanguageRepository,
 )
 from lute.book.model import Book, Repository
+from lute.media.service import get_book_media
 
 
 bp = Blueprint("book", __name__, url_prefix="/book")
@@ -158,8 +159,12 @@ def edit(bookid):
     repo = Repository(db.session)
     b = repo.load(bookid)
     form = EditBookForm(obj=b)
+    media_info = get_book_media(bookid)
+    has_media_sync = bool(media_info)
 
     if form.validate_on_submit():
+        if has_media_sync:
+            form.audiofile.data = None
         form.populate_obj(b)
         svc = BookService()
         svc.import_book(b, db.session)
@@ -175,6 +180,7 @@ def edit(bookid):
         form=form,
         tags=repo.get_book_tags(),
         allowed_extensions=ALLOWED_AUDIO_EXTENSIONS,
+        has_media_sync=has_media_sync,
     )
 
 

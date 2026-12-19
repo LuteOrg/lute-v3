@@ -160,6 +160,19 @@
         <input type="checkbox" id="media-pop-autopause" class="media-pop-toggle" autocomplete="off" />
       </label>
 
+      <label class="media-pop-row media-pop-row-clickable media-desktop-only" for="media-pop-hover-autopause">
+        <span class="media-pop-row-label">Pause on tooltip hover</span>
+        <input type="checkbox" id="media-pop-hover-autopause" class="media-pop-toggle" autocomplete="off" />
+      </label>
+
+      <div class="media-pop-row media-pop-row-slider media-desktop-only">
+        <label class="media-pop-row-label" for="media-pop-tip-scale">Tooltip size</label>
+        <div class="media-pop-slider-ctrl">
+          <input type="range" id="media-pop-tip-scale" class="media-pop-range" min="100" max="160" step="5" value="100" autocomplete="off" aria-label="Quick tooltip size" />
+          <span id="media-pop-tip-scale-val" class="media-pop-val">100%</span>
+        </div>
+      </div>
+
       <label class="media-pop-row media-pop-row-clickable" id="media-pop-native-yt-row" for="media-pop-native-yt" style="display: none;">
         <span class="media-pop-row-label">Native YouTube</span>
         <input type="checkbox" id="media-pop-native-yt" class="media-pop-toggle" autocomplete="off" />

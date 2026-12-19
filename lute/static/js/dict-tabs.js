@@ -1,5 +1,20 @@
 "use strict";
 
+const LUTE_ACTIVE_DICT_TAB_KEY = "lute_active_dict_tab";
+
+function _markDictFrameLoading() {
+  try {
+    const gp = (window.top && window.top.LuteGlassPopup) || window.LuteGlassPopup;
+    if (gp && typeof gp.markDictLoading === "function") gp.markDictLoading();
+  } catch (e) {}
+}
+
+function _revealDictFrameNow() {
+  try {
+    const gp = (window.top && window.top.LuteGlassPopup) || window.LuteGlassPopup;
+    if (gp && typeof gp.revealDictFrame === "function") gp.revealDictFrame();
+  } catch (e) {}
+}
 
 /**
  * A general lookup button, for images, sentences, etc.
@@ -26,20 +41,21 @@ class LookupButton {
     };
 
     this.dictID = null;
+    this.tabKey = null;
     this.is_active = false;
     this.contentLoaded = false;
 
     this.frame = createIFrame(frameName);
     this.btn = document.createElement("button");
     this.btn.classList.add("dict-btn");
-    this.btn.onclick = () => this.do_lookup();
+    this.btn.onclick = () => this.do_lookup(true);
 
     LookupButton.all.push(this);
   }
 
   /** Lookup. *************************/
 
-  do_lookup() {
+  do_lookup(isUserAction = false) {
     throw new Error('Subclasses must override.');
   }
 
@@ -52,12 +68,17 @@ class LookupButton {
     this.frame.style.removeProperty("display");
   }
 
-  activate() {
+  activate(persist = false) {
     LookupButton.all.forEach(button => button.deactivate());
     this.is_active = true;
     this.btn.classList.add("dict-btn-active");
     this.frame.classList.add("dict-active");
     this.frame.style.removeProperty("display");
+    if (persist && this.tabKey) {
+      try {
+        window.localStorage.setItem(LUTE_ACTIVE_DICT_TAB_KEY, this.tabKey);
+      } catch (e) {}
+    }
     try {
       this.frame.focus();
       if (this.frame.contentWindow) {
@@ -88,9 +109,9 @@ class GeneralLookupButton extends LookupButton {
     this.click_handler = clickHandler;
   }
 
-  do_lookup() {
+  do_lookup(isUserAction = false) {
+    this.activate(Boolean(isUserAction));
     this.click_handler(this.frame);
-    this.activate();
   }
 
 }  // end GeneralLookupButton
@@ -150,10 +171,12 @@ class AILookupButton extends GeneralLookupButton {
       }
 
       const s = encodeURIComponent(sentence.trim());
+      _markDictFrameLoading();
       iframe.setAttribute("src", `/ai/lookup_page?langid=${langid}&text=${t}&sentence=${s}`);
     };
 
     super("dict-ai-btn", null, "AI Contextual Dictionary (Gemini)", "dict-ai-btn", handler);
+    this.tabKey = "ai";
   }
 }
 
@@ -161,23 +184,36 @@ class AILookupButton extends GeneralLookupButton {
 class SentenceLookupButton extends GeneralLookupButton {
   constructor() {
     let handler = function(iframe) {
-      const txt = LookupButton.TERM_FORM_CONTAINER.querySelector("#text").value;
+      if (LookupButton.TERM_FORM_CONTAINER == null) {
+        _revealDictFrameNow();
+        return;
+      }
+      const termEl = LookupButton.TERM_FORM_CONTAINER.querySelector("#text");
+      if (!termEl) {
+        _revealDictFrameNow();
+        return;
+      }
+      const txt = termEl.value;
       // %E2%80%8B is the zero-width string.  The term is reparsed
       // on the server, so this doesn't need to be sent.
       const t = encodeURIComponent(txt).replaceAll('%E2%80%8B', '');
       const langid = `${LookupButton.LANG_ID ?? 0}`;
-      if (langid == '0' || t == '')
+      if (langid == '0' || t == '') {
+        _revealDictFrameNow();
         return;
+      }
       // Doing lookups by the term text (from the "#text" control) is
       // better than using a term ID, b/c it lets me search for new
       // multi-word terms in existing text, even before those
       // multi-word terms are actually created and saved.  e.g., I can
       // highlight the text "a big thing" and see if that phrase has
       // been used in anything I've read already.
+      _markDictFrameLoading();
       iframe.setAttribute("src", `/term/sentences/${LookupButton.LANG_ID}/${t}`);
     };
 
     super("sentences-btn", "Sentences", "See term usage", "dict-sentences-btn", handler);
+    this.tabKey = "sentences";
   }
 }
 
@@ -194,9 +230,19 @@ class ImageLookupButton extends GeneralLookupButton {
     };
 
     let handler = function(iframe) {
-      const text = LookupButton.TERM_FORM_CONTAINER.querySelector("#text").value;
+      if (LookupButton.TERM_FORM_CONTAINER == null) {
+        _revealDictFrameNow();
+        return;
+      }
+      const termEl = LookupButton.TERM_FORM_CONTAINER.querySelector("#text");
+      if (!termEl) {
+        _revealDictFrameNow();
+        return;
+      }
+      const text = termEl.value;
       const lang_id = LookupButton.LANG_ID;
       if (lang_id == null || lang_id == '' || parseInt(lang_id) == 0 || text == null || text == '') {
+        _revealDictFrameNow();
         alert('Please select a language and enter the term.');
         return;
       }
@@ -211,10 +257,12 @@ class ImageLookupButton extends GeneralLookupButton {
       const binghash = raw_bing_url.replace('https://www.bing.com/images/search?', '');
       const url = `/bing/search_page/${LookupButton.LANG_ID}/${encodeURIComponent(use_text)}/${encodeURIComponent(binghash)}`;
 
+      _markDictFrameLoading();
       iframe.setAttribute("src", url);
     };  // end handler
 
     super("dict-image-btn", null, "Lookup images", "dict-image-btn", handler);
+    this.tabKey = "images";
   }
 }
 
@@ -236,6 +284,7 @@ class DictButton extends LookupButton {
       console.log(`Error: Dict url ${dict.url} not found (??)`);
       return;
     }
+    this.tabKey = `dict:${this.dictID}`;
 
     this.label = (dict.url.length <= 10) ? dict.url : (dict.url.slice(0, 10) + '...');
 
@@ -281,18 +330,21 @@ class DictButton extends LookupButton {
 
   /** LOOKUPS *************************/
 
-  do_lookup() {
+  do_lookup(isUserAction = false) {
+    this.activate(Boolean(isUserAction));
     const dict = LookupButton.TERM_DICTS[this.dictID];
-    if (LookupButton.TERM_FORM_CONTAINER == null || dict == null)
+    if (LookupButton.TERM_FORM_CONTAINER == null || dict == null) {
+      _revealDictFrameNow();
       return;
+    }
     const term = LookupButton.TERM_FORM_CONTAINER.querySelector("#text").value;
     if (this.isExternal) {
+      _revealDictFrameNow();
       this._load_popup(dict.url, term);
     }
     else {
       this._load_frame(dict.url, term);
     }
-    this.activate();
   }
 
   _get_lookup_url(dicturl, term) {
@@ -327,6 +379,7 @@ class DictButton extends LookupButton {
     }
     if (this.contentLoaded) {
       console.log(`${this.label} content already loaded.`);
+      _revealDictFrameNow();
       return;
     }
 
@@ -340,6 +393,7 @@ class DictButton extends LookupButton {
       url = `/bing/search/${LookupButton.LANG_ID}/${encodeURIComponent(use_text)}/${encodeURIComponent(binghash)}`;
     }
 
+    _markDictFrameLoading();
     this.frame.setAttribute("src", url);
     this.contentLoaded = true;
   }
@@ -421,10 +475,21 @@ function createLookupButtons(tab_count = 5) {
   const dictframes = document.getElementById("dictframes");
   LookupButton.all.forEach((button) => { dictframes.appendChild(button.frame); });
 
-  const first_button = LookupButton.all[0];
-  if (first_button) {
-    first_button.activate();
-    first_button.do_lookup();
+  let savedKey = null;
+  try {
+    savedKey = window.localStorage.getItem(LUTE_ACTIVE_DICT_TAB_KEY);
+  } catch (e) {}
+
+  const initial_button =
+    (savedKey ? LookupButton.all.find(b => b.tabKey === savedKey) : null) ||
+    LookupButton.all.find(b => b.tabKey === "ai") ||
+    LookupButton.all[0];
+
+  if (initial_button) {
+    initial_button.activate(false);
+    if (LookupButton.TERM_FORM_CONTAINER != null) {
+      initial_button.do_lookup(false);
+    }
   }
 }
 

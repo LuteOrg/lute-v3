@@ -194,6 +194,12 @@ let tooltip_textitem_hover_content = function (el, setContent) {
 /** Showing the edit form. */
 
 function _show_wordframe_url(url) {
+  try {
+    const gp = (window.top && window.top.LuteGlassPopup) || window.LuteGlassPopup;
+    if (gp && typeof gp.beginFrameLoading === 'function') {
+      gp.beginFrameLoading('both');
+    }
+  } catch (e) {}
   top.frames.wordframe.location.href = url;
   applyInitialPaneSizes();  // in resize.js
 }
@@ -248,6 +254,12 @@ function _hide_dictionaries() {
 
 /* Hide word editing form. */
 function _hide_term_edit_form() {
+  try {
+    const gp = (window.top && window.top.LuteGlassPopup) || window.LuteGlassPopup;
+    if (gp && typeof gp.markWordFrameLoading === 'function') {
+      gp.markWordFrameLoading(false);
+    }
+  } catch (e) {}
   $('#wordframeid').attr('src', '/read/empty');
   // NOTE: checking for specific URLs or fragments in the location.href
   // causes security errors in some cases.
