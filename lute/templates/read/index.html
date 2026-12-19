@@ -324,11 +324,164 @@
       return "vertical";
     }
 
+    function wireAiHeader(doc) {
+      if (!doc || !doc.documentElement || doc.__luteAiHeaderWired) return;
+      const header = doc.querySelector(".ai-header");
+      const titleRow = header ? header.querySelector(".ai-title-row") : null;
+      if (!header || !titleRow) return;
+      doc.__luteAiHeaderWired = true;
+
+      const win = doc.defaultView || window;
+      let rafId = null;
+
+      function isVisibleEl(el) {
+        if (!el || el.nodeType !== 1) return false;
+        if (el.style && el.style.display === "none") return false;
+        try {
+          return win.getComputedStyle(el).display !== "none";
+        } catch (err) {
+          return true;
+        }
+      }
+
+      function measureNaturalTermWidth(termEl) {
+        if (!termEl || !isVisibleEl(termEl)) return 0;
+        let total = 0;
+        let count = 0;
+        const children = termEl.children;
+        for (let i = 0; i < children.length; i++) {
+          const ch = children[i];
+          if (!isVisibleEl(ch)) continue;
+          const rect = ch.getBoundingClientRect();
+          if (!rect || rect.width <= 0) continue;
+          let ml = 0;
+          let mr = 0;
+          try {
+            const cs = win.getComputedStyle(ch);
+            ml = parseFloat(cs.marginLeft) || 0;
+            mr = parseFloat(cs.marginRight) || 0;
+          } catch (err) {}
+          total += rect.width + ml + mr;
+          count++;
+        }
+        if (count > 1) total += (count - 1) * 5;
+        return Math.ceil(total);
+      }
+
+      function measureNaturalBadgeWidth(badgeEl) {
+        if (!badgeEl) return 0;
+        const rect = badgeEl.getBoundingClientRect();
+        let w = rect ? rect.width : 0;
+        const lemmaSpan = badgeEl.querySelector("#badge-lemma-text");
+        if (lemmaSpan) {
+          const extra = Math.max(0, lemmaSpan.scrollWidth - lemmaSpan.clientWidth);
+          w += extra;
+        }
+        return Math.ceil(w);
+      }
+
+      function syncLayout() {
+        rafId = null;
+        if (!doc.contains(titleRow)) return;
+
+        const termEl = titleRow.querySelector(".ai-term-name");
+        const badgesEl = titleRow.querySelector(".ai-badges");
+        const controlsEl = titleRow.querySelector(".ai-header-controls");
+
+        const visibleBadges = [];
+        if (badgesEl) {
+          const kids = badgesEl.children;
+          for (let i = 0; i < kids.length; i++) {
+            const b = kids[i];
+            if (isVisibleEl(b)) {
+              visibleBadges.push(b);
+            } else {
+              b.classList.remove("ai-pill-first", "ai-pill-last", "ai-pill-joined");
+            }
+          }
+          for (let j = 0; j < visibleBadges.length; j++) {
+            const b = visibleBadges[j];
+            const isFirst = (j === 0);
+            const isLast = (j === visibleBadges.length - 1);
+            const isJoined = (j > 0);
+            if (b.classList.contains("ai-pill-first") !== isFirst) b.classList.toggle("ai-pill-first", isFirst);
+            if (b.classList.contains("ai-pill-last") !== isLast) b.classList.toggle("ai-pill-last", isLast);
+            if (b.classList.contains("ai-pill-joined") !== isJoined) b.classList.toggle("ai-pill-joined", isJoined);
+          }
+          if (!badgesEl.classList.contains("ai-pills-synced")) {
+            badgesEl.classList.add("ai-pills-synced");
+          }
+        }
+
+        const rowW = titleRow.clientWidth;
+        if (!rowW || rowW <= 0) return;
+
+        const termW = measureNaturalTermWidth(termEl);
+        const controlsW = (controlsEl && isVisibleEl(controlsEl))
+          ? Math.ceil(controlsEl.getBoundingClientRect().width)
+          : 0;
+
+        let badgesW = 0;
+        for (let k = 0; k < visibleBadges.length; k++) {
+          badgesW += measureNaturalBadgeWidth(visibleBadges[k]);
+        }
+        if (visibleBadges.length > 1) {
+          badgesW -= (visibleBadges.length - 1);
+        }
+
+        const hasBadges = visibleBadges.length > 0;
+        let needed = termW + controlsW + (controlsW > 0 ? 8 : 0);
+        if (hasBadges) {
+          needed += badgesW + 8;
+        }
+
+        const shouldStack = (needed + 2) > rowW;
+        if (titleRow.classList.contains("ai-header-stacked") !== shouldStack) {
+          titleRow.classList.toggle("ai-header-stacked", shouldStack);
+        }
+      }
+
+      function scheduleSync() {
+        if (rafId !== null) return;
+        const rAF = win.requestAnimationFrame || window.requestAnimationFrame;
+        if (typeof rAF === "function") {
+          rafId = rAF(syncLayout);
+        } else {
+          rafId = setTimeout(syncLayout, 16);
+        }
+      }
+
+      if (typeof win.MutationObserver === "function") {
+        const mo = new win.MutationObserver(scheduleSync);
+        mo.observe(header, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ["style"]
+        });
+      }
+
+      if (typeof win.ResizeObserver === "function") {
+        const ro = new win.ResizeObserver(scheduleSync);
+        ro.observe(titleRow);
+      }
+
+      if (doc.fonts && doc.fonts.ready && typeof doc.fonts.ready.then === "function") {
+        doc.fonts.ready.then(scheduleSync).catch(function() {});
+      }
+
+      scheduleSync();
+    }
+
     function applyToFrame(iframeEl, enabled) {
       if (!iframeEl) return;
       try {
         const doc = iframeEl.contentDocument;
         if (!doc || !doc.documentElement) return;
+        if (iframeEl.id !== "wordframeid") {
+          wireAiHeader(doc);
+        }
         const isNormalMobileWordFrame = Boolean(
           enabled &&
           iframeEl.id === "wordframeid" &&
@@ -506,6 +659,9 @@
       });
       bodyLayoutObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
+
+    // Wire #dictframes observer immediately on both PC and mobile so AI header helper always attaches
+    syncIframes();
 
     return {
       syncIframes,

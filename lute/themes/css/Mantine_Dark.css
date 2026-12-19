@@ -7021,6 +7021,8 @@ body.has-media-book #thetext.media-text-compact {
 
     /* Block 4: Standardized Segmented Pills for #dicttabs (Vertical: Normal & Video books) */
     body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs {
+        width: 100% !important;
+        box-sizing: border-box !important;
         padding: 4px 2px !important;
         gap: 8px !important;
         justify-content: flex-start !important;
@@ -7045,7 +7047,7 @@ body.has-media-book #thetext.media-text-compact {
         flex-direction: row !important;
         align-items: center !important;
         gap: 0 !important;
-        margin-left: 0 !important;
+        margin-left: auto !important;
         padding-right: 0 !important;
         flex-shrink: 0 !important;
     }
@@ -7200,6 +7202,42 @@ body.has-media-book #thetext.media-text-compact {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
     }
 
+    /* Reset styles.css sepia/invert filter on #dict-image-btn so Light Mode stays crystal-clear like Sentences & Split */
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn:hover,
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn.dict-btn-active {
+        filter: none !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: 17px 17px !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn:not(.dict-btn-active) {
+        background-color: var(--fs-glass-tab-bg) !important;
+        border: 1px solid var(--fs-glass-tab-border) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
+    body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn.dict-btn-active {
+        background-color: rgba(51, 154, 240, 0.26) !important;
+        border: 1px solid var(--primary) !important;
+        box-shadow: inset 0 0 0 1px var(--primary) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23339AF0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn:not(.dict-btn-active) {
+        background-color: var(--fs-glass-tab-bg) !important;
+        border: 1px solid var(--fs-glass-tab-border) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
+    html[data-color-scheme="light"] body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right #dicttabs #dict-image-btn.dict-btn-active {
+        background-color: rgba(25, 113, 194, 0.16) !important;
+        border: 1px solid var(--primary) !important;
+        box-shadow: inset 0 0 0 1px var(--primary) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
     body.lute-mobile-lookup-open:not(.media-fullscreen-active) #read_pane_right .dict-drag-handle::before {
         background-color: var(--fs-glass-tab-hover) !important;
         border-color: var(--fs-glass-border) !important;
@@ -7210,7 +7248,7 @@ body.has-media-book #thetext.media-text-compact {
     body.has-media-book.lute-mobile-lookup-open:not(.media-fullscreen-active) #media-tabs-slot {
         border-left: none !important;
         border-bottom: 1px solid var(--fs-glass-border) !important;
-        padding: 3px 46px 3px 8px !important;
+        padding: 3px 47px 3px 8px !important;
         min-height: 45px !important;
         display: flex !important;
         align-items: center !important;
@@ -7920,7 +7958,7 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
         box-sizing: border-box !important;
     }
 
-    /* Right column top (55%): Dict tabs bar with right clearance for uniform X button */
+    /* Right column top (55%): Dict tabs bar with right clearance (8px gap before independent X button) */
     body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #media-tabs-slot {
         grid-column: 2 !important;
         grid-row: 1 !important;
@@ -7935,6 +7973,8 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
     }
 
     body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs {
+        width: 100% !important;
+        box-sizing: border-box !important;
         padding: 4px 2px !important;
         gap: 8px !important;
         min-width: 0 !important;
@@ -7961,7 +8001,7 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
         flex-direction: row !important;
         align-items: center !important;
         gap: 0 !important;
-        margin-left: 0 !important;
+        margin-left: auto !important;
         padding-right: 0 !important;
         flex-shrink: 0 !important;
     }
@@ -8112,6 +8152,42 @@ body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell .dictfr
 
     html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs .dict-sentences-btn.dict-btn-active {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'%3E%3C/path%3E%3Cline x1='8' y1='9' x2='16' y2='9'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='14' y2='13'%3E%3C/line%3E%3C/svg%3E") !important;
+    }
+
+    /* Reset styles.css sepia/invert filter on #dict-image-btn in Mobile Fullscreen (Dark & Light) */
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn,
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn:hover,
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn.dict-btn-active {
+        filter: none !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: 16px 16px !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn:not(.dict-btn-active) {
+        background-color: var(--fs-glass-tab-bg) !important;
+        border: 1px solid var(--fs-glass-tab-border) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
+    body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn.dict-btn-active {
+        background-color: rgba(51, 154, 240, 0.26) !important;
+        border: 1px solid var(--primary) !important;
+        box-shadow: inset 0 0 0 1px var(--primary) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23339AF0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
+    html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn:not(.dict-btn-active) {
+        background-color: var(--fs-glass-tab-bg) !important;
+        border: 1px solid var(--fs-glass-tab-border) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
+    }
+
+    html[data-color-scheme="light"] body.media-fullscreen-active.media-fs-lookup-open #media-fs-lookup-shell #dicttabs #dict-image-btn.dict-btn-active {
+        background-color: rgba(25, 113, 194, 0.16) !important;
+        border: 1px solid var(--primary) !important;
+        box-shadow: inset 0 0 0 1px var(--primary) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231971C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E") !important;
     }
 
     /* Right column body (55%): Dictionary / AI iframe full remaining height */
@@ -8283,8 +8359,8 @@ html[data-fs-glass="1"][data-fs-mobile="1"] #term-form-container #term .tagify {
 }
 
 /* Block 2: Unified Single Fused Rectangular Block ("un gran cuadrado") for Term, Parents, Pronunciation, Translation */
-html[data-fs-glass="1"][data-fs-mobile="1"] #term-form-container #term > div:not(#status-container):not(#term-button-container) {
-    grid-column: 1 / -1 !important;
+/* Keep base wrapper at 2-ID specificity (no :not(#id):not(#id)) so fused -7px margins & vertical Tags col span always win */
+html[data-fs-glass="1"][data-fs-mobile="1"] #term-form-container #term > div {
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
@@ -9103,34 +9179,160 @@ html[data-fs-glass="1"][data-color-scheme="light"] .ai-audio-speaker-btn {
     border-color: rgba(15, 23, 42, 0.16) !important;
 }
 
-/* Block 5: Mobile AI Dictionary Header Segmented Pill [✦|↻|⚙] (ZERO edits to lookup.html) */
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls {
-    display: inline-flex !important;
+/* Block 5: AI Dictionary Header Segmented Pills (.ai-badges + [✦|↻|⚙]) + Smart 1-or-2-line Placement (PC & Mobile, Dark & Light, ZERO edits to lookup.html) */
+html body .ai-header .ai-title-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 0 !important;
-    flex-shrink: 0 !important;
+    justify-content: flex-start !important;
+    gap: 6px 8px !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source .source-text {
+html body .ai-header .ai-title-row .ai-term-header-left {
+    display: contents !important;
+}
+
+html body .ai-header .ai-title-row .ai-term-name {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+}
+
+/* Stacked 2-line mode (.ai-header-stacked): Line 1 = term + audio ONLY; Line 2 = .ai-badges (left) + [✦|↻|⚙] (right) */
+html body .ai-header .ai-title-row.ai-header-stacked .ai-term-name {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+}
+
+/* Unified Segmented Pill for .ai-badges (matching [✦|↻|⚙] height: 28px PC / 30px Mobile, 6px outer radii, -1px seams) */
+html body .ai-header .ai-title-row .ai-badges {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 0 1 auto !important;
+}
+
+html body .ai-header .ai-title-row.ai-header-stacked .ai-badges {
+    max-width: calc(100% - 92px) !important;
+}
+
+html[data-fs-mobile="1"] body .ai-header .ai-title-row.ai-header-stacked .ai-badges {
+    max-width: calc(100% - 98px) !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges:not(:has(> :not([style*="display: none"]):not([style*="display:none"]))) {
     display: none !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source:not([style*="display: none"]):not([style*="display:none"]),
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-refresh,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-settings {
+html body .ai-header .ai-title-row .ai-badges > .ai-badge {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    border-radius: 0 !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+html[data-fs-mobile="1"] body .ai-header .ai-title-row .ai-badges > .ai-badge {
+    height: 30px !important;
+    min-height: 30px !important;
+}
+
+/* Pure CSS fallbacks for initial paint + JS-synced classes (.ai-pill-first / .ai-pill-last / .ai-pill-joined) */
+html body .ai-header .ai-title-row .ai-badges.ai-pills-synced > .ai-badge.ai-pill-joined,
+html body .ai-header .ai-title-row .ai-badges:not(.ai-pills-synced) > #badge-pos:not([style*="display: none"]):not([style*="display:none"]) + #btn-add-parent {
+    margin-left: -1px !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges.ai-pills-synced > .ai-badge.ai-pill-first,
+html body .ai-header .ai-title-row .ai-badges:not(.ai-pills-synced) > #badge-pos,
+html body .ai-header .ai-title-row .ai-badges:not(.ai-pills-synced) > #badge-pos[style*="none"] + #btn-add-parent {
+    margin-left: 0 !important;
+    border-top-left-radius: 6px !important;
+    border-bottom-left-radius: 6px !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges.ai-pills-synced > .ai-badge.ai-pill-last,
+html body .ai-header .ai-title-row .ai-badges:not(.ai-pills-synced) > #btn-add-parent,
+html body .ai-header .ai-title-row .ai-badges:not(.ai-pills-synced) > #badge-pos:has(+ #btn-add-parent[style*="none"]) {
+    border-top-right-radius: 6px !important;
+    border-bottom-right-radius: 6px !important;
+}
+
+/* Keep POS crisp & allow long BASE: idioms to truncate gracefully without pushing [✦|↻|⚙] to a 3rd line */
+html body .ai-header .ai-title-row .ai-badges > #badge-pos {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges > #btn-add-parent {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    z-index: 2 !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges > #btn-add-parent svg {
+    flex-shrink: 0 !important;
+    margin-right: 4px !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges > #btn-add-parent #badge-lemma-text {
+    display: block !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+html body .ai-header .ai-title-row .ai-badges > .ai-badge:hover,
+html body .ai-header .ai-title-row .ai-badges > .ai-badge:active {
+    z-index: 3 !important;
+}
+
+html body .ai-header .ai-title-row .ai-header-controls {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+}
+
+html body .ai-header .ai-title-row .ai-header-controls #badge-source .source-text {
+    display: none !important;
+}
+
+html body .ai-header .ai-title-row .ai-header-controls #badge-source:not([style*="display: none"]):not([style*="display:none"]),
+html body .ai-header .ai-title-row .ai-header-controls #btn-refresh,
+html body .ai-header .ai-title-row .ai-header-controls #btn-settings {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-refresh,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-settings {
-    width: 30px !important;
-    min-width: 30px !important;
-    max-width: 30px !important;
-    height: 30px !important;
-    min-height: 30px !important;
+html body .ai-header .ai-title-row .ai-header-controls #badge-source,
+html body .ai-header .ai-title-row .ai-header-controls #btn-refresh,
+html body .ai-header .ai-title-row .ai-header-controls #btn-settings {
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 0 !important;
@@ -9138,66 +9340,120 @@ html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-settings {
     z-index: 1 !important;
     box-sizing: border-box !important;
     line-height: 1 !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+    background: var(--ai-btn-bg, var(--surface-elevated)) !important;
+    border: 1px solid var(--ai-border-strong, var(--border)) !important;
     box-shadow: none !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source {
+html[data-fs-mobile="1"] body .ai-header .ai-title-row .ai-header-controls #badge-source,
+html[data-fs-mobile="1"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh,
+html[data-fs-mobile="1"] body .ai-header .ai-title-row .ai-header-controls #btn-settings {
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+}
+
+html body .ai-header .ai-title-row .ai-header-controls #badge-source {
     border-radius: 6px 0 0 6px !important;
     gap: 0 !important;
     font-size: 13px !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source .source-icon {
+html body .ai-header .ai-title-row .ai-header-controls #badge-source.is-live {
+    color: var(--ai-purple, #9775FA) !important;
+    border-color: var(--ai-purple-border, rgba(151, 117, 250, 0.55)) !important;
+    z-index: 2 !important;
+}
+
+html body .ai-header .ai-title-row .ai-header-controls #badge-source .source-icon {
     margin: 0 !important;
     font-size: 13px !important;
     line-height: 1 !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-refresh {
+html body .ai-header .ai-title-row .ai-header-controls #btn-refresh {
     margin-left: -1px !important;
     border-radius: 0 !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source[style*="none"] + #btn-refresh {
+html body .ai-header .ai-title-row .ai-header-controls #badge-source[style*="none"] + #btn-refresh {
     margin-left: 0 !important;
     border-top-left-radius: 6px !important;
     border-bottom-left-radius: 6px !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-settings {
+html body .ai-header .ai-title-row .ai-header-controls #btn-settings {
     margin-left: -1px !important;
     border-radius: 0 6px 6px 0 !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source:hover,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #badge-source:active,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-refresh:hover,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-refresh:active,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-settings:hover,
-html[data-fs-glass="1"][data-fs-mobile="1"] .ai-header-controls #btn-settings:active {
+html body .ai-header .ai-title-row .ai-header-controls #badge-source:hover,
+html body .ai-header .ai-title-row .ai-header-controls #badge-source:active,
+html body .ai-header .ai-title-row .ai-header-controls #btn-refresh:hover,
+html body .ai-header .ai-title-row .ai-header-controls #btn-refresh:active,
+html body .ai-header .ai-title-row .ai-header-controls #btn-settings:hover,
+html body .ai-header .ai-title-row .ai-header-controls #btn-settings:active {
+    background: var(--ai-surface-hover, var(--hover-tint-sm)) !important;
+    border-color: var(--text-muted, var(--ai-border-strong)) !important;
+    z-index: 3 !important;
+}
+
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-settings {
+    background: #FFFFFF !important;
+    border-color: rgba(15, 23, 42, 0.22) !important;
+}
+
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source.is-live {
+    border-color: rgba(121, 80, 242, 0.55) !important;
+}
+
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source:hover,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source:active,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh:hover,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh:active,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-settings:hover,
+html[data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-settings:active {
+    background: #F1F3F5 !important;
+    border-color: rgba(15, 23, 42, 0.42) !important;
+}
+
+/* Glass surface tint for [✦|↻|⚙] when opened inside floating glossy popups (PC fullscreen & Mobile) */
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #badge-source,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #btn-settings {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+}
+
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #badge-source:hover,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #badge-source:active,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh:hover,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh:active,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #btn-settings:hover,
+html[data-fs-glass="1"] body .ai-header .ai-title-row .ai-header-controls #btn-settings:active {
     background: rgba(255, 255, 255, 0.16) !important;
     border-color: rgba(255, 255, 255, 0.38) !important;
-    z-index: 2 !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #badge-source,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #btn-refresh,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #btn-settings {
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-settings {
     background: rgba(255, 255, 255, 0.84) !important;
-    border: 1px solid rgba(15, 23, 42, 0.24) !important;
+    border-color: rgba(15, 23, 42, 0.24) !important;
 }
 
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #badge-source:hover,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #badge-source:active,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #btn-refresh:hover,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #btn-refresh:active,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #btn-settings:hover,
-html[data-fs-glass="1"][data-fs-mobile="1"][data-color-scheme="light"] .ai-header-controls #btn-settings:active {
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source:hover,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #badge-source:active,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh:hover,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-refresh:active,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-settings:hover,
+html[data-fs-glass="1"][data-color-scheme="light"] body .ai-header .ai-title-row .ai-header-controls #btn-settings:active {
     background: rgba(255, 255, 255, 0.98) !important;
     border-color: rgba(15, 23, 42, 0.42) !important;
-    z-index: 2 !important;
 }
 
 /* ================================================================
