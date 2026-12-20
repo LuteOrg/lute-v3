@@ -112,13 +112,13 @@
       stateDuration: 0,  /* never expire saved state. */
       search: { search: initial_search },
       columns: [
-        { name: "BkTitle", width: "40%", render: render_book_title },
-        { name: "LgName", width: "10%", data: "LgName" },
-        { name: "TagList", width: "10%", data: "TagList" },
-        { name: "WordCount", width: "10%", data: "WordCount" },
-        { name: "UnknownPercent", "searchable": false, render: render_book_stats_graph_placeholder },
-        { name: "LastOpenedDate", "searchable": false, render: render_last_opened_date },
-        { width: "8%", "searchable": false, "orderable": false, render: render_book_actions },
+        { name: "BkTitle", width: "40%", className: "col-book-title", render: render_book_title },
+        { name: "LgName", width: "10%", className: "col-book-lang", data: "LgName" },
+        { name: "TagList", width: "10%", className: "col-book-tags", data: "TagList" },
+        { name: "WordCount", width: "10%", className: "col-book-words", data: "WordCount" },
+        { name: "UnknownPercent", className: "col-book-status", "searchable": false, render: render_book_stats_graph_placeholder },
+        { name: "LastOpenedDate", className: "col-book-lastread", "searchable": false, render: render_last_opened_date },
+        { width: "8%", className: "col-book-actions", "searchable": false, "orderable": false, render: render_book_actions },
       ],
       createdRow: function(row, data, dataIndex) { ajax_in_book_stats(row, data, dataIndex); },
       ajax: {
@@ -205,8 +205,83 @@
     move_datatables_controls_to_config_widget();
     setup_mobile_header_language_filter();
 
+    const mobileMq = window.matchMedia('(max-width: 768px)');
+    const configItems = $('#datatables_config_items');
+    let configBackdrop = null;
+
+    const ensureMobileConfigChrome = function() {
+      if (!configBackdrop) {
+        configBackdrop = $('<div id="datatables_config_backdrop" aria-hidden="true"></div>');
+        configBackdrop.on('click', function() {
+          closeMobileConfigModal();
+        });
+        $('body').append(configBackdrop);
+      }
+      if (!configItems.find('.dt-config-modal-header').length) {
+        const header = $(
+          '<div class="dt-config-modal-header">' +
+            '<span class="dt-config-modal-title">Table options</span>' +
+            '<button type="button" class="dt-config-modal-close" aria-label="Close">&times;</button>' +
+          '</div>'
+        );
+        header.find('.dt-config-modal-close').on('click', function() {
+          closeMobileConfigModal();
+        });
+        configItems.prepend(header);
+      }
+    };
+
+    const closeMobileConfigModal = function() {
+      configItems.hide();
+      if (configBackdrop) {
+        configBackdrop.removeClass('is-open');
+      }
+    };
+
+    const openMobileConfigModal = function() {
+      ensureMobileConfigChrome();
+      configItems.show();
+      if (configBackdrop) {
+        configBackdrop.addClass('is-open');
+      }
+    };
+
     $("#datatables_config_toggle").click(function() {
-      $("#datatables_config_items").toggle();
+      if (!mobileMq.matches) {
+        configItems.toggle();
+        return;
+      }
+      if (configItems.is(':visible')) {
+        closeMobileConfigModal();
+      } else {
+        openMobileConfigModal();
+      }
+    });
+
+    $(document).on('keydown.mobileTableConfig', function(e) {
+      if (e.key !== 'Escape' || !mobileMq.matches) return;
+      if ($('div.dt-button-collection:visible').length) return;
+      if (configItems.is(':visible')) {
+        closeMobileConfigModal();
+      }
+    });
+
+    $(document).on('buttons-popover.dt.mobileColvis', function(e) {
+      if (!mobileMq.matches) return;
+      const collection = $(e.target);
+      if (!collection.hasClass('dt-button-collection')) return;
+      if (!collection.find('.dt-colvis-modal-header').length) {
+        const header = $(
+          '<div class="dt-colvis-modal-header">' +
+            '<span class="dt-colvis-modal-title">Visible columns</span>' +
+            '<button type="button" class="dt-colvis-modal-close" aria-label="Close">&times;</button>' +
+          '</div>'
+        );
+        header.find('.dt-colvis-modal-close').on('click', function() {
+          $('div.dt-button-background').trigger('click');
+        });
+        collection.prepend(header);
+      }
     });
   });
 
