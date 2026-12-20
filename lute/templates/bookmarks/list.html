@@ -56,9 +56,9 @@
         bottomEnd: 'paging'
       },
       columns: [
-        { name: "TxOrder", data: "TxOrder", width: "5%" },
-        { name: "TbTitle", width: "70%", render: render_page_link },
-        { data: null, width: "15%", searchable: false, orderable: false, render: render_bookmark_actions },
+        { name: "TxOrder", data: "TxOrder", className: "col-bm-page", width: "5%" },
+        { name: "TbTitle", width: "70%", className: "col-bm-desc", render: render_page_link },
+        { data: null, width: "15%", className: "col-bm-actions", searchable: false, orderable: false, render: render_bookmark_actions },
       ],
       buttons: [
         {
@@ -98,8 +98,83 @@
     setup_bookmark_datatable("{{ initial_search or '' }}");
     move_datatables_controls_to_config_widget();
 
+    const mobileMq = window.matchMedia('(max-width: 768px)');
+    const configItems = $('#datatables_config_items');
+    let configBackdrop = null;
+
+    const ensureMobileConfigChrome = function() {
+      if (!configBackdrop) {
+        configBackdrop = $('<div id="datatables_config_backdrop" aria-hidden="true"></div>');
+        configBackdrop.on('click', function() {
+          closeMobileConfigModal();
+        });
+        $('body').append(configBackdrop);
+      }
+      if (!configItems.find('.dt-config-modal-header').length) {
+        const header = $(
+          '<div class="dt-config-modal-header">' +
+            '<span class="dt-config-modal-title">Table options</span>' +
+            '<button type="button" class="dt-config-modal-close" aria-label="Close">&times;</button>' +
+          '</div>'
+        );
+        header.find('.dt-config-modal-close').on('click', function() {
+          closeMobileConfigModal();
+        });
+        configItems.prepend(header);
+      }
+    };
+
+    const closeMobileConfigModal = function() {
+      configItems.hide();
+      if (configBackdrop) {
+        configBackdrop.removeClass('is-open');
+      }
+    };
+
+    const openMobileConfigModal = function() {
+      ensureMobileConfigChrome();
+      configItems.show();
+      if (configBackdrop) {
+        configBackdrop.addClass('is-open');
+      }
+    };
+
     $("#datatables_config_toggle").click(function() {
-      $("#datatables_config_items").toggle();
+      if (!mobileMq.matches) {
+        configItems.toggle();
+        return;
+      }
+      if (configItems.is(':visible')) {
+        closeMobileConfigModal();
+      } else {
+        openMobileConfigModal();
+      }
+    });
+
+    $(document).on('keydown.mobileTableConfig', function(e) {
+      if (e.key !== 'Escape' || !mobileMq.matches) return;
+      if ($('div.dt-button-collection:visible').length) return;
+      if (configItems.is(':visible')) {
+        closeMobileConfigModal();
+      }
+    });
+
+    $(document).on('buttons-popover.dt.mobileColvis', function(e) {
+      if (!mobileMq.matches) return;
+      const collection = $(e.target);
+      if (!collection.hasClass('dt-button-collection')) return;
+      if (!collection.find('.dt-colvis-modal-header').length) {
+        const header = $(
+          '<div class="dt-colvis-modal-header">' +
+            '<span class="dt-colvis-modal-title">Visible columns</span>' +
+            '<button type="button" class="dt-colvis-modal-close" aria-label="Close">&times;</button>' +
+          '</div>'
+        );
+        header.find('.dt-colvis-modal-close').on('click', function() {
+          $('div.dt-button-background').trigger('click');
+        });
+        collection.prepend(header);
+      }
     });
   });
 
