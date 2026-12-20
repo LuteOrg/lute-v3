@@ -114,7 +114,7 @@
       columns: [
         { name: "BkTitle", width: "40%", className: "col-book-title", render: render_book_title },
         { name: "LgName", width: "10%", className: "col-book-lang", data: "LgName" },
-        { name: "TagList", width: "10%", className: "col-book-tags", data: "TagList" },
+        { name: "TagList", width: "10%", className: "col-book-tags", data: "TagList", render: render_book_tags },
         { name: "WordCount", width: "10%", className: "col-book-words", data: "WordCount" },
         { name: "UnknownPercent", className: "col-book-status", "searchable": false, render: render_book_stats_graph_placeholder },
         { name: "LastOpenedDate", className: "col-book-lastread", "searchable": false, render: render_last_opened_date },
@@ -178,7 +178,8 @@
 
     const mq = window.matchMedia('(max-width: 768px)');
     const syncPosition = function() {
-      if (mq.matches) {
+      const shouldMountInHeader = mq.matches || document.body.classList.contains('lute-home-page');
+      if (shouldMountInHeader) {
         if (dropdown.parentNode !== header) {
           header.insertBefore(dropdown, searchContainer);
         }
@@ -195,6 +196,84 @@
     }
   };
 
+  let setup_home_pc_toolbar = function() {
+    if (!document.body.classList.contains('lute-home-page')) {
+      return;
+    }
+
+    if (book_listing_table) {
+      $('#header-search-input').val(book_listing_table.search() || '');
+    }
+    $('#header-search-input').attr('placeholder', 'Search books...');
+
+    const dtInfo = document.querySelector('#booktable_wrapper .dt-info');
+    const configWidget = document.getElementById('datatables_config_widget');
+    const configItems = document.getElementById('datatables_config_items');
+    const movableNodes = [dtInfo, configWidget, configItems].filter(Boolean);
+    const anchors = movableNodes.map(function(node) {
+      const anchor = document.createComment('home-pc-toolbar-anchor');
+      if (node.parentNode) {
+        node.parentNode.insertBefore(anchor, node);
+      }
+      return { node: node, anchor: anchor };
+    });
+
+    const pcMq = window.matchMedia('(min-width: 769px)');
+    const syncPcToolbar = function() {
+      let metaBar = document.getElementById('home-pc-toolbar-meta');
+      if (pcMq.matches) {
+        const tableEl = document.getElementById('booktable');
+        if (tableEl && tableEl.parentNode) {
+          if (!metaBar) {
+            metaBar = document.createElement('div');
+            metaBar.id = 'home-pc-toolbar-meta';
+          }
+          if (metaBar.parentNode !== tableEl.parentNode || metaBar.nextSibling !== tableEl) {
+            tableEl.parentNode.insertBefore(metaBar, tableEl);
+          }
+          movableNodes.forEach(function(node) {
+            if (node.parentNode !== metaBar) {
+              metaBar.appendChild(node);
+            }
+          });
+        }
+        $('#datatables_config_backdrop').removeClass('is-open');
+      } else {
+        anchors.forEach(function(entry) {
+          if (entry.anchor.parentNode) {
+            entry.anchor.parentNode.insertBefore(entry.node, entry.anchor.nextSibling);
+          }
+        });
+        if (metaBar && metaBar.parentNode) {
+          metaBar.parentNode.removeChild(metaBar);
+        }
+      }
+    };
+
+    syncPcToolbar();
+    if (typeof pcMq.addEventListener === 'function') {
+      pcMq.addEventListener('change', syncPcToolbar);
+    } else if (typeof pcMq.addListener === 'function') {
+      pcMq.addListener(syncPcToolbar);
+    }
+
+    $(document).on('click.homePcConfig', function(e) {
+      if (!pcMq.matches || !configItems || !$(configItems).is(':visible')) return;
+      if ($(e.target).closest('#datatables_config_widget, #datatables_config_items, .dt-button-collection, .dt-button-background').length) {
+        return;
+      }
+      $(configItems).hide();
+    });
+
+    $(document).on('keydown.homePcConfig', function(e) {
+      if (e.key !== 'Escape' || !pcMq.matches) return;
+      if ($('div.dt-button-collection:visible').length) return;
+      if (configItems && $(configItems).is(':visible')) {
+        $(configItems).hide();
+      }
+    });
+  };
+
   $(document).ready(function () {
     const current_language_id = {{ current_language_id }};
     // Language filter is set up first, because its value
@@ -204,10 +283,22 @@
 
     move_datatables_controls_to_config_widget();
     setup_mobile_header_language_filter();
+    setup_home_pc_toolbar();
 
     const mobileMq = window.matchMedia('(max-width: 768px)');
     const configItems = $('#datatables_config_items');
     let configBackdrop = null;
+
+    const clearBackdropOnDesktop = function() {
+      if (!mobileMq.matches && configBackdrop) {
+        configBackdrop.removeClass('is-open');
+      }
+    };
+    if (typeof mobileMq.addEventListener === 'function') {
+      mobileMq.addEventListener('change', clearBackdropOnDesktop);
+    } else if (typeof mobileMq.addListener === 'function') {
+      mobileMq.addListener(clearBackdropOnDesktop);
+    }
 
     const ensureMobileConfigChrome = function() {
       if (!configBackdrop) {
@@ -246,7 +337,7 @@
       }
     };
 
-    $("#datatables_config_toggle").click(function() {
+    $("#datatables_config_widget").on('click', function() {
       if (!mobileMq.matches) {
         configItems.toggle();
         return;
@@ -283,6 +374,52 @@
         collection.prepend(header);
       }
     });
+
+    const clearDesktopColvisPosition = function(el) {
+      if (!el) return;
+      ['position', 'left', 'top', 'width', 'min-width', 'max-width', 'right', 'margin'].forEach(function(prop) {
+        el.style.removeProperty(prop);
+      });
+    };
+
+    $(document).on('buttons-popover.dt.desktopColvis', function(e) {
+      if (!document.body.classList.contains('lute-home-page')) return;
+      const collection = e.target;
+      if (!collection || !collection.classList || !collection.classList.contains('dt-button-collection')) return;
+      if (mobileMq.matches) {
+        clearDesktopColvisPosition(collection);
+        return;
+      }
+      requestAnimationFrame(function() {
+        if (mobileMq.matches) {
+          clearDesktopColvisPosition(collection);
+          return;
+        }
+        const btn = document.querySelector('#datatables_config_items button.buttons-colvis');
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const w = Math.round(rect.width) + 'px';
+        collection.style.setProperty('position', 'fixed', 'important');
+        collection.style.setProperty('left', Math.round(rect.left) + 'px', 'important');
+        collection.style.setProperty('top', Math.round(rect.bottom + 6) + 'px', 'important');
+        collection.style.setProperty('width', w, 'important');
+        collection.style.setProperty('min-width', w, 'important');
+        collection.style.setProperty('max-width', w, 'important');
+        collection.style.setProperty('right', 'auto', 'important');
+        collection.style.setProperty('margin', '0', 'important');
+      });
+    });
+
+    const syncColvisOnResize = function() {
+      if (mobileMq.matches) {
+        document.querySelectorAll('div.dt-button-collection').forEach(clearDesktopColvisPosition);
+      }
+    };
+    if (typeof mobileMq.addEventListener === 'function') {
+      mobileMq.addEventListener('change', syncColvisOnResize);
+    } else if (typeof mobileMq.addListener === 'function') {
+      mobileMq.addListener(syncColvisOnResize);
+    }
   });
 
 
@@ -329,6 +466,22 @@
 
   // Rendering helpers. =================================================
   // each row in the table is a json dict, the keys are the SQL column names.
+
+  let render_book_tags = function(data, type) {
+    if (type !== 'display') {
+      return data || '';
+    }
+    if (!data || !String(data).trim()) {
+      return '';
+    }
+    const parts = String(data).split(',').map(t => t.trim()).filter(Boolean);
+    if (!parts.length) {
+      return '';
+    }
+    return parts
+      .map(t => `<span class="book-tag-chip">${$('<div>').text(t).html()}</span>`)
+      .join('<span class="book-tag-sep">, </span>');
+  };
 
   let render_book_title = function ( data, type, row, meta ) {
     const bkid = parseInt(row['BkID']);
@@ -454,6 +607,10 @@
   // added class is used for changing static image to rotating arrow animation
   document.querySelector(".refresh").addEventListener("click", function(e) {
     e.target.classList.add("refreshed");
+    e.stopPropagation();
+  });
+
+  $(document).on('click', 'body.lute-home-page #booktable thead th a.refresh', function(e) {
     e.stopPropagation();
   });
 

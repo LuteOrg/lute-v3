@@ -48,6 +48,7 @@
   {% set is_reader_view = request.blueprint == 'read' or request.path.startswith('/read/') %}
   {% if not is_reader_view %}
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/app_ui_overhaul.css') }}" />
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/app_ui_desktop.css') }}" />
   {% endif %}
 
   {% block preloadassets %}{% endblock %}
@@ -127,7 +128,9 @@
     })();
   </script>
 </head>
-<body{% if not is_reader_view %} class="lute-app-ui"{% endif %}>
+{% set extra_body_class %}{% block body_class %}{% endblock %}{% endset %}
+{% set body_classes = (('lute-app-ui ' if not is_reader_view else '') ~ (extra_body_class | trim)) | trim %}
+<body{% if body_classes %} class="{{ body_classes }}"{% endif %}>
 
 <div class="container">
   {% if config.ENV == 'dev' %}

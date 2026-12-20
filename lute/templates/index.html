@@ -9,6 +9,7 @@
 
 {# Must pass empty block to base, or an empty h1 is written. #}
 {% block header %}{% endblock %}
+{% block body_class %}lute-home-page{% endblock %}
 
 {% block body %}
 
@@ -48,20 +49,7 @@
 <script>
   (function() {
     const mq = window.matchMedia('(max-width: 768px)');
-    const mountStreakPill = function() {
-      const streakBlock = document.getElementById('home-reading-streak');
-      const existing = document.getElementById('mobile-streak-badge');
-      if (!mq.matches) {
-        if (existing) existing.remove();
-        if (streakBlock) streakBlock.classList.remove('has-mobile-streak-pill');
-        return;
-      }
-      if (!streakBlock || existing) return;
-      const header = document.querySelector('.menu-bar .header');
-      if (!header) return;
-
-      const match = (streakBlock.textContent || '').match(/(\d+)/);
-      const count = match ? parseInt(match[1], 10) : {{ reading_streak | int }};
+    const buildStreakBadge = function(id, gradId, count) {
       let tier = 'streak-tier-0';
       if (count >= 100) tier = 'streak-tier-4';
       else if (count >= 30) tier = 'streak-tier-3';
@@ -73,18 +61,18 @@
 
       const badge = document.createElement('a');
       badge.href = '/stats/';
-      badge.id = 'mobile-streak-badge';
+      badge.id = id;
       badge.className = tier;
       badge.setAttribute('aria-label', 'Reading Streak: ' + count + ' day' + (count !== 1 ? 's' : ''));
       badge.innerHTML =
         '<svg class="streak-emblem-svg" viewBox="0 0 36 36" aria-hidden="true">' +
           '<defs>' +
-            '<linearGradient id="mobile-streak-flame-grad" x1="0%" y1="100%" x2="100%" y2="0%">' +
+            '<linearGradient id="' + gradId + '" x1="0%" y1="100%" x2="100%" y2="0%">' +
               '<stop offset="0%" class="flame-stop-start"></stop>' +
               '<stop offset="100%" class="flame-stop-end"></stop>' +
             '</linearGradient>' +
           '</defs>' +
-          '<path class="streak-flame-outer" fill="url(#mobile-streak-flame-grad)" d="M18.6 3.0 C23.8 8.2 29.8 13.8 29.8 21.8 C29.8 28.5 24.7 33.2 18.0 33.2 C11.3 33.2 6.2 28.5 6.2 21.8 C6.2 17.4 8.2 13.3 10.7 10.3 C10.9 12.6 12.1 14.2 13.6 14.9 C12.8 10.5 15.0 6.1 18.6 3.0 Z"/>' +
+          '<path class="streak-flame-outer" fill="url(#' + gradId + ')" d="M18.6 3.0 C23.8 8.2 29.8 13.8 29.8 21.8 C29.8 28.5 24.7 33.2 18.0 33.2 C11.3 33.2 6.2 28.5 6.2 21.8 C6.2 17.4 8.2 13.3 10.7 10.3 C10.9 12.6 12.1 14.2 13.6 14.9 C12.8 10.5 15.0 6.1 18.6 3.0 Z"/>' +
           '<path class="streak-flame-core" d="M18.3 14.4 C21.6 17.6 24.4 20.6 24.4 24.4 C24.4 28.3 21.6 31.2 18.0 31.2 C14.4 31.2 11.6 28.3 11.6 24.4 C11.6 21.9 12.8 19.6 14.4 18.0 C14.6 19.4 15.4 20.3 16.2 20.7 C15.9 18.2 16.9 16.0 18.3 14.4 Z"/>' +
           '<g class="streak-sparkles">' +
             '<path d="M30.5 3.3 L31.3 5.7 L33.7 6.5 L31.3 7.3 L30.5 9.7 L29.7 7.3 L27.3 6.5 L29.7 5.7 Z"/>' +
@@ -93,20 +81,48 @@
           '</g>' +
           '<text class="streak-number" x="18" y="24.8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="800" font-size="' + fontSize + '" paint-order="stroke fill" stroke-linejoin="round" stroke-width="3.2">' + count + '</text>' +
         '</svg>';
-
-      const langSel = header.querySelector('#defaultLanguageSelect, #language_filter');
-      const refNode = langSel || header.querySelector('#header-search-container') || header.querySelector('#theme-toggle-btn');
-      if (refNode) {
-        header.insertBefore(badge, refNode);
-      } else {
-        header.appendChild(badge);
-      }
-      streakBlock.classList.add('has-mobile-streak-pill');
+      return badge;
     };
 
-    if (!mq.matches && typeof mq.addEventListener !== 'function') {
-      return;
-    }
+    const mountStreakPill = function() {
+      const streakBlock = document.getElementById('home-reading-streak');
+      const existingMobile = document.getElementById('mobile-streak-badge');
+      const existingDesktop = document.getElementById('desktop-streak-badge');
+      const header = document.querySelector('.menu-bar .header');
+      if (!streakBlock || !header) return;
+
+      const match = (streakBlock.textContent || '').match(/(\d+)/);
+      const count = match ? parseInt(match[1], 10) : {{ reading_streak | int }};
+
+      if (mq.matches) {
+        if (existingDesktop) existingDesktop.remove();
+        streakBlock.classList.remove('has-desktop-streak-pill');
+        if (existingMobile) return;
+
+        const badge = buildStreakBadge('mobile-streak-badge', 'mobile-streak-flame-grad', count);
+        const langSel = header.querySelector('#defaultLanguageSelect, #language_filter');
+        const refNode = langSel || header.querySelector('#header-search-container') || header.querySelector('#theme-toggle-btn');
+        if (refNode) {
+          header.insertBefore(badge, refNode);
+        } else {
+          header.appendChild(badge);
+        }
+        streakBlock.classList.add('has-mobile-streak-pill');
+      } else {
+        if (existingMobile) existingMobile.remove();
+        streakBlock.classList.remove('has-mobile-streak-pill');
+        if (!document.body.classList.contains('lute-home-page') || existingDesktop) return;
+
+        const badge = buildStreakBadge('desktop-streak-badge', 'desktop-streak-flame-grad', count);
+        const themeBtn = header.querySelector('#theme-toggle-btn');
+        if (themeBtn) {
+          header.insertBefore(badge, themeBtn);
+        } else {
+          header.appendChild(badge);
+        }
+        streakBlock.classList.add('has-desktop-streak-pill');
+      }
+    };
 
     if (window.jQuery) {
       window.jQuery(document).ready(mountStreakPill);
