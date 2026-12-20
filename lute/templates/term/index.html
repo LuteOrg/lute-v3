@@ -5,10 +5,48 @@
 
 {% block body %}
 
-<p>
-  <img id="showHideFilters" src="{{ url_for('static', filename='icn/plus-button.png') }}" />
-  Filters
-</p>
+<style>
+  .term-index-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .term-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 1em 0 0 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .term-action-dropdown.dropdown-open .term-action-content {
+    display: block;
+  }
+</style>
+
+<div class="term-index-toolbar">
+  <button type="button" id="showHideFiltersBtn" class="term-filter-toggle" aria-expanded="false" aria-controls="filterControls">
+    <img id="showHideFilters" src="{{ url_for('static', filename='icn/plus-button.png') }}" alt="" />
+    <span>Filters</span>
+  </button>
+
+  <div id="term_actions" class="term-action-dropdown" onmouseover="activate_term_actions();">
+    <button type="button" class="term-action-button">Actions</button>
+    <div class="term-action-content">
+      <a href="/term/new">Create new</a>
+      <a id="term_action_bulk_edit" class="bulkActionLink" href="#" onclick="show_bulk_edit_form(event, this);">Bulk edit</a>
+      <a id="term_action_post_anki" href="#" onclick="post_anki(event);">Create Anki cards</a>
+      <a id="term_action_bulk_delete" class="bulkActionLink" href="#" onclick="bulk_delete(event);">Delete selected</a>
+      <a id="term_action_export_csv" href="#" onclick="export_csv(event);">Export CSV</a>
+    </div>
+  </div>
+</div>
+
 <div id="filterControls" style="display: none; margin-left: 20px;">
   <table>
     <tr>
@@ -20,6 +58,7 @@
           {% endfor %}
         </select>
       </td>
+    </tr>
     <tr>
       <td>Parent terms only</td>
       <td>
@@ -68,18 +107,6 @@
   <br />
 </div>
 
-
-<div id="term_actions" class="term-action-dropdown" onmouseover="activate_term_actions();">
-  <button class="term-action-button">Actions</button>
-  <div class="term-action-content">
-    <a href="/term/new">Create new</a>
-    <a id="term_action_bulk_edit" class="bulkActionLink" href="#" onclick="show_bulk_edit_form(event, this);">Bulk edit</a>
-    <a id="term_action_post_anki" href="#" onclick="post_anki(event);">Create Anki cards</a>
-    <a id="term_action_bulk_delete" class="bulkActionLink" href="#" onclick="bulk_delete(event);">Delete selected</a>
-    <a id="term_action_export_csv" href="#" onclick="export_csv(event);">Export CSV</a>
-  </div>
-</div>
-
 <div id="bulkEditDiv" class="actionDiv" style="display: none;">
   <form id="term-form" name="term_bulk_form" method="POST" action="/term/bulk_edit_from_index">
     <div id="term-bulk-form-fields">
@@ -120,7 +147,7 @@
     function _show_saved_checkmark(td) {
       const tooltip = $('<div class="ajax-saved-checkmark">&#10003;</div>').hide();
       $('body').append(tooltip);
-      const targetElement = $(td);
+      const targetElement = $(td).is(':visible') ? $(td) : $(td).closest('tr');
       const offset = targetElement.offset();
       const offset_left = offset.left + targetElement.outerWidth() - tooltip.outerWidth() + 5;
       tooltip.css({ top: offset.top + 5, left: offset_left });
@@ -186,13 +213,29 @@
         suppressBlur = true;
       });
 
-      // After add/remove, set focus on the tagify input span again,
-      // so that tagify.on('blur') is fired when leaving the input box.
-      tagify.on('add remove', function() {
+      // After add, keep focus on the tagify input span so blur saves when leaving.
+      tagify.on('add', function() {
         suppressBlur = true;
         setTimeout(function() {
           const s = $(tagify.DOM.scope);
-          s.find("span.tagify__input").last().focus();
+          if (s.is(':visible')) {
+            s.find("span.tagify__input").last().focus();
+          }
+          suppressBlur = false;
+        }, 0);
+      });
+
+      // On remove (e.g. tapping ×), persist immediately once tagify.value is updated.
+      // This ensures mobile deletions persist even if the empty cell hides or no blur occurs,
+      // and updates old_state so any later blur on desktop will not double-post.
+      tagify.on('remove', function() {
+        suppressBlur = true;
+        setTimeout(function() {
+          post_if_changed();
+          const s = $(tagify.DOM.scope);
+          if (window.innerWidth > 768 && s.is(':visible')) {
+            s.find("span.tagify__input").last().focus();
+          }
           suppressBlur = false;
         }, 0);
       });
@@ -583,6 +626,9 @@
           "{{ url_for('static', filename='icn/plus-button.png') }}" :
           "{{ url_for('static', filename='icn/minus-button.png') }}";
     $('#showHideFilters').prop('src', new_src);
+    $('#showHideFiltersBtn')
+      .toggleClass('is-open', !is_hidden)
+      .attr('aria-expanded', String(!is_hidden));
   }
 
   let load_filters_from_storage = function() {
@@ -647,7 +693,23 @@
 
   $(document).ready(function () {
     // Handlers.
-    $('#showHideFilters').click(handle_show_hide_filter_click);
+    $('#showHideFiltersBtn').click(handle_show_hide_filter_click);
+    $('#term_actions > .term-action-button').on('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      activate_term_actions();
+      $('#term_actions').toggleClass('dropdown-open');
+    });
+    $('#term_actions .term-action-content a').on('click', function() {
+      if (!$(this).hasClass('actionDisabled')) {
+        $('#term_actions').removeClass('dropdown-open');
+      }
+    });
+    $(document).on('click', function(e) {
+      if (!$(e.target).closest('#term_actions').length) {
+        $('#term_actions').removeClass('dropdown-open');
+      }
+    });
     $('#filtLanguage').change(handle_filter_update);
     $('#filtParentsOnly').change(handle_filter_update);
     $('#filtAgeMin').keyup(handle_filter_update);

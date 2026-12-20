@@ -76,4 +76,29 @@
 
 {% endif %}
 
+<script>
+  (function() {
+    if (!window.matchMedia('(max-width: 768px)').matches) return;
+    function unlockOverscroll(iframe) {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc || !doc.head || doc.getElementById('lute-mobile-scroll-chain')) return;
+        const st = doc.createElement('style');
+        st.id = 'lute-mobile-scroll-chain';
+        st.textContent = 'html, body, .ai-container, #termimagesearch { overscroll-behavior: auto !important; overscroll-behavior-y: auto !important; }';
+        doc.head.appendChild(st);
+      } catch (e) {}
+    }
+    const dictframes = document.getElementById('dictframes');
+    if (dictframes) {
+      dictframes.addEventListener('load', function(e) {
+        if (e.target && e.target.tagName === 'IFRAME') unlockOverscroll(e.target);
+      }, true);
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      if (dictframes) dictframes.querySelectorAll('iframe.dictframe').forEach(unlockOverscroll);
+    });
+  })();
+</script>
+
 {% endblock %}
