@@ -2360,4 +2360,1087 @@
     border-radius: 6px !important;
   }
 
+  /* ------------------------------------------------------------------------
+     11. Remaining listings — Sprint 2B
+         (Term Tags, Languages, Bookmarks, AnkiConnect, Backups)
+     ------------------------------------------------------------------------ */
+
+  /* 11a. Shared DataTables base for Sprint 2B wrappers */
+  body.lute-app-ui #termtagtable_wrapper,
+  body.lute-app-ui #languagetable_wrapper,
+  body.lute-app-ui #bookmarkstable_wrapper,
+  body.lute-app-ui #export_specs_wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper div.dt-layout-row:first-child,
+  body.lute-app-ui #termtagtable_wrapper div.dt-layout-row:has(.dt-search),
+  body.lute-app-ui #languagetable_wrapper div.dt-layout-row:first-child,
+  body.lute-app-ui #languagetable_wrapper div.dt-layout-row:has(.dt-search),
+  body.lute-app-ui #bookmarkstable_wrapper div.dt-layout-row:first-child,
+  body.lute-app-ui #bookmarkstable_wrapper div.dt-layout-row:has(.dt-search),
+  body.lute-app-ui #export_specs_wrapper div.dt-layout-row:first-child,
+  body.lute-app-ui #export_specs_wrapper div.dt-layout-row:has(.dt-search) {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper .dt-layout-table,
+  body.lute-app-ui #termtagtable_wrapper .dt-layout-table .dt-layout-cell,
+  body.lute-app-ui #languagetable_wrapper .dt-layout-table,
+  body.lute-app-ui #languagetable_wrapper .dt-layout-table .dt-layout-cell,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-layout-table,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-layout-table .dt-layout-cell,
+  body.lute-app-ui #export_specs_wrapper .dt-layout-table,
+  body.lute-app-ui #export_specs_wrapper .dt-layout-table .dt-layout-cell {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.lute-app-ui table#termtagtable,
+  body.lute-app-ui table#termtagtable tbody,
+  body.lute-app-ui table#languagetable,
+  body.lute-app-ui table#languagetable tbody,
+  body.lute-app-ui table#bookmarkstable,
+  body.lute-app-ui table#bookmarkstable tbody,
+  body.lute-app-ui table#export_specs,
+  body.lute-app-ui table#export_specs tbody {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable colgroup,
+  body.lute-app-ui table#languagetable colgroup,
+  body.lute-app-ui table#bookmarkstable colgroup,
+  body.lute-app-ui table#export_specs colgroup {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead,
+  body.lute-app-ui table#languagetable thead,
+  body.lute-app-ui table#bookmarkstable thead,
+  body.lute-app-ui table#export_specs thead {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    padding: 4px 0 10px 0 !important;
+    margin: 0 !important;
+    border: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead::-webkit-scrollbar,
+  body.lute-app-ui table#languagetable thead::-webkit-scrollbar,
+  body.lute-app-ui table#bookmarkstable thead::-webkit-scrollbar,
+  body.lute-app-ui table#export_specs thead::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead tr,
+  body.lute-app-ui table#languagetable thead tr,
+  body.lute-app-ui table#bookmarkstable thead tr,
+  body.lute-app-ui table#export_specs thead tr {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: max-content !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead th,
+  body.lute-app-ui table#languagetable thead th,
+  body.lute-app-ui table#bookmarkstable thead th,
+  body.lute-app-ui table#export_specs thead th {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 34px !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+    background-color: var(--surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: var(--text-main) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead th:not(.dt-ordering-asc):not(.dt-ordering-desc) span.dt-column-order,
+  body.lute-app-ui table#languagetable thead th:not(.dt-ordering-asc):not(.dt-ordering-desc) span.dt-column-order,
+  body.lute-app-ui table#bookmarkstable thead th:not(.dt-ordering-asc):not(.dt-ordering-desc) span.dt-column-order,
+  body.lute-app-ui table#export_specs thead th:not(.dt-ordering-asc):not(.dt-ordering-desc) span.dt-column-order {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-asc,
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-desc,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-asc,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-desc,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-asc,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-desc,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-asc,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-desc {
+    padding-right: 26px !important;
+    background-color: var(--primary-soft) !important;
+    border-color: var(--primary-border) !important;
+    color: var(--primary) !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-asc span.dt-column-order,
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-desc span.dt-column-order,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-asc span.dt-column-order,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-desc span.dt-column-order,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-asc span.dt-column-order,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-desc span.dt-column-order,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-asc span.dt-column-order,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-desc span.dt-column-order {
+    position: absolute !important;
+    right: 8px !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 12px !important;
+    opacity: 1 !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-asc span.dt-column-order::before,
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-desc span.dt-column-order::after,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-asc span.dt-column-order::before,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-desc span.dt-column-order::after,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-asc span.dt-column-order::before,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-desc span.dt-column-order::after,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-asc span.dt-column-order::before,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-desc span.dt-column-order::after {
+    opacity: 1 !important;
+  }
+
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-asc span.dt-column-order::after,
+  body.lute-app-ui table#termtagtable thead th.dt-ordering-desc span.dt-column-order::before,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-asc span.dt-column-order::after,
+  body.lute-app-ui table#languagetable thead th.dt-ordering-desc span.dt-column-order::before,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-asc span.dt-column-order::after,
+  body.lute-app-ui table#bookmarkstable thead th.dt-ordering-desc span.dt-column-order::before,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-asc span.dt-column-order::after,
+  body.lute-app-ui table#export_specs thead th.dt-ordering-desc span.dt-column-order::before {
+    display: none !important;
+  }
+
+  /* Hide non-orderable sort chips */
+  body.lute-app-ui table#termtagtable thead th:nth-child(4),
+  body.lute-app-ui table#bookmarkstable thead th:nth-child(3),
+  body.lute-app-ui table#termtagtable thead th.dt-orderable-none,
+  body.lute-app-ui table#languagetable thead th.dt-orderable-none,
+  body.lute-app-ui table#bookmarkstable thead th.dt-orderable-none,
+  body.lute-app-ui table#export_specs thead th.dt-orderable-none {
+    display: none !important;
+  }
+
+  /* Hide thead completely on single-column Predefined Languages table */
+  body.lute-app-ui table#languagetable:not(:has(thead th:nth-child(2))) thead {
+    display: none !important;
+  }
+
+  /* Reset DataTables cell styling inside mobile cards */
+  body.lute-app-ui table#termtagtable.dataTable > tbody > tr > td,
+  body.lute-app-ui table#termtagtable.dataTable.stripe > tbody > tr.odd > *,
+  body.lute-app-ui table#termtagtable.dataTable.stripe > tbody > tr.even > *,
+  body.lute-app-ui table#languagetable.dataTable > tbody > tr > td,
+  body.lute-app-ui table#languagetable.dataTable.stripe > tbody > tr.odd > *,
+  body.lute-app-ui table#languagetable.dataTable.stripe > tbody > tr.even > *,
+  body.lute-app-ui table#bookmarkstable.dataTable > tbody > tr > td,
+  body.lute-app-ui table#bookmarkstable.dataTable.stripe > tbody > tr.odd > *,
+  body.lute-app-ui table#bookmarkstable.dataTable.stripe > tbody > tr.even > *,
+  body.lute-app-ui table#export_specs.dataTable > tbody > tr > td,
+  body.lute-app-ui table#export_specs.dataTable.stripe > tbody > tr.odd > *,
+  body.lute-app-ui table#export_specs.dataTable.stripe > tbody > tr.even > * {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+
+  /* Base mobile card surface */
+  body.lute-app-ui table#termtagtable tbody tr,
+  body.lute-app-ui table#languagetable tbody tr,
+  body.lute-app-ui table#bookmarkstable tbody tr,
+  body.lute-app-ui table#export_specs tbody tr {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    padding: 12px 14px !important;
+    margin: 0 0 10px 0 !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  /* Empty table state safeguard */
+  body.lute-app-ui table#termtagtable tbody tr:has(> td.dt-empty),
+  body.lute-app-ui table#languagetable tbody tr:has(> td.dt-empty),
+  body.lute-app-ui table#bookmarkstable tbody tr:has(> td.dt-empty),
+  body.lute-app-ui table#export_specs tbody tr:has(> td.dt-empty) {
+    display: block !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td.dt-empty,
+  body.lute-app-ui table#languagetable tbody td.dt-empty,
+  body.lute-app-ui table#bookmarkstable tbody td.dt-empty,
+  body.lute-app-ui table#export_specs tbody td.dt-empty {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    padding: 16px 8px !important;
+    font-size: 13.5px !important;
+    color: var(--text-muted) !important;
+  }
+
+  /* Bottom info & wrapping pagination */
+  body.lute-app-ui #termtagtable_wrapper div.dt-layout-row:last-child,
+  body.lute-app-ui #languagetable_wrapper div.dt-layout-row:last-child,
+  body.lute-app-ui #bookmarkstable_wrapper div.dt-layout-row:last-child,
+  body.lute-app-ui #export_specs_wrapper div.dt-layout-row:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper div.dt-layout-row:last-child .dt-layout-cell,
+  body.lute-app-ui #languagetable_wrapper div.dt-layout-row:last-child .dt-layout-cell,
+  body.lute-app-ui #bookmarkstable_wrapper div.dt-layout-row:last-child .dt-layout-cell,
+  body.lute-app-ui #export_specs_wrapper div.dt-layout-row:last-child .dt-layout-cell {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper .dt-info,
+  body.lute-app-ui #languagetable_wrapper .dt-info,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-info,
+  body.lute-app-ui #export_specs_wrapper .dt-info {
+    font-size: 12.5px !important;
+    color: var(--text-muted) !important;
+    margin: 0 0 4px 0 !important;
+    padding: 0 !important;
+    text-align: center !important;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper .dt-paging,
+  body.lute-app-ui #languagetable_wrapper .dt-paging,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-paging,
+  body.lute-app-ui #export_specs_wrapper .dt-paging {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper .dt-paging nav,
+  body.lute-app-ui #languagetable_wrapper .dt-paging nav,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-paging nav,
+  body.lute-app-ui #export_specs_wrapper .dt-paging nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: 100% !important;
+  }
+
+  body.lute-app-ui #termtagtable_wrapper .dt-paging .dt-paging-button,
+  body.lute-app-ui #languagetable_wrapper .dt-paging .dt-paging-button,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-paging .dt-paging-button,
+  body.lute-app-ui #export_specs_wrapper .dt-paging .dt-paging-button {
+    min-width: 32px !important;
+    height: 32px !important;
+    padding: 0 7px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    border-radius: 6px !important;
+  }
+
+  /* 11b. Term Tags (#termtagtable) */
+  body.lute-app-ui table#termtagtable {
+    table-layout: auto !important;
+  }
+
+  body.lute-app-ui .container > div:has(> a[href="/termtag/new"]) {
+    margin: 10px 0 12px 0 !important;
+  }
+
+  body.lute-app-ui .container > div > a[href="/termtag/new"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    color: #ffffff !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.lute-app-ui .container > div > a[href="/termtag/new"]:active {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  body.lute-app-ui table#termtagtable tbody tr {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "tag     del"
+      "comment comment"
+      "count   count" !important;
+    row-gap: 6px !important;
+    column-gap: 10px !important;
+    align-items: center !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(1) {
+    grid-area: tag !important;
+    display: block !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(1) a {
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    color: var(--text-bright) !important;
+    text-decoration: none !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(4) {
+    grid-area: del !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+  }
+
+  /* Click handler lives on <span id="deltermtag...">, safe to hide <img> */
+  body.lute-app-ui table#termtagtable span[id^="deltermtag"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 6px !important;
+    background-color: var(--danger-soft) !important;
+    border: 1px solid var(--danger-border) !important;
+    color: var(--danger) !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  body.lute-app-ui table#termtagtable span[id^="deltermtag"] img {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable span[id^="deltermtag"]::before {
+    content: "";
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(2) {
+    grid-area: comment !important;
+    display: block !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    color: var(--text-muted) !important;
+    text-align: left !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(2):empty {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(3) {
+    grid-area: count !important;
+    display: block !important;
+    border-top: 1px solid var(--border-subtle) !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    color: var(--text-muted) !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui table#termtagtable tbody td:nth-child(3)::before {
+    content: "Terms: ";
+    font-weight: 600;
+  }
+
+  /* 11c. Languages & Predefined Languages (#languagetable) */
+  body.lute-app-ui div:has(> #languagetable_wrapper) {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  body.lute-app-ui table#languagetable {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* Main Languages view (3 columns) */
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-areas:
+      "lang  lang"
+      "books terms" !important;
+    row-gap: 6px !important;
+    column-gap: 10px !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(1) {
+    grid-area: lang !important;
+    display: block !important;
+    text-align: left !important;
+    min-width: 0 !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(1) a {
+    display: block;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    color: var(--text-bright) !important;
+    text-decoration: none !important;
+    word-break: break-word !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(2),
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(3) {
+    display: block !important;
+    border-top: 1px solid var(--border-subtle) !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+    font-size: 12.5px !important;
+    line-height: 1.3 !important;
+    color: var(--text-muted) !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(2) {
+    grid-area: books !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(3) {
+    grid-area: terms !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(2)::before {
+    content: "Books: ";
+    font-weight: 600;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:has(td:nth-child(3)) td:nth-child(3)::before {
+    content: "Terms: ";
+    font-weight: 600;
+  }
+
+  /* Predefined Languages view (1 column) */
+  body.lute-app-ui table#languagetable tbody tr:not(:has(td:nth-child(2))):not(:has(> td.dt-empty)) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:not(:has(td:nth-child(2))):not(:has(> td.dt-empty)) td:nth-child(1) {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:not(:has(td:nth-child(2))):not(:has(> td.dt-empty)) td:nth-child(1) a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    box-sizing: border-box !important;
+    padding: 10px 14px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: var(--text-bright) !important;
+    text-decoration: none !important;
+    word-break: break-word !important;
+  }
+
+  body.lute-app-ui table#languagetable tbody tr:not(:has(td:nth-child(2))):not(:has(> td.dt-empty)) td:nth-child(1) a::after {
+    content: "›";
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Bottom action buttons in language/index.html */
+  body.lute-app-ui div:has(> #languagetable_wrapper) + br {
+    display: none;
+  }
+
+  body.lute-app-ui .container > p:has(> a[href*="/language/list_predefined"]),
+  body.lute-app-ui .container > p:has(> a[href*="/language/new"]) {
+    margin: 8px 0 0 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui .container > p > a[href*="/language/new"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.lute-app-ui .container > p > a[href*="/language/new"]:active {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  body.lute-app-ui .container > p > a[href*="/language/list_predefined"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-bright) !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 11d. Bookmarks (#bookmarkstable) */
+  body.lute-app-ui .container:has(#bookmarkstable) > h1 {
+    font-size: 18px !important;
+    line-height: 1.3 !important;
+    margin: 8px 0 12px 0 !important;
+    color: var(--text-bright) !important;
+    word-break: break-word !important;
+  }
+
+  body.lute-app-ui #bookmarkstable_wrapper,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-layout-table,
+  body.lute-app-ui #bookmarkstable_wrapper .dt-layout-table .dt-layout-cell,
+  body.lute-app-ui table#bookmarkstable,
+  body.lute-app-ui table#bookmarkstable tbody,
+  body.lute-app-ui table#bookmarkstable tbody tr,
+  body.lute-app-ui table#bookmarkstable tbody td:nth-child(3) {
+    overflow: visible !important;
+  }
+
+  body.lute-app-ui #bookmarkstable .book-action-dropdown-content {
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--shadow-md) !important;
+    z-index: 60 !important;
+  }
+
+  body.lute-app-ui table#bookmarkstable tbody tr {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+  }
+
+  body.lute-app-ui table#bookmarkstable tbody td:nth-child(1) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 3px 8px !important;
+    background-color: var(--primary-soft) !important;
+    border: 1px solid var(--primary-border) !important;
+    border-radius: 6px !important;
+    color: var(--primary) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+  }
+
+  body.lute-app-ui table#bookmarkstable tbody td:nth-child(1)::before {
+    content: "p.\00a0";
+  }
+
+  body.lute-app-ui table#bookmarkstable tbody td:nth-child(2) {
+    display: block !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui table#bookmarkstable tbody td:nth-child(2) a {
+    font-size: 14.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    color: var(--text-bright) !important;
+    text-decoration: none !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.lute-app-ui table#bookmarkstable tbody td:nth-child(3) {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+  }
+
+  body.lute-app-ui #bookmarkstable_wrapper div.dt-layout-row:last-child .dt-layout-cell.dt-start {
+    flex-direction: row !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  body.lute-app-ui #bookmarkstable_wrapper #datatables_config_widget {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  body.lute-app-ui #bookmarkstable_wrapper #datatables_config_toggle {
+    display: block;
+    width: 18px !important;
+    height: 18px !important;
+    opacity: 0.8;
+  }
+
+  body.lute-app-ui #datatables_config_items {
+    margin: 8px 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+  }
+
+  body.lute-app-ui #datatables_config_items[style*="display: none"],
+  body.lute-app-ui #datatables_config_items[style*="display:none"] {
+    display: none !important;
+  }
+
+  body.lute-app-ui .container:has(#bookmarkstable) > p:has(> a[href^="/read/"]) {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    margin: 12px 0 8px 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-elevated);
+    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    box-sizing: border-box;
+  }
+
+  body.lute-app-ui .container:has(#bookmarkstable) > p:has(> a[href^="/read/"])::before {
+    content: "←";
+    margin-right: 4px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  body.lute-app-ui .container:has(#bookmarkstable) > p > a[href^="/read/"] {
+    color: var(--text-bright) !important;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* 11e. AnkiConnect Export Specs (#export_specs) */
+  body.lute-app-ui .container:has(#export_specs) > button.btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 14px !important;
+    margin: 8px 0 10px 0 !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+  }
+
+  body.lute-app-ui #validation_message {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 10px 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-bright);
+    background-color: var(--surface);
+    word-break: break-word;
+  }
+
+  body.lute-app-ui #validation_message:empty {
+    display: none !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody tr {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "name    active"
+      "spec    spec"
+      "mapping mapping" !important;
+    row-gap: 8px !important;
+    column-gap: 10px !important;
+    align-items: center !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(1) {
+    grid-area: name !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(1) a {
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    color: var(--text-bright) !important;
+    text-decoration: none !important;
+    word-break: break-word !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(4) {
+    grid-area: active !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2px 8px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--text-muted) !important;
+    white-space: nowrap !important;
+    text-transform: capitalize !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(4)::before {
+    content: "Active:\00a0";
+    opacity: 0.75;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(2) {
+    grid-area: spec !important;
+    display: block !important;
+    text-align: left !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    color: var(--text-main) !important;
+    word-break: break-word !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(2) p {
+    margin: 0 0 4px 0 !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(2) p:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(2) code {
+    background-color: var(--surface-elevated);
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-size: 12px;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(3) {
+    grid-area: mapping !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 6px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    color: var(--text-main) !important;
+    text-align: left !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.lute-app-ui table#export_specs tbody td:nth-child(3)::before {
+    content: "Mapping";
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  body.lute-app-ui .container > p:has(> a[href="/ankiexport/spec/new"]) {
+    margin: 12px 0 8px 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui .container > p > a[href="/ankiexport/spec/new"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.lute-app-ui .container > p > a[href="/ankiexport/spec/new"]:active {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  /* 11f. Backups (backup/index.html — simple table, no id)
+     Scope strictly via direct child `.container > a[href*="/backup/backup"]`
+     because base.html renders that same link inside `.menu-bar` on all pages. */
+  body.lute-app-ui:has(.container > a[href*="/backup/backup"]) #header-search-container {
+    display: none !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > br {
+    display: none;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > p {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 8px 0 12px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) thead {
+    display: none !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody > tr > td {
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    width: auto !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody tr {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-areas:
+      "file file"
+      "size modified"
+      "dl   dl" !important;
+    row-gap: 6px !important;
+    column-gap: 10px !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    padding: 12px 14px !important;
+    margin: 0 0 10px 0 !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody td:nth-child(1) {
+    grid-area: file !important;
+    display: block !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    color: var(--text-bright) !important;
+    word-break: break-all !important;
+    text-align: left !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody td:nth-child(2) {
+    grid-area: size !important;
+    display: block !important;
+    font-size: 12.5px !important;
+    color: var(--text-muted) !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody td:nth-child(3) {
+    grid-area: modified !important;
+    display: block !important;
+    font-size: 12.5px !important;
+    color: var(--text-muted) !important;
+    text-align: right !important;
+    justify-self: end !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody td:nth-child(4) {
+    grid-area: dl !important;
+    display: block !important;
+    margin-top: 4px !important;
+    width: 100% !important;
+  }
+
+  body.lute-app-ui .container:has(> a[href*="/backup/backup"]) > table.dataTable.no-footer:not([id]) tbody td:nth-child(4) a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 34px;
+    box-sizing: border-box;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-bright) !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.lute-app-ui .container > a[href*="/backup/backup"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    margin: 12px 0 8px 0;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.lute-app-ui .container > a[href*="/backup/backup"]:active {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
 }
