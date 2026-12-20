@@ -1150,6 +1150,7 @@
     margin: 0 !important;
     border-radius: 6px !important;
     border: 1px solid var(--border) !important;
+    background-image: none !important;
     background-color: var(--surface-elevated) !important;
     color: var(--text-bright) !important;
     font-size: 13px !important;
@@ -1194,7 +1195,7 @@
   body.lute-app-ui.lute-bookmarks-page div.dt-button-collection button.buttons-columnVisibility {
     width: 100% !important;
     min-height: 32px !important;
-    padding: 6px 8px !important;
+    padding: 6px 7px !important;
     margin: 0 !important;
     border-radius: 6px !important;
     border: 1px solid var(--border) !important;
@@ -1206,7 +1207,7 @@
     display: flex !important;
     justify-content: flex-start !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
     box-sizing: border-box !important;
     cursor: pointer !important;
     white-space: nowrap !important;
@@ -2538,7 +2539,8 @@
   /* .dt-length control (Languages, Predefined, AnkiConnect, Term Tags toolbar) */
   body.lute-app-ui #languagetable_wrapper .dt-layout-cell.dt-start .dt-length,
   body.lute-app-ui #export_specs_wrapper .dt-layout-cell.dt-start .dt-length,
-  body.lute-app-ui .termtag-listing-toolbar .dt-length {
+  body.lute-app-ui .termtag-listing-toolbar .dt-length,
+  body.lute-app-ui .ankiexport-listing-toolbar .dt-length {
     position: static !important;
     left: auto !important;
     top: auto !important;
@@ -2552,7 +2554,8 @@
 
   body.lute-app-ui #languagetable_wrapper .dt-layout-cell.dt-start .dt-length label,
   body.lute-app-ui #export_specs_wrapper .dt-layout-cell.dt-start .dt-length label,
-  body.lute-app-ui .termtag-listing-toolbar .dt-length label {
+  body.lute-app-ui .termtag-listing-toolbar .dt-length label,
+  body.lute-app-ui .ankiexport-listing-toolbar .dt-length label {
     margin: 0 !important;
     font-size: 13px !important;
     font-weight: 500 !important;
@@ -2562,9 +2565,11 @@
   body.lute-app-ui #languagetable_wrapper .dt-layout-cell.dt-start .dt-length select,
   body.lute-app-ui #export_specs_wrapper .dt-layout-cell.dt-start .dt-length select,
   body.lute-app-ui .termtag-listing-toolbar .dt-length select,
+  body.lute-app-ui .ankiexport-listing-toolbar .dt-length select,
   html[data-color-scheme="light"] body.lute-app-ui #languagetable_wrapper .dt-layout-cell.dt-start .dt-length select,
   html[data-color-scheme="light"] body.lute-app-ui #export_specs_wrapper .dt-layout-cell.dt-start .dt-length select,
-  html[data-color-scheme="light"] body.lute-app-ui .termtag-listing-toolbar .dt-length select {
+  html[data-color-scheme="light"] body.lute-app-ui .termtag-listing-toolbar .dt-length select,
+  html[data-color-scheme="light"] body.lute-app-ui .ankiexport-listing-toolbar .dt-length select {
     height: 34px !important;
     padding: 0 10px !important;
     border-radius: 6px !important;
@@ -2581,7 +2586,8 @@
 
   body.lute-app-ui #languagetable_wrapper .dt-layout-cell.dt-start .dt-length select:focus,
   body.lute-app-ui #export_specs_wrapper .dt-layout-cell.dt-start .dt-length select:focus,
-  body.lute-app-ui .termtag-listing-toolbar .dt-length select:focus {
+  body.lute-app-ui .termtag-listing-toolbar .dt-length select:focus,
+  body.lute-app-ui .ankiexport-listing-toolbar .dt-length select:focus {
     border-color: var(--primary-border) !important;
     box-shadow: 0 0 0 2px var(--primary-soft) !important;
   }
@@ -2920,7 +2926,7 @@
     right: auto !important;
     bottom: calc(100% + 8px) !important;
     top: auto !important;
-    width: 260px !important;
+    width: 286px !important;
     padding: 14px !important;
     margin: 0 !important;
     background-color: var(--surface) !important;
@@ -3022,6 +3028,7 @@
     margin: 0 !important;
     border-radius: 6px !important;
     border: 1px solid var(--border) !important;
+    background-image: none !important;
     background-color: var(--surface-elevated) !important;
     color: var(--text-bright) !important;
     font-size: 13px !important;
@@ -3238,8 +3245,25 @@
   /* ----------------------------------------------------------------
      9F. AnkiConnect (body.lute-ankiexport-page)
      ---------------------------------------------------------------- */
-  body.lute-app-ui.lute-ankiexport-page button.btn[onclick*="validate_exports"] {
+  body.lute-app-ui.lute-ankiexport-page .ankiexport-listing-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
     margin: 16px 0 12px 0 !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-page .ankiexport-listing-toolbar button.btn[onclick*="validate_exports"] {
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-page .ankiexport-listing-toolbar .dt-length {
+    margin-left: auto !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-page #export_specs_wrapper div.dt-layout-row:first-child:not(:has(.dt-length)) {
+    display: none !important;
+    margin: 0 !important;
   }
 
   body.lute-app-ui.lute-ankiexport-page #validation_message:empty {
@@ -3251,7 +3275,7 @@
     align-items: center !important;
     min-height: 34px !important;
     padding: 4px 12px !important;
-    margin-left: 8px !important;
+    margin: 0 !important;
     border-radius: 6px !important;
     font-size: 13px !important;
     font-weight: 500 !important;
@@ -3409,12 +3433,927 @@
     filter: brightness(1.06) !important;
     color: #ffffff !important;
   }
+
+  /* ================================================================
+     10. Forms & Settings (body.lute-form-page, PC > 768px)
+     ================================================================ */
+
+  /* 10A. Global PC control fixes */
+  html[data-color-scheme="light"] body.lute-app-ui select {
+    color-scheme: light !important;
+  }
+
+  body.lute-app-ui.lute-form-page input[type="text"],
+  body.lute-app-ui.lute-form-page input[type="url"],
+  body.lute-app-ui.lute-form-page input[type="password"],
+  body.lute-app-ui.lute-form-page input[type="number"],
+  body.lute-app-ui.lute-form-page select,
+  body.lute-app-ui.lute-form-page textarea,
+  html[data-color-scheme="light"] body.lute-app-ui.lute-form-page input[type="text"],
+  html[data-color-scheme="light"] body.lute-app-ui.lute-form-page input[type="url"],
+  html[data-color-scheme="light"] body.lute-app-ui.lute-form-page input[type="password"],
+  html[data-color-scheme="light"] body.lute-app-ui.lute-form-page input[type="number"],
+  html[data-color-scheme="light"] body.lute-app-ui.lute-form-page select,
+  html[data-color-scheme="light"] body.lute-app-ui.lute-form-page textarea {
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 13.5px !important;
+    padding: 7px 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-form-page input[type="text"],
+  body.lute-app-ui.lute-form-page input[type="url"],
+  body.lute-app-ui.lute-form-page input[type="password"],
+  body.lute-app-ui.lute-form-page input[type="number"],
+  body.lute-app-ui.lute-form-page select {
+    min-height: 36px !important;
+  }
+
+  body.lute-app-ui.lute-form-page select {
+    line-height: 1.35 !important;
+  }
+
+  body.lute-app-ui.lute-form-page form input[type="text"]:focus,
+  body.lute-app-ui.lute-form-page form input[type="url"]:focus,
+  body.lute-app-ui.lute-form-page form input[type="password"]:focus,
+  body.lute-app-ui.lute-form-page form input[type="number"]:focus,
+  body.lute-app-ui.lute-form-page form select:focus,
+  body.lute-app-ui.lute-form-page form textarea:focus,
+  body.lute-app-ui.lute-form-page input[type="text"]:focus,
+  body.lute-app-ui.lute-form-page input[type="url"]:focus,
+  body.lute-app-ui.lute-form-page input[type="password"]:focus,
+  body.lute-app-ui.lute-form-page input[type="number"]:focus,
+  body.lute-app-ui.lute-form-page select:focus,
+  body.lute-app-ui.lute-form-page textarea:focus {
+    border-color: var(--primary-border) !important;
+    box-shadow: 0 0 0 2px var(--primary-soft) !important;
+    outline: none !important;
+  }
+
+  body.lute-app-ui.lute-form-page textarea {
+    resize: vertical !important;
+    line-height: 1.45 !important;
+  }
+
+  body.lute-app-ui.lute-form-page input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    accent-color: var(--primary) !important;
+    cursor: pointer !important;
+    vertical-align: middle !important;
+  }
+
+  body.lute-app-ui.lute-form-page input[type="file"] {
+    padding: 4px 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    font-size: 13px !important;
+  }
+
+  body.lute-app-ui.lute-form-page input[type="file"]::file-selector-button {
+    height: 32px;
+    padding: 0 12px;
+    margin-right: 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-elevated);
+    color: var(--text-bright);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  body.lute-app-ui.lute-form-page input[type="file"]::file-selector-button:hover {
+    border-color: var(--primary-border);
+  }
+
+  body.lute-app-ui.lute-form-page .tagify {
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    padding: 3px 6px !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-form-page .tagify--focus {
+    border-color: var(--primary-border) !important;
+    box-shadow: 0 0 0 2px var(--primary-soft) !important;
+  }
+
+  body.lute-app-ui.lute-form-page .tagify__tag {
+    border-radius: 6px !important;
+  }
+
+  body.lute-app-ui.lute-form-page .tagify__tag > div::before {
+    border-radius: 6px !important;
+  }
+
+  /* 10B. Shared card base for form tables */
+  body.lute-app-ui.lute-form-page table.settingstable,
+  body.lute-app-ui.lute-form-page table#book,
+  body.lute-app-ui.lute-form-page table#language,
+  body.lute-app-ui.lute-form-page table#termtag,
+  body.lute-app-ui.lute-form-page table#ankiexport,
+  body.lute-app-ui.lute-form-page table#termimport {
+    width: 100% !important;
+    max-width: 920px !important;
+    margin: 16px 0 0 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-sm) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  body.lute-app-ui.lute-form-page table#language,
+  body.lute-app-ui.lute-form-page table#ankiexport {
+    max-width: 980px !important;
+  }
+
+  body.lute-app-ui.lute-form-page table#termtag,
+  body.lute-app-ui.lute-form-page table#termimport {
+    max-width: 780px !important;
+  }
+
+  body.lute-app-ui.lute-form-page table.settingstable td,
+  body.lute-app-ui.lute-form-page table#book td,
+  body.lute-app-ui.lute-form-page table#language td,
+  body.lute-app-ui.lute-form-page table#termtag td,
+  body.lute-app-ui.lute-form-page table#ankiexport td,
+  body.lute-app-ui.lute-form-page table#termimport td {
+    padding: 12px 18px !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    font-size: 13.5px !important;
+    color: var(--text-main) !important;
+  }
+
+  body.lute-app-ui.lute-form-page table.settingstable tr:last-child > td,
+  body.lute-app-ui.lute-form-page table#book tbody tr:last-child > td,
+  body.lute-app-ui.lute-form-page table#language tbody tr:last-child > td,
+  body.lute-app-ui.lute-form-page table#termtag tbody tr:last-child > td,
+  body.lute-app-ui.lute-form-page table#ankiexport tbody tr:last-child > td,
+  body.lute-app-ui.lute-form-page table#termimport tr:last-child > td {
+    border-bottom: none !important;
+  }
+
+  body.lute-app-ui.lute-form-page table.settingstable td:first-child,
+  body.lute-app-ui.lute-form-page table#book td:first-child,
+  body.lute-app-ui.lute-form-page table#language td:first-child,
+  body.lute-app-ui.lute-form-page table#termtag td:first-child,
+  body.lute-app-ui.lute-form-page table#ankiexport td:first-child,
+  body.lute-app-ui.lute-form-page table#termimport td:first-child {
+    width: 240px !important;
+    font-weight: 500 !important;
+    color: var(--text-main) !important;
+  }
+
+  body.lute-app-ui.lute-form-page #current_theme,
+  body.lute-app-ui.lute-form-page #japanese_reading,
+  body.lute-app-ui.lute-form-page #parser_type,
+  body.lute-app-ui.lute-form-page #language_id,
+  body.lute-app-ui.lute-form-page #predefined,
+  body.lute-app-ui.lute-form-page #dict_tabs {
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: 100% !important;
+  }
+
+  body.lute-app-ui.lute-form-page #backup_count,
+  body.lute-app-ui.lute-form-page #stats_calc_sample_size,
+  body.lute-app-ui.lute-form-page #threshold_page_tokens {
+    width: 110px !important;
+  }
+
+  /* 10C.1. Settings (body.lute-settings-page) */
+  body.lute-app-ui.lute-settings-page table.settingstable tr:has(> td > h2):not(:first-child) > td {
+    border-top: 1px solid var(--border) !important;
+  }
+
+  body.lute-app-ui.lute-settings-page table.settingstable tr:has(> td > h2) > td {
+    padding-top: 18px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  body.lute-app-ui.lute-settings-page table.settingstable tr:has(> td > h2) h2 {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--primary) !important;
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui.lute-settings-page #test_mecab_btn,
+  body.lute-app-ui.lute-settings-page #test_ankiconnect_btn {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    padding: 6px 14px !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+  }
+
+  body.lute-app-ui.lute-settings-page #custom_styles {
+    min-height: 120px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 12.5px !important;
+  }
+
+  body.lute-app-ui.lute-settings-page #about_custom_styles,
+  body.lute-app-ui.lute-settings-page #about_mecab_path {
+    width: 15px;
+    height: 15px;
+    vertical-align: middle;
+    margin-left: 6px;
+    cursor: pointer;
+    opacity: 0.75;
+    filter: var(--icon-filter);
+    transition: opacity 0.15s ease;
+  }
+
+  body.lute-app-ui.lute-settings-page #about_custom_styles:hover,
+  body.lute-app-ui.lute-settings-page #about_mecab_path:hover {
+    opacity: 1;
+  }
+
+  body.lute-app-ui.lute-settings-page #custom_styles_help,
+  body.lute-app-ui.lute-settings-page #mecab_path_help {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px 0 0 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 8px !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-left: 3px solid var(--primary) !important;
+    color: var(--text-muted) !important;
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.45 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-settings-page #ankiconnect_result:empty,
+  body.lute-app-ui.lute-settings-page #parse_result:empty {
+    display: none;
+  }
+
+  body.lute-app-ui.lute-settings-page #ankiconnect_result:not(:empty),
+  body.lute-app-ui.lute-settings-page #parse_result:not(:empty) {
+    margin-top: 8px !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-settings-page #ankiconnect_result[style*="green"],
+  body.lute-app-ui.lute-settings-page #parse_result[style*="green"] {
+    background-color: var(--success-soft, rgba(34, 197, 94, 0.14)) !important;
+    border-color: var(--success, #22c55e) !important;
+    color: var(--text-bright) !important;
+  }
+
+  body.lute-app-ui.lute-settings-page #ankiconnect_result[style*="red"],
+  body.lute-app-ui.lute-settings-page #parse_result[style*="red"] {
+    background-color: var(--danger-soft) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui.lute-settings-page form > div[style*="margin-top"] {
+    margin-top: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  /* 10C.2. Shortcuts (body.lute-shortcuts-page) */
+  body.lute-app-ui.lute-shortcuts-page form > p {
+    width: 100% !important;
+    max-width: 820px !important;
+    margin: 14px 0 0 0 !important;
+    color: var(--text-muted) !important;
+    font-size: 13.5px !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page table#shortcutstable {
+    width: 100% !important;
+    max-width: 820px !important;
+    margin: 14px 0 0 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow: var(--shadow-sm) !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page table#shortcutstable th {
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-muted) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    padding: 10px 16px !important;
+    text-align: left !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page table#shortcutstable td.settingcategory {
+    background-color: var(--surface-elevated) !important;
+    color: var(--primary) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    padding: 8px 16px !important;
+    border-top: 1px solid var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page table#shortcutstable td {
+    padding: 8px 16px !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    vertical-align: middle !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page table#shortcutstable tr:last-child > td {
+    border-bottom: none !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page table#shortcutstable tr:hover:not(:has(th)):not(:has(.settingcategory)) td {
+    background-color: var(--hover-tint) !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page input.shortcutdefinition,
+  html[data-color-scheme="light"] body.lute-app-ui.lute-shortcuts-page input.shortcutdefinition {
+    width: 132px !important;
+    max-width: 132px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 10px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-bottom-width: 2px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page input.shortcutdefinition.dupShortcut,
+  html[data-color-scheme="light"] body.lute-app-ui.lute-shortcuts-page input.shortcutdefinition.dupShortcut {
+    background-color: var(--danger-soft) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui.lute-shortcuts-page form > div[style*="margin-top"] {
+    margin-top: 16px !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  /* 10C.3. Books (body.lute-book-form-page) & Import Webpage (body.lute-import-webpage-page) */
+  body.lute-app-ui.lute-book-edit-page .container > p {
+    width: 100% !important;
+    max-width: 920px !important;
+    margin: 14px 0 0 0 !important;
+    color: var(--text-muted) !important;
+    font-size: 13.5px !important;
+  }
+
+  body.lute-app-ui.lute-book-edit-page .container > form {
+    display: contents !important;
+  }
+
+  body.lute-app-ui.lute-book-edit-page .container > form > button[type="submit"] {
+    margin: 16px 8px 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-book-edit-page .container > button {
+    margin: 16px 0 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-book-edit-page .formfieldcomment {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  body.lute-app-ui.lute-book-edit-page #current_file_div {
+    margin: 8px 0 0 0 !important;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  body.lute-app-ui.lute-book-edit-page #current_file_div .smallfilename {
+    font-size: 12.5px;
+    color: var(--text-main);
+  }
+
+  body.lute-app-ui.lute-book-edit-page #current_file_div img {
+    filter: var(--icon-filter);
+    cursor: pointer;
+    vertical-align: middle;
+    margin-left: 8px !important;
+  }
+
+  body.lute-app-ui.lute-book-new-page #book #text {
+    min-height: 260px !important;
+    height: 320px !important;
+  }
+
+  body.lute-app-ui.lute-book-new-page #save,
+  body.lute-app-ui.lute-book-new-page #cancel {
+    margin: 16px 8px 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-import-webpage-page .container > br,
+  body.lute-app-ui.lute-import-webpage-page form br {
+    display: none !important;
+  }
+
+  body.lute-app-ui.lute-import-webpage-page .container > p {
+    max-width: 760px;
+    margin: 14px 0 0 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  body.lute-app-ui.lute-import-webpage-page .container > form {
+    max-width: 760px;
+    margin-top: 14px;
+    padding: 20px 24px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+  }
+
+  body.lute-app-ui.lute-import-webpage-page .container > form label {
+    font-weight: 500;
+    font-size: 13.5px;
+    color: var(--text-main);
+  }
+
+  body.lute-app-ui.lute-import-webpage-page #importurl {
+    width: 100% !important;
+  }
+
+  body.lute-app-ui.lute-import-webpage-page #import {
+    align-self: flex-start;
+  }
+
+  /* 10C.4. Media Sync Import (body.lute-media-import-page) */
+  body.lute-app-ui.lute-media-import-page .media-source-switch {
+    display: inline-flex !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    border-radius: 8px !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border) !important;
+  }
+
+  body.lute-app-ui.lute-media-import-page .media-tab-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 14px !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+  }
+
+  body.lute-app-ui.lute-media-import-page .media-tab-btn:hover {
+    color: var(--text-bright) !important;
+  }
+
+  body.lute-app-ui.lute-media-import-page .media-tab-btn.is-active {
+    background-color: var(--primary-soft) !important;
+    border-color: var(--primary-border) !important;
+    color: var(--primary) !important;
+    font-weight: 600 !important;
+  }
+
+  /* 10C.5. Term Import (body.lute-termimport-page) */
+  body.lute-app-ui.lute-termimport-page .container > br {
+    display: none !important;
+  }
+
+  body.lute-app-ui.lute-termimport-page .container > p {
+    max-width: 780px;
+    margin: 14px 0 0 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  body.lute-app-ui.lute-termimport-page button#btnSubmit.btn {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #ffffff !important;
+    margin-top: 16px !important;
+  }
+
+  body.lute-app-ui.lute-termimport-page button#btnSubmit.btn:hover {
+    background-color: var(--primary-hover) !important;
+    border-color: var(--primary-hover) !important;
+    color: #ffffff !important;
+  }
+
+  /* 10C.6. Languages (body.lute-language-form-page) */
+  body.lute-app-ui.lute-language-form-page #predefined-lang-container {
+    max-width: 980px;
+    margin: 12px 0 0 0;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-sizing: border-box;
+  }
+
+  body.lute-app-ui.lute-language-form-page #predefined-lang-container em {
+    font-style: normal;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  body.lute-app-ui.lute-language-form-page #predefined {
+    margin-left: 0 !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page #predefined-lang-container button {
+    min-height: 34px !important;
+    padding: 6px 14px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page #predefined-lang-container button:hover {
+    background-color: var(--hover-tint) !important;
+    border-color: var(--border-strong) !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page #dictionary_entities {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  body.lute-app-ui.lute-language-form-page .dict_entry {
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border-subtle) !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .drag-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    padding: 0 2px;
+    user-select: none;
+  }
+
+  body.lute-app-ui.lute-language-form-page .dict-usefor {
+    width: auto !important;
+    min-width: 118px !important;
+    flex: 0 0 auto !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 28px 0 10px !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .dict-type {
+    width: auto !important;
+    min-width: 152px !important;
+    flex: 0 0 auto !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 28px 0 10px !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .dict-uri {
+    flex: 1 1 200px !important;
+    min-width: 160px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .test-dict-entity,
+  body.lute-app-ui.lute-language-form-page .remove-dict-entity {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .test-dict-entity {
+    margin-left: 2px !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .test-dict-entity > img,
+  body.lute-app-ui.lute-language-form-page .remove-dict-entity > img,
+  body.lute-app-ui.lute-language-form-page #add-dict-entity > img {
+    display: none !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .test-dict-entity::before,
+  body.lute-app-ui.lute-language-form-page .remove-dict-entity::before {
+    content: "";
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  body.lute-app-ui.lute-language-form-page .test-dict-entity::before {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E");
+  }
+
+  body.lute-app-ui.lute-language-form-page .remove-dict-entity::before {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+  }
+
+  body.lute-app-ui.lute-language-form-page .test-dict-entity:hover {
+    background-color: var(--hover-tint) !important;
+    border-color: var(--border) !important;
+    color: var(--primary) !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page .remove-dict-entity:hover {
+    background-color: var(--danger-soft) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page #add-dict-entity {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 12px !important;
+    margin-top: 10px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    box-sizing: border-box !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page #add-dict-entity::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'/%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'/%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  body.lute-app-ui.lute-language-form-page #add-dict-entity::after {
+    content: "Add dictionary" !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page #add-dict-entity:hover {
+    border-color: var(--primary-border) !important;
+    background-color: var(--hover-tint) !important;
+    color: var(--primary) !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page form#edit-lang {
+    display: contents !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page form#edit-lang > button#submit {
+    margin: 16px 8px 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page form#delete-lang {
+    display: inline-flex !important;
+    margin: 16px 8px 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page form#delete-lang button {
+    background-color: var(--danger-soft) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui.lute-language-form-page form#delete-lang button:hover {
+    filter: brightness(1.06);
+  }
+
+  body.lute-app-ui.lute-language-form-page .container > button {
+    margin: 16px 0 0 0 !important;
+  }
+
+  /* 10C.7. Term Tag (body.lute-termtag-form-page) */
+  body.lute-app-ui.lute-termtag-form-page .container > p:has(+ ul),
+  body.lute-app-ui.lute-termtag-form-page .container > ul {
+    max-width: 780px;
+    margin: 10px 0 0 0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: var(--danger-soft);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  body.lute-app-ui.lute-termtag-form-page .container > p:has(+ ul) {
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding-bottom: 2px;
+    font-weight: 600;
+  }
+
+  body.lute-app-ui.lute-termtag-form-page .container > p:has(+ ul) + ul {
+    margin-top: 0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding-top: 2px;
+    padding-left: 28px;
+  }
+
+  body.lute-app-ui.lute-termtag-form-page .container > form {
+    display: contents !important;
+  }
+
+  body.lute-app-ui.lute-termtag-form-page .container > form > button[type="submit"] {
+    margin: 16px 8px 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-termtag-form-page .container > button {
+    margin: 16px 0 0 0 !important;
+  }
+
+  /* 10C.8. Anki Export Form (body.lute-ankiexport-form-page) */
+  body.lute-app-ui.lute-ankiexport-form-page .container > p {
+    max-width: 980px;
+    margin: 12px 0 0 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page #mappingContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page .field-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    border-radius: 8px !important;
+    background-color: var(--surface-elevated) !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page .field-container input.fieldname,
+  body.lute-app-ui.lute-ankiexport-form-page .field-container input.fieldval {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page .arrow_only_dropdown,
+  html[data-color-scheme="light"] body.lute-app-ui.lute-ankiexport-form-page .arrow_only_dropdown {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 2px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface) !important;
+    color: var(--text-bright) !important;
+    appearance: auto !important;
+    cursor: pointer !important;
+    flex: 0 0 28px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page .row_control {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    filter: var(--icon-filter);
+    opacity: 0.8;
+    vertical-align: middle;
+    transition: opacity 0.15s ease;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page .row_control:hover {
+    opacity: 1;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page #export_spec_form > button {
+    margin: 16px 8px 0 0 !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page #export_spec_form #btnDelete {
+    background-color: var(--danger-soft) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+  }
+
+  body.lute-app-ui.lute-ankiexport-form-page #export_spec_form #btnDelete:hover {
+    filter: brightness(1.06);
+  }
 }
 
 @media screen and (min-width: 769px) and (max-width: 960px) {
   body.lute-app-ui #languagetable_wrapper div.dt-layout-row:first-child,
   body.lute-app-ui #languagetable_wrapper div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length),
-  body.lute-app-ui #export_specs_wrapper div.dt-layout-row:first-child,
   body.lute-app-ui #export_specs_wrapper div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) {
     display: flex !important;
     flex-wrap: wrap !important;

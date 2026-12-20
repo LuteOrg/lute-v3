@@ -6,7 +6,10 @@
 
 {% block body %}
 
-<button class="btn" onclick="validate_exports();">Validate exports</button>&nbsp;<span id="validation_message"></span>
+<div class="ankiexport-listing-toolbar">
+  <button class="btn" onclick="validate_exports();">Validate exports</button>
+  <span id="validation_message"></span>
+</div>
 <table id="export_specs" class="display" width="100%"></table>
 <p><a href="/ankiexport/spec/new">Create new export specification</a></p>
 
@@ -27,6 +30,27 @@
     const $headerSearch = $('#header-search-input');
     if ($headerSearch.length) {
       $headerSearch.attr('placeholder', 'Search export specs...');
+    }
+
+    const $dtLength = $('#export_specs_wrapper .dt-length').first();
+    const $toolbar = $('.ankiexport-listing-toolbar').first();
+    if ($dtLength.length && $toolbar.length) {
+      const lengthAnchor = document.createComment('ankiexport-length-anchor');
+      $dtLength[0].parentNode.insertBefore(lengthAnchor, $dtLength[0]);
+      const desktopAnkiMq = window.matchMedia('(min-width: 769px)');
+      const syncDesktopAnkiLength = function() {
+        if (desktopAnkiMq.matches) {
+          $toolbar.append($dtLength);
+        } else if (lengthAnchor.parentNode) {
+          lengthAnchor.parentNode.insertBefore($dtLength[0], lengthAnchor.nextSibling);
+        }
+      };
+      syncDesktopAnkiLength();
+      if (desktopAnkiMq.addEventListener) {
+        desktopAnkiMq.addEventListener('change', syncDesktopAnkiLength);
+      } else if (desktopAnkiMq.addListener) {
+        desktopAnkiMq.addListener(syncDesktopAnkiLength);
+      }
     }
 
   });

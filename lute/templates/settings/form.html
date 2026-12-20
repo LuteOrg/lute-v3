@@ -2,6 +2,7 @@
 
 {% block title %}Settings{% endblock %}
 {% block header %}Settings{% endblock %}
+{% block body_class %}lute-form-page lute-settings-page{% endblock %}
 
 {% block body %}
 
@@ -66,7 +67,6 @@
           in <a href="https://luteorg.github.io/lute-manual/usage/themes/custom-styles.html"
           target="_blank">the manual</a>.</p>
         </blockquote>
-      </td>
       </td>
       <td>
         {{ form.custom_styles(class="form-largetextarea") }}
