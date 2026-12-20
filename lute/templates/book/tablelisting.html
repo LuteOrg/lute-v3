@@ -178,7 +178,7 @@
 
     const mq = window.matchMedia('(max-width: 768px)');
     const syncPosition = function() {
-      const shouldMountInHeader = mq.matches || document.body.classList.contains('lute-home-page');
+      const shouldMountInHeader = mq.matches || document.body.classList.contains('lute-books-listing');
       if (shouldMountInHeader) {
         if (dropdown.parentNode !== header) {
           header.insertBefore(dropdown, searchContainer);
@@ -197,7 +197,7 @@
   };
 
   let setup_home_pc_toolbar = function() {
-    if (!document.body.classList.contains('lute-home-page')) {
+    if (!document.body.classList.contains('lute-books-listing')) {
       return;
     }
 
@@ -383,7 +383,7 @@
     };
 
     $(document).on('buttons-popover.dt.desktopColvis', function(e) {
-      if (!document.body.classList.contains('lute-home-page')) return;
+      if (!document.body.classList.contains('lute-books-listing')) return;
       const collection = e.target;
       if (!collection || !collection.classList || !collection.classList.contains('dt-button-collection')) return;
       if (mobileMq.matches) {
@@ -610,7 +610,7 @@
     e.stopPropagation();
   });
 
-  $(document).on('click', 'body.lute-home-page #booktable thead th a.refresh', function(e) {
+  $(document).on('click', 'body.lute-books-listing #booktable thead th a.refresh', function(e) {
     e.stopPropagation();
   });
 
