@@ -2,6 +2,7 @@
 
 {% block title %}AnkiConnect{% endblock %}
 {% block header %}AnkiConnect{% endblock %}
+{% block body_class %}lute-ankiexport-page{% endblock %}
 
 {% block body %}
 
@@ -22,6 +23,11 @@
       ],
       data: {{ export_specs_json | tojson | safe }}
     });
+
+    const $headerSearch = $('#header-search-input');
+    if ($headerSearch.length) {
+      $headerSearch.attr('placeholder', 'Search export specs...');
+    }
 
   });
 

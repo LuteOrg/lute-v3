@@ -3,6 +3,7 @@
 {% block title %}Predefined Languages{% endblock %}
 
 {% block header %}Predefined Languages{% endblock %}
+{% block body_class %}lute-predefined-languages-page{% endblock %}
 
 {% block body %}
 
@@ -41,6 +42,11 @@
       searching: true,
       processing: true,
     });
+
+    const $headerSearch = $('#header-search-input');
+    if ($headerSearch.length) {
+      $headerSearch.attr('placeholder', 'Search predefined languages...');
+    }
   }; // end setup_lang_datatable
 
   $(document).ready(function () {

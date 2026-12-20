@@ -2,10 +2,11 @@
 
 {% block title %}Term Tags{% endblock %}
 {% block header %}Term Tags{% endblock %}
+{% block body_class %}lute-termtags-page{% endblock %}
 
 {% block body %}
 
-<div style="margin-top: 10px; margin-bottom: 10px;">
+<div class="termtag-listing-toolbar" style="margin-top: 10px; margin-bottom: 10px;">
   <a href="/termtag/new">Create new</a>
 </div>
 
@@ -52,6 +53,36 @@
       },
 
     });
+
+    const $headerSearch = $('#header-search-input');
+    if ($headerSearch.length) {
+      $headerSearch.attr('placeholder', 'Search tags...');
+      const currentSearch = (table && typeof table.search === 'function') ? table.search() : '';
+      if (currentSearch) {
+        $headerSearch.val(currentSearch);
+      }
+    }
+
+    const $dtLength = $('#termtagtable_wrapper .dt-length').first();
+    const $toolbar = $('.termtag-listing-toolbar').first();
+    if ($dtLength.length && $toolbar.length) {
+      const lengthAnchor = document.createComment('termtag-length-anchor');
+      $dtLength[0].parentNode.insertBefore(lengthAnchor, $dtLength[0]);
+      const desktopTermTagMq = window.matchMedia('(min-width: 769px)');
+      const syncDesktopTermTagLength = function() {
+        if (desktopTermTagMq.matches) {
+          $toolbar.append($dtLength);
+        } else if (lengthAnchor.parentNode) {
+          lengthAnchor.parentNode.insertBefore($dtLength[0], lengthAnchor.nextSibling);
+        }
+      };
+      syncDesktopTermTagLength();
+      if (desktopTermTagMq.addEventListener) {
+        desktopTermTagMq.addEventListener('change', syncDesktopTermTagLength);
+      } else if (desktopTermTagMq.addListener) {
+        desktopTermTagMq.addListener(syncDesktopTermTagLength);
+      }
+    }
 
   } // end setup datatable
 

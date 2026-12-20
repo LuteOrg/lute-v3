@@ -2,6 +2,7 @@
 
 {% block title %}Bookmarks{% endblock %}
 {% block header %}Bookmarks{% endblock %}
+{% block body_class %}lute-bookmarks-page{% endblock %}
 
 {% block body %}
 
@@ -56,7 +57,7 @@
         bottomEnd: 'paging'
       },
       columns: [
-        { name: "TxOrder", data: "TxOrder", className: "col-bm-page", width: "5%" },
+        { name: "TxOrder", data: "TxOrder", className: "col-bm-page", width: "5%", render: function(data, type) { return type === 'display' ? `<span class="bm-page-pill">${data}</span>` : data; } },
         { name: "TbTitle", width: "70%", className: "col-bm-desc", render: render_page_link },
         { data: null, width: "15%", className: "col-bm-actions", searchable: false, orderable: false, render: render_bookmark_actions },
       ],
@@ -98,9 +99,58 @@
     setup_bookmark_datatable("{{ initial_search or '' }}");
     move_datatables_controls_to_config_widget();
 
+    const $headerSearch = $('#header-search-input');
+    if ($headerSearch.length) {
+      $headerSearch.attr('placeholder', 'Search bookmarks...');
+      const currentSearch = (bookmark_listing_table && typeof bookmark_listing_table.search === 'function')
+        ? bookmark_listing_table.search()
+        : '';
+      if (currentSearch) {
+        $headerSearch.val(currentSearch);
+      }
+    }
+
     const mobileMq = window.matchMedia('(max-width: 768px)');
     const configItems = $('#datatables_config_items');
     let configBackdrop = null;
+
+    const clearDesktopColvisPosition = function(el) {
+      if (!el) return;
+      ['position', 'left', 'top', 'width', 'min-width', 'max-width', 'right', 'margin'].forEach(function(prop) {
+        el.style.removeProperty(prop);
+      });
+    };
+
+    const configItemsEl = configItems[0];
+    const configAnchor = document.createComment('bookmarks-config-anchor');
+    if (configItemsEl && configItemsEl.parentNode) {
+      configItemsEl.parentNode.insertBefore(configAnchor, configItemsEl);
+    }
+
+    const syncBookmarksPcConfig = function() {
+      if (!configItemsEl) return;
+      if (!mobileMq.matches) {
+        const footerStart = document.querySelector('#bookmarkstable_wrapper div.dt-layout-row:last-child .dt-layout-cell.dt-start');
+        if (footerStart && configItemsEl.parentNode !== footerStart) {
+          footerStart.appendChild(configItemsEl);
+        }
+        if (configBackdrop) {
+          configBackdrop.removeClass('is-open');
+        }
+      } else {
+        if (configAnchor.parentNode) {
+          configAnchor.parentNode.insertBefore(configItemsEl, configAnchor.nextSibling);
+        }
+        document.querySelectorAll('div.dt-button-collection').forEach(clearDesktopColvisPosition);
+      }
+    };
+
+    syncBookmarksPcConfig();
+    if (typeof mobileMq.addEventListener === 'function') {
+      mobileMq.addEventListener('change', syncBookmarksPcConfig);
+    } else if (typeof mobileMq.addListener === 'function') {
+      mobileMq.addListener(syncBookmarksPcConfig);
+    }
 
     const ensureMobileConfigChrome = function() {
       if (!configBackdrop) {
@@ -139,7 +189,7 @@
       }
     };
 
-    $("#datatables_config_toggle").click(function() {
+    $("#datatables_config_widget").on('click', function() {
       if (!mobileMq.matches) {
         configItems.toggle();
         return;
@@ -149,6 +199,53 @@
       } else {
         openMobileConfigModal();
       }
+    });
+
+    $(document).on('click.bookmarksPcConfig', function(e) {
+      if (mobileMq.matches || !configItems.is(':visible')) return;
+      if ($(e.target).closest('#datatables_config_widget, #datatables_config_items, .dt-button-collection, .dt-button-background').length) {
+        return;
+      }
+      configItems.hide();
+    });
+
+    $(document).on('keydown.bookmarksPcConfig', function(e) {
+      if (e.key !== 'Escape' || mobileMq.matches) return;
+      if ($('div.dt-button-collection:visible').length) return;
+      if (configItems.is(':visible')) {
+        configItems.hide();
+      }
+    });
+
+    $(document).on('buttons-popover.dt.desktopBookmarksColvis', function(e) {
+      const collection = e.target;
+      if (!collection || !collection.classList || !collection.classList.contains('dt-button-collection')) return;
+      if (mobileMq.matches) {
+        clearDesktopColvisPosition(collection);
+        return;
+      }
+      requestAnimationFrame(function() {
+        if (mobileMq.matches) {
+          clearDesktopColvisPosition(collection);
+          return;
+        }
+        const btn = document.querySelector('#datatables_config_items button.buttons-colvis');
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const w = Math.round(rect.width) + 'px';
+        collection.style.setProperty('position', 'fixed', 'important');
+        collection.style.setProperty('left', Math.round(rect.left) + 'px', 'important');
+        collection.style.setProperty('width', w, 'important');
+        collection.style.setProperty('min-width', w, 'important');
+        collection.style.setProperty('max-width', w, 'important');
+        collection.style.setProperty('right', 'auto', 'important');
+        collection.style.setProperty('margin', '0', 'important');
+        const colH = collection.offsetHeight || 120;
+        const top = (window.innerHeight - rect.bottom >= colH + 12)
+          ? Math.round(rect.bottom + 6)
+          : Math.max(12, Math.round(rect.top - colH - 6));
+        collection.style.setProperty('top', top + 'px', 'important');
+      });
     });
 
     $(document).on('keydown.mobileTableConfig', function(e) {
