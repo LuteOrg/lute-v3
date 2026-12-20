@@ -2152,6 +2152,98 @@ div.dataTables_filter input:focus {
     outline: none !important;
 }
 
+/* ================================================================
+   DESKTOP PAGE-LENGTH (.dt-length) RESTORATION (> 768px)
+   Restores entries-per-page in tables that keep .dt-length inside
+   .dt-layout-cell.dt-start (Terms, Term Tags, Languages, AnkiConnect)
+   while keeping .dt-search centered and leaving Books/Bookmarks intact.
+   ================================================================ */
+@media screen and (min-width: 769px) {
+    div.dt-container div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) {
+        display: grid !important;
+        grid-template-columns: minmax(max-content, 1fr) auto 1fr !important;
+        align-items: center !important;
+        column-gap: 16px !important;
+        width: 100% !important;
+        margin-top: 14px !important;
+        margin-bottom: 9px !important;
+    }
+
+    div.dt-container div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) .dt-layout-cell.dt-start:has(.dt-length) {
+        display: flex !important;
+        align-items: center !important;
+        justify-self: start !important;
+        width: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    div.dt-container div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) .dt-layout-cell.dt-end {
+        justify-self: center !important;
+        width: auto !important;
+        margin: 0 !important;
+    }
+
+    div.dt-container .dt-layout-cell.dt-start .dt-length {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        z-index: auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    div.dt-container .dt-layout-cell.dt-start .dt-length label {
+        margin: 0 !important;
+        font-size: 13.5px !important;
+        color: var(--text-main) !important;
+        font-weight: 500 !important;
+    }
+
+    div.dt-container .dt-layout-cell.dt-start .dt-length select {
+        background-color: var(--surface) !important;
+        color: var(--text-bright) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 6px !important;
+        height: 34px !important;
+        padding: 0 8px !important;
+        font-size: 13.5px !important;
+        font-family: inherit !important;
+        box-sizing: border-box !important;
+        box-shadow: var(--shadow-sm) !important;
+        outline: none !important;
+        cursor: pointer !important;
+    }
+
+    div.dt-container .dt-layout-cell.dt-start .dt-length select:focus {
+        border-color: var(--primary) !important;
+        background-color: var(--bg-color) !important;
+        box-shadow: 0 0 0 2px var(--primary-soft-hover) !important;
+    }
+}
+
+@media screen and (min-width: 769px) and (max-width: 960px) {
+    div.dt-container div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px 16px !important;
+    }
+
+    div.dt-container div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) .dt-layout-cell.dt-end {
+        flex: 1 1 auto !important;
+        justify-content: flex-end !important;
+    }
+
+    div.dt-container div.dt-layout-row:has(.dt-search):has(.dt-layout-cell.dt-start .dt-length) .dt-search {
+        margin: 0 !important;
+    }
+}
+
 
 /* ================================================================
    FLASH NOTICES & ALERTS OVERHAUL (DARK MODE)
