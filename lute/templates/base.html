@@ -277,22 +277,56 @@
       $(activeSelector).addClass('menu-item-active');
     }
 
-    // Mobile & touch toggle for top navbar dropdown menus
+    // Dropdown toggle for top navbar menus (desktop hover-safe + mobile/touch)
+    const desktopHoverMq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)');
+
     $('.menu-item').on('click', function(e) {
-      if ($(e.target).closest('ul.sub-menu a').length) {
-        return; // Allow clicking links inside the dropdown
+      if ($(e.target).closest('ul.sub-menu').length) {
+        return; // Allow clicking links or info header inside the dropdown
       }
       const $sub = $(this).find('ul.sub-menu');
       if ($sub.length) {
         e.preventDefault();
         e.stopPropagation();
         const isOpen = $(this).hasClass('menu-open');
-        $('.menu-item').removeClass('menu-open');
+        $('.menu-item').removeClass('menu-open menu-hover-dismissed');
         if (!isOpen) {
           $(this).addClass('menu-open');
+        } else if (desktopHoverMq.matches) {
+          $(this).addClass('menu-hover-dismissed');
         }
       }
     });
+
+    $('.menu-item').on('mouseenter', function() {
+      if (desktopHoverMq.matches) {
+        $('.menu-item').not(this).removeClass('menu-open');
+      }
+    });
+
+    $('.menu-item').on('mouseleave', function() {
+      $(this).removeClass('menu-hover-dismissed');
+    });
+
+    $(document).on('keydown.menuBarEsc', function(e) {
+      if (e.key === 'Escape' && desktopHoverMq.matches) {
+        $('.menu-item').removeClass('menu-open');
+        $('.menu-item:hover').filter(function() {
+          return $(this).find('ul.sub-menu').length > 0;
+        }).addClass('menu-hover-dismissed');
+      }
+    });
+
+    const handleDesktopHoverMqChange = function(ev) {
+      if (!ev.matches) {
+        $('.menu-item').removeClass('menu-hover-dismissed');
+      }
+    };
+    if (desktopHoverMq.addEventListener) {
+      desktopHoverMq.addEventListener('change', handleDesktopHoverMqChange);
+    } else if (desktopHoverMq.addListener) {
+      desktopHoverMq.addListener(handleDesktopHoverMqChange);
+    }
 
     // Toggle for book action dropdowns (three dots)
     $(document).on('click', '.book-action-dropdown > span', function(e) {
