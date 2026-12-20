@@ -2034,13 +2034,27 @@
     box-shadow: none !important;
   }
 
+  body.lute-app-ui table#termtable tbody td:has(> img.term-listing-image) {
+    position: relative !important;
+    padding-right: 92px !important;
+  }
+
+  body.lute-app-ui table#termtable tbody td:has(> img.term-listing-image) > div.translationDiv {
+    min-height: 48px !important;
+    box-sizing: border-box !important;
+  }
+
   body.lute-app-ui table#termtable img.term-listing-image {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
     display: block !important;
-    margin-top: 6px !important;
-    max-width: 116px !important;
-    max-height: 68px !important;
-    width: auto !important;
-    height: auto !important;
+    margin: 0 !important;
+    width: 72px !important;
+    height: 48px !important;
+    max-width: 72px !important;
+    max-height: 48px !important;
     object-fit: cover !important;
     border-radius: 6px !important;
     border: 1px solid var(--border) !important;
