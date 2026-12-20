@@ -3,45 +3,284 @@
 {% block title %}Stats{% endblock %}
 
 {% block header %}Stats{% endblock %}
+{% block body_class %}lute-stats-page{% endblock %}
 
 {% block body %}
+
+<style>
+  .stats-pc-only { display: none; }
+  @media screen and (max-width: 768px) {
+    .stats-pc-only { display: none !important; }
+  }
+</style>
 
 <script type="text/javascript" src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}" charset="utf-8"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='vendor/chartjs/chartjs-adapter-date-fns.js') }}" charset="utf-8"></script>
 
+{% set ns = namespace(day=0, week=0, month=0, year=0, total=0) %}
+{% for lang in read_table_data %}
+  {% set ns.day = ns.day + lang.counts.day %}
+  {% set ns.week = ns.week + lang.counts.week %}
+  {% set ns.month = ns.month + lang.counts.month %}
+  {% set ns.year = ns.year + lang.counts.year %}
+  {% set ns.total = ns.total + lang.counts.total %}
+{% endfor %}
+
+<div class="stats-kpi-grid">
+  <div class="stats-kpi-card">
+    <div class="stats-kpi-top">
+      <span class="stats-kpi-icon kpi-streak" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c.5 3.2-1.5 5.2-1.5 7.5a3 3 0 0 0 6 0c0-1.2-.4-2.1-1-3 2.5 1.8 4.5 4.8 4.5 8a8 8 0 1 1-16 0c0-4.4 3-7.6 8-12.5z"/>
+        </svg>
+      </span>
+      <span class="stats-kpi-label">Reading Streak</span>
+    </div>
+    <div id="kpi-streak-value" class="stats-kpi-value">{{ reading_streak }} day{{ 's' if reading_streak != 1 else '' }}</div>
+    <div id="kpi-streak-sub" class="stats-kpi-sub">{{ 'Current streak' if reading_streak > 0 else 'Start reading today' }}</div>
+  </div>
+
+  <div class="stats-kpi-card">
+    <div class="stats-kpi-top">
+      <span class="stats-kpi-icon kpi-today" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/>
+          <path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/>
+          <path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/>
+          <path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/>
+          <path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+      </span>
+      <span class="stats-kpi-label">Today</span>
+    </div>
+    <div id="kpi-today-value" class="stats-kpi-value">{{ "{:,}".format(ns.day) }}</div>
+    <div id="kpi-today-sub" class="stats-kpi-sub">words read</div>
+  </div>
+
+  <div class="stats-kpi-card">
+    <div class="stats-kpi-top">
+      <span class="stats-kpi-icon kpi-week" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </span>
+      <span class="stats-kpi-label">Last Week</span>
+    </div>
+    <div id="kpi-week-value" class="stats-kpi-value">{{ "{:,}".format(ns.week) }}</div>
+    <div id="kpi-week-sub" class="stats-kpi-sub">words read</div>
+  </div>
+
+  <div class="stats-kpi-card">
+    <div class="stats-kpi-top">
+      <span class="stats-kpi-icon kpi-month" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </span>
+      <span class="stats-kpi-label">Last Month</span>
+    </div>
+    <div id="kpi-month-value" class="stats-kpi-value">{{ "{:,}".format(ns.month) }}</div>
+    <div id="kpi-month-sub" class="stats-kpi-sub">words read</div>
+  </div>
+</div>
+
 <h2>Words read</h2>
 
 <table class="statsWordsRead">
-  <tr>
-    <th />
-    <th>today</th>
-    <th>last week</th>
-    <th>last month</th>
-    <th>last year</th>
-    <th>all time</th>
-  </tr>
-  {% for lang in read_table_data %}
-  <tr>
-    <td>{{ lang.name }}</td>
-    <td>{{ lang.counts.day }}</td>
-    <td>{{ lang.counts.week }}</td>
-    <td>{{ lang.counts.month }}</td>
-    <td>{{ lang.counts.year }}</td>
-    <td>{{ lang.counts.total }}</td>
-  </tr>
-  {% endfor %}
-</ul>
+  <thead>
+    <tr>
+      <th>Language</th>
+      <th>today</th>
+      <th>last week</th>
+      <th>last month</th>
+      <th>last year</th>
+      <th>all time</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for lang in read_table_data %}
+    <tr data-lang="{{ lang.name }}">
+      <td>{{ lang.name }}</td>
+      <td>{{ "{:,}".format(lang.counts.day) }}</td>
+      <td>{{ "{:,}".format(lang.counts.week) }}</td>
+      <td>{{ "{:,}".format(lang.counts.month) }}</td>
+      <td>{{ "{:,}".format(lang.counts.year) }}</td>
+      <td>{{ "{:,}".format(lang.counts.total) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  {% if read_table_data|length > 1 %}
+  <tfoot class="stats-pc-only">
+    <tr>
+      <td>Total</td>
+      <td>{{ "{:,}".format(ns.day) }}</td>
+      <td>{{ "{:,}".format(ns.week) }}</td>
+      <td>{{ "{:,}".format(ns.month) }}</td>
+      <td>{{ "{:,}".format(ns.year) }}</td>
+      <td>{{ "{:,}".format(ns.total) }}</td>
+    </tr>
+  </tfoot>
+  {% endif %}
 </table>
 
-<div style="position: relative; aspect-ratio: 3">
+<div class="stats-chart-header">
+  <h3>Reading Progress</h3>
+  <div id="stats-chart-legend" class="stats-chart-legend"></div>
+</div>
+
+<div class="stats-chart-wrap" style="position: relative; aspect-ratio: 3">
   <canvas id="wordCountChart"></canvas>
 </div>
 
 {% if reading_streak > 0 %}
-  <h2>Reading Streak: {{ reading_streak }} day{{ reading_streak != 1 and 's' or '' }}</h2>
+  <h2 class="stats-legacy-streak">Reading Streak: {{ reading_streak }} day{{ reading_streak != 1 and 's' or '' }}</h2>
 {% endif %}
 
 <script>
+  const STATS_TABLE_DATA = {{ read_table_data | tojson }};
+  const GLOBAL_READING_STREAK = {{ reading_streak | int }};
+
+  function getCssVar(name, fallback) {
+    var val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  }
+
+  function formatLocalDate(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function computeStreakForLanguages(visibleLangs, rawStatsData) {
+    var dateSet = new Set();
+    visibleLangs.forEach(function(lang) {
+      var entries = (rawStatsData && rawStatsData[lang]) || [];
+      entries.forEach(function(item) {
+        if (item && item.wordcount > 0 && item.readdate) {
+          dateSet.add(item.readdate);
+        }
+      });
+    });
+
+    if (dateSet.size === 0) {
+      return 0;
+    }
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var yesterday = new Date(today.getTime());
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    var todayStr = formatLocalDate(today);
+    var yesterdayStr = formatLocalDate(yesterday);
+
+    if (!dateSet.has(todayStr) && !dateSet.has(yesterdayStr)) {
+      return 0;
+    }
+
+    var streak = 0;
+    var cur = dateSet.has(todayStr) ? new Date(today.getTime()) : new Date(yesterday.getTime());
+    while (dateSet.has(formatLocalDate(cur))) {
+      streak += 1;
+      cur.setDate(cur.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function updateKpisForVisibleLanguages(chart, rawStatsData) {
+    var allLangs = chart.data.datasets.map(function(ds) { return ds.label; });
+    var visibleLangs = [];
+    chart.data.datasets.forEach(function(ds, idx) {
+      if (chart.isDatasetVisible(idx)) {
+        visibleLangs.push(ds.label);
+      }
+    });
+    var visibleSet = new Set(visibleLangs);
+
+    var daySum = 0;
+    var weekSum = 0;
+    var monthSum = 0;
+    if (visibleLangs.length > 0) {
+      STATS_TABLE_DATA.forEach(function(lang) {
+        if (visibleSet.has(lang.name) && lang.counts) {
+          daySum += lang.counts.day || 0;
+          weekSum += lang.counts.week || 0;
+          monthSum += lang.counts.month || 0;
+        }
+      });
+    }
+
+    var streak;
+    if (visibleLangs.length === 0) {
+      streak = 0;
+    } else if (visibleLangs.length === allLangs.length) {
+      streak = GLOBAL_READING_STREAK;
+    } else {
+      streak = computeStreakForLanguages(visibleLangs, rawStatsData);
+    }
+
+    var streakSub;
+    var wordsSub;
+    if (visibleLangs.length === 0) {
+      streakSub = 'No language selected';
+      wordsSub = 'No language selected';
+    } else if (visibleLangs.length === allLangs.length) {
+      streakSub = streak > 0 ? 'Current streak' : 'Start reading today';
+      wordsSub = 'words read';
+    } else if (visibleLangs.length === 1) {
+      var oneSuffix = ' \u00b7 ' + visibleLangs[0];
+      streakSub = (streak > 0 ? 'Current streak' : 'Start reading today') + oneSuffix;
+      wordsSub = 'words read' + oneSuffix;
+    } else {
+      var multiSuffix = ' \u00b7 ' + visibleLangs.length + ' languages';
+      streakSub = (streak > 0 ? 'Current streak' : 'Start reading today') + multiSuffix;
+      wordsSub = 'words read' + multiSuffix;
+    }
+
+    var streakValEl = document.getElementById('kpi-streak-value');
+    var streakSubEl = document.getElementById('kpi-streak-sub');
+    var todayValEl = document.getElementById('kpi-today-value');
+    var todaySubEl = document.getElementById('kpi-today-sub');
+    var weekValEl = document.getElementById('kpi-week-value');
+    var weekSubEl = document.getElementById('kpi-week-sub');
+    var monthValEl = document.getElementById('kpi-month-value');
+    var monthSubEl = document.getElementById('kpi-month-sub');
+
+    if (streakValEl) streakValEl.textContent = streak + ' day' + (streak === 1 ? '' : 's');
+    if (streakSubEl) streakSubEl.textContent = streakSub;
+    if (todayValEl) todayValEl.textContent = daySum.toLocaleString();
+    if (todaySubEl) todaySubEl.textContent = wordsSub;
+    if (weekValEl) weekValEl.textContent = weekSum.toLocaleString();
+    if (weekSubEl) weekSubEl.textContent = wordsSub;
+    if (monthValEl) monthValEl.textContent = monthSum.toLocaleString();
+    if (monthSubEl) monthSubEl.textContent = wordsSub;
+
+    document.querySelectorAll('table.statsWordsRead tbody tr[data-lang]').forEach(function(tr) {
+      var isVisible = visibleSet.has(tr.getAttribute('data-lang'));
+      tr.classList.toggle('is-lang-dimmed', !isVisible);
+    });
+  }
+
+  function hexToRgba(hex, alpha) {
+    var clean = hex.replace('#', '').trim();
+    if (clean.length === 3) {
+      clean = clean.split('').map(function(c) { return c + c; }).join('');
+    }
+    var num = parseInt(clean, 16);
+    var r = (num >> 16) & 255;
+    var g = (num >> 8) & 255;
+    var b = num & 255;
+    return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     fetch('/stats/data')
       .then(response => response.json())
@@ -52,55 +291,76 @@
 
   function renderChart(data) {
     var ctx = document.getElementById('wordCountChart').getContext('2d');
+    const palette = ['#339AF0', '#F06595', '#51CF66', '#FCC419', '#845EF7', '#22B8CF', '#FF922B'];
+    const datasets = [];
 
-    datasets = [];
-
-    Object.entries(data).forEach(entry => {
+    Object.entries(data).forEach(function(entry, idx) {
       const [langname, langdata] = entry;
+      const color = palette[idx % palette.length];
 
-      var daily = {
-        label: `${langname}`,
-        yAxisID: 'daily',
-        data: [],
-        borderWidth: 1,
-        type: 'bar',  // Bar chart for daily count
-      };
-
-      var total = {
-        label: `${langname}`,
+      const total = {
+        label: langname,
         yAxisID: 'total',
         data: [],
-        borderWidth: 2,
-        type: 'line',  // Line chart for running total
+        borderColor: color,
+        borderWidth: 2.2,
+        tension: 0.25,
+        type: 'line',
         pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: color,
+        fill: true,
+        backgroundColor: function(context) {
+          var chart = context.chart;
+          var chartArea = chart.chartArea;
+          if (!chartArea) {
+            return 'transparent';
+          }
+          var gradient = chart.ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          gradient.addColorStop(0, hexToRgba(color, 0.24));
+          gradient.addColorStop(1, hexToRgba(color, 0.0));
+          return gradient;
+        }
       };
 
-      langdata.forEach(item => {
-        // daily.data.push({x: item.readdate, y: item.wordcount});
+      langdata.forEach(function(item) {
         total.data.push({x: item.readdate, y: item.runningTotal});
       });
 
-      // datasets.push(daily);
       datasets.push(total);
     });
 
+    const mobileStatsMq = window.matchMedia('(max-width: 768px)');
+
     var chart = new Chart(ctx, {
-      type: 'bar',
+      type: 'line',
       data: {
         datasets: datasets
       },
       options: {
         maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
         plugins: {
           legend: {
+            display: false,
             labels: {
-              color: getComputedStyle(document.documentElement).getPropertyValue('--text-main').trim() || '#666'
+              color: getCssVar('--text-main', '#666')
             }
+          },
+          tooltip: {
+            backgroundColor: getCssVar('--surface', '#25262b'),
+            titleColor: getCssVar('--text-bright', '#ffffff'),
+            bodyColor: getCssVar('--text-main', '#c1c2c5'),
+            borderColor: getCssVar('--border', '#373a40'),
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 8
           }
         },
         scales: {
-          // Unable to get the "time" scale working correctly,
-          // so now the data just has all of the dates.
           x: {
             type: 'time',
             display: true,
@@ -110,21 +370,25 @@
             title: {
               display: true,
               text: 'Date',
-              color: getComputedStyle(document.documentElement).getPropertyValue('--text-main').trim() || '#666'
+              color: getCssVar('--text-main', '#666')
             },
             grid: {
-              color: getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || 'rgba(128,128,128,0.2)'
+              display: false
+            },
+            border: {
+              display: false
             },
             ticks: {
               major: {
                 enabled: true
               },
-              color: (context) => {
-                var styles = getComputedStyle(document.documentElement);
+              maxTicksLimit: mobileStatsMq.matches ? 6 : 14,
+              maxRotation: mobileStatsMq.matches ? 40 : 45,
+              color: function(context) {
                 if (context.tick && context.tick.major) {
-                  return styles.getPropertyValue('--danger').trim() || '#FF0000';
+                  return getCssVar('--text-bright', '#495057');
                 }
-                return styles.getPropertyValue('--text-muted').trim() || '#666';
+                return getCssVar('--text-muted', '#868e96');
               },
               font: function(context) {
                 if (context.tick && context.tick.major) {
@@ -135,65 +399,104 @@
               }
             }
           },
-          /*
-          daily: {
+          total: {
             position: 'left',
             title: {
-              display: true,
-              text: 'daily',
-            },
-            grid: {
-              display: false
-            },
-            ticks: {
-              beginAtZero: true,
-              callback: function(value) {
-                return value.toLocaleString(); // Format y-axis labels
-              }
-            }
-            },
-            */
-          total: {
-            position: 'right',
-            title: {
-              display: true,
+              display: !mobileStatsMq.matches,
               text: 'total',
-              color: getComputedStyle(document.documentElement).getPropertyValue('--text-main').trim() || '#666'
+              color: getCssVar('--text-main', '#666')
             },
             grid: {
+              display: true,
+              color: getCssVar('--border-subtle', 'rgba(128,128,128,0.15)')
+            },
+            border: {
               display: false
             },
             ticks: {
               beginAtZero: true,
-              color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#666',
+              color: getCssVar('--text-muted', '#666'),
               callback: function(value) {
-                return value.toLocaleString(); // Format y-axis labels
+                return value.toLocaleString();
               }
             }
-          },
+          }
         }
       }
     });
+
     window.luteWordCountChart = chart;
+
+    var legendEl = document.getElementById('stats-chart-legend');
+    if (legendEl) {
+      legendEl.innerHTML = '';
+      datasets.forEach(function(ds, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stats-legend-pill';
+        var dot = document.createElement('span');
+        dot.className = 'stats-legend-dot';
+        dot.style.backgroundColor = ds.borderColor;
+        var label = document.createElement('span');
+        label.textContent = ds.label;
+        btn.appendChild(dot);
+        btn.appendChild(label);
+        btn.addEventListener('click', function() {
+          var visible = chart.isDatasetVisible(idx);
+          chart.setDatasetVisibility(idx, !visible);
+          btn.classList.toggle('is-hidden', visible);
+          chart.update();
+          updateKpisForVisibleLanguages(chart, data);
+        });
+        legendEl.appendChild(btn);
+      });
+    }
+
+    function syncResponsiveChartOptions() {
+      var isMobile = mobileStatsMq.matches;
+      if (chart.options.scales.x && chart.options.scales.x.ticks) {
+        chart.options.scales.x.ticks.maxTicksLimit = isMobile ? 6 : 14;
+        chart.options.scales.x.ticks.maxRotation = isMobile ? 40 : 45;
+      }
+      if (chart.options.scales.total && chart.options.scales.total.title) {
+        chart.options.scales.total.title.display = !isMobile;
+      }
+      chart.update();
+    }
+
+    if (mobileStatsMq.addEventListener) {
+      mobileStatsMq.addEventListener('change', syncResponsiveChartOptions);
+    } else if (mobileStatsMq.addListener) {
+      mobileStatsMq.addListener(syncResponsiveChartOptions);
+    }
   }
 
   window.addEventListener('lute-theme-changed', function() {
     var chart = window.luteWordCountChart;
     if (!chart) return;
-    var styles = getComputedStyle(document.documentElement);
-    var textMain = styles.getPropertyValue('--text-main').trim() || '#666';
-    var textMuted = styles.getPropertyValue('--text-muted').trim() || '#666';
-    var borderCol = styles.getPropertyValue('--border').trim() || 'rgba(128,128,128,0.2)';
+    var textMain = getCssVar('--text-main', '#666');
+    var textBright = getCssVar('--text-bright', '#495057');
+    var textMuted = getCssVar('--text-muted', '#666');
+    var borderCol = getCssVar('--border', '#373a40');
+    var borderSubtle = getCssVar('--border-subtle', 'rgba(128,128,128,0.15)');
+    var surfaceCol = getCssVar('--surface', '#25262b');
+
     if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
       chart.options.plugins.legend.labels.color = textMain;
     }
+    if (chart.options.plugins && chart.options.plugins.tooltip) {
+      chart.options.plugins.tooltip.backgroundColor = surfaceCol;
+      chart.options.plugins.tooltip.titleColor = textBright;
+      chart.options.plugins.tooltip.bodyColor = textMain;
+      chart.options.plugins.tooltip.borderColor = borderCol;
+    }
     if (chart.options.scales.x) {
       chart.options.scales.x.title.color = textMain;
-      chart.options.scales.x.grid.color = borderCol;
     }
     if (chart.options.scales.total) {
       chart.options.scales.total.title.color = textMain;
       chart.options.scales.total.ticks.color = textMuted;
+      chart.options.scales.total.grid.color = borderSubtle;
     }
     chart.update();
   });

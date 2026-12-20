@@ -2,6 +2,7 @@
 
 {% block title %}Parent Term mappings{% endblock %}
 {% block header %}Parent Term mappings{% endblock %}
+{% block body_class %}lute-term-parent-map-page{% endblock %}
 
 {% block body %}
 
@@ -15,5 +16,6 @@
   <li><a href="/term_parent_map/export_book/{{ book.id }}">{{ book.title }}</a></li>
   {% endfor %}
 </ul>
+</div>
 
 {% endblock %}
