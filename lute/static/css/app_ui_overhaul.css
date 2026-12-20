@@ -4211,4 +4211,30 @@
     padding-left: 2px;
   }
 
+  /* 13d. Full-cell hit target for direct-link navbar items (e.g. Home) */
+  body.lute-app-ui .menu .menu-item.menu-item-home,
+  body.lute-app-ui .menu .menu-item:not(:has(ul.sub-menu)) {
+    position: relative !important;
+  }
+
+  body.lute-app-ui .menu .menu-item.menu-item-home > span,
+  body.lute-app-ui .menu .menu-item:not(:has(ul.sub-menu)) > span {
+    position: static !important;
+  }
+
+  body.lute-app-ui .menu .menu-item.menu-item-home > span > a,
+  body.lute-app-ui .menu .menu-item:not(:has(ul.sub-menu)) > span > a {
+    position: static !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  body.lute-app-ui .menu .menu-item.menu-item-home > span > a::after,
+  body.lute-app-ui .menu .menu-item:not(:has(ul.sub-menu)) > span > a::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 1 !important;
+    border-radius: 8px !important;
+  }
+
 }
