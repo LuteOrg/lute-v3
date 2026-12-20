@@ -1965,18 +1965,97 @@
     font-weight: 600 !important;
   }
 
-  /* 10c. Collapse empty top row & horizontal sort chips (#termtable thead) */
+  /* 10c. Restore compact page-length row (keep .dt-search hidden) & sort chips (#termtable thead) */
   body.lute-app-ui #termtable_wrapper {
     width: 100%;
     max-width: 100%;
   }
 
-  body.lute-app-ui #termtable_wrapper div.dt-layout-row:first-child,
-  body.lute-app-ui #termtable_wrapper div.dt-layout-row:has(.dt-search) {
+  body.lute-app-ui #termtable_wrapper div.dt-layout-row:has(.dt-search):not(:has(.dt-length)) {
     display: none !important;
     margin: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper div.dt-layout-row:first-child:has(.dt-length) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 2px 0 8px !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper div.dt-layout-row:first-child .dt-layout-cell.dt-start {
+    display: flex !important;
+    align-items: center !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper div.dt-layout-row:first-child .dt-layout-cell.dt-end {
+    display: none !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper .dt-length {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    z-index: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    color: var(--text-muted) !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper .dt-length select {
+    height: 32px !important;
+    min-height: 32px !important;
+    min-width: 64px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 26px 0 10px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C1C2C5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 11px 11px !important;
+    color: var(--text-bright) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+  }
+
+  html[data-color-scheme="light"] body.lute-app-ui #termtable_wrapper .dt-length select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23343A40' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper .dt-length select:focus {
+    outline: none !important;
+    border-color: var(--primary) !important;
+  }
+
+  body.lute-app-ui #termtable_wrapper .dt-length label {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--text-muted) !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
   }
 
   body.lute-app-ui #termtable_wrapper .dt-layout-table,
