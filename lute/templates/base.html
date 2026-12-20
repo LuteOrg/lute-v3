@@ -314,12 +314,15 @@
         $('.menu-item:hover').filter(function() {
           return $(this).find('ul.sub-menu').length > 0;
         }).addClass('menu-hover-dismissed');
+        $('.book-action-dropdown').removeClass('dropdown-open');
+        $('.book-action-dropdown:hover').addClass('dropdown-hover-dismissed');
       }
     });
 
     const handleDesktopHoverMqChange = function(ev) {
       if (!ev.matches) {
         $('.menu-item').removeClass('menu-hover-dismissed');
+        $('.book-action-dropdown').removeClass('dropdown-hover-dismissed');
       }
     };
     if (desktopHoverMq.addEventListener) {
@@ -334,10 +337,24 @@
       e.stopPropagation();
       const $dropdown = $(this).closest('.book-action-dropdown');
       const isOpen = $dropdown.hasClass('dropdown-open');
-      $('.book-action-dropdown').removeClass('dropdown-open');
-      if (!isOpen) {
+      $('.book-action-dropdown').removeClass('dropdown-open dropdown-hover-dismissed');
+      if (isOpen) {
+        if (desktopHoverMq.matches) {
+          $dropdown.addClass('dropdown-hover-dismissed');
+        }
+      } else {
         $dropdown.addClass('dropdown-open');
       }
+    });
+
+    $(document).on('mouseenter', '.book-action-dropdown', function() {
+      if (desktopHoverMq.matches) {
+        $('.book-action-dropdown').not(this).removeClass('dropdown-open');
+      }
+    });
+
+    $(document).on('mouseleave', '.book-action-dropdown', function() {
+      $(this).removeClass('dropdown-hover-dismissed');
     });
 
     $(document).on('click', function(e) {

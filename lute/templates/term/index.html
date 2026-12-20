@@ -419,6 +419,36 @@
       },
 
     });
+
+    const $headerSearch = $('#header-search-input');
+    if ($headerSearch.length) {
+      $headerSearch.attr('placeholder', 'Search terms...');
+      const currentSearch = (table && typeof table.search === 'function') ? table.search() : '';
+      if (currentSearch) {
+        $headerSearch.val(currentSearch);
+      }
+    }
+
+    const $dtLength = $('#termtable_wrapper .dt-length').first();
+    const $toolbar = $('.term-index-toolbar').first();
+    if ($dtLength.length && $toolbar.length) {
+      const lengthAnchor = document.createComment('term-length-anchor');
+      $dtLength[0].parentNode.insertBefore(lengthAnchor, $dtLength[0]);
+      const desktopTermMq = window.matchMedia('(min-width: 769px)');
+      const syncDesktopTermLength = function() {
+        if (desktopTermMq.matches) {
+          $toolbar.append($dtLength);
+        } else if (lengthAnchor.parentNode) {
+          lengthAnchor.parentNode.insertBefore($dtLength[0], lengthAnchor.nextSibling);
+        }
+      };
+      syncDesktopTermLength();
+      if (desktopTermMq.addEventListener) {
+        desktopTermMq.addEventListener('change', syncDesktopTermLength);
+      } else if (desktopTermMq.addListener) {
+        desktopTermMq.addListener(syncDesktopTermLength);
+      }
+    }
   } // end setup_term_datatable
 
 
@@ -694,12 +724,44 @@
   $(document).ready(function () {
     // Handlers.
     $('#showHideFiltersBtn').click(handle_show_hide_filter_click);
+    const desktopHoverMq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)');
     $('#term_actions > .term-action-button').on('click', function(e) {
       e.preventDefault();
       e.stopPropagation();
       activate_term_actions();
-      $('#term_actions').toggleClass('dropdown-open');
+      const $actions = $('#term_actions');
+      const isOpen = $actions.hasClass('dropdown-open');
+      if (isOpen) {
+        $actions.removeClass('dropdown-open');
+        if (desktopHoverMq.matches) {
+          $actions.addClass('dropdown-hover-dismissed');
+        }
+      } else {
+        $actions.removeClass('dropdown-hover-dismissed').addClass('dropdown-open');
+      }
     });
+    $('#term_actions').on('mouseleave', function() {
+      $(this).removeClass('dropdown-hover-dismissed');
+    });
+    $(document).on('keydown.termActionsEsc', function(e) {
+      if (e.key === 'Escape' && desktopHoverMq.matches) {
+        const $actions = $('#term_actions');
+        $actions.removeClass('dropdown-open');
+        if ($actions.is(':hover')) {
+          $actions.addClass('dropdown-hover-dismissed');
+        }
+      }
+    });
+    const handleTermHoverMqChange = function(ev) {
+      if (!ev.matches) {
+        $('#term_actions').removeClass('dropdown-hover-dismissed');
+      }
+    };
+    if (desktopHoverMq.addEventListener) {
+      desktopHoverMq.addEventListener('change', handleTermHoverMqChange);
+    } else if (desktopHoverMq.addListener) {
+      desktopHoverMq.addListener(handleTermHoverMqChange);
+    }
     $('#term_actions .term-action-content a').on('click', function() {
       if (!$(this).hasClass('actionDisabled')) {
         $('#term_actions').removeClass('dropdown-open');
