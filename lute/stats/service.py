@@ -122,3 +122,24 @@ def get_reading_streak(session):
         current_date -= timedelta(days=1)
 
     return streak
+
+
+def get_known_word_counts_by_language(session):
+    "Return known single-token word counts (status 5 or 99) per language ID plus '0' for total."
+    counts = {"0": 0}
+    sql = """
+    SELECT WoLgID, COUNT(*)
+    FROM words
+    WHERE WoStatus IN (5, 99) AND WoTokenCount = 1
+    GROUP BY WoLgID
+    """
+    result = session.execute(text(sql)).all()
+    total = 0
+    for row in result:
+        if row[0] is None:
+            continue
+        c = int(row[1] or 0)
+        counts[str(row[0])] = c
+        total += c
+    counts["0"] = total
+    return counts

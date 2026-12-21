@@ -4964,4 +4964,171 @@
     background: rgba(15, 23, 42, 0.42) !important;
   }
 
+  /* LingQ-style Flag + Known Words Picker (Mobile) */
+  body.lute-app-ui .menu-bar .header #defaultLanguageSelect.lang-select-native-hidden {
+    display: none !important;
+  }
+
+  body.lute-app-ui .header:has(#header-search-container.search-expanded) > #lang-known-picker {
+    display: none !important;
+  }
+
+  body.lute-app-ui .menu-bar .header #lang-known-picker {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  body.lute-app-ui #lang-known-trigger {
+    height: 34px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface-elevated) !important;
+    color: var(--text-bright) !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  body.lute-app-ui #lang-known-trigger.is-open,
+  body.lute-app-ui #lang-known-trigger:focus-visible {
+    border-color: var(--primary-border) !important;
+    outline: none !important;
+  }
+
+  body.lute-app-ui #lang-known-picker .lang-known-chevron {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--text-muted) !important;
+    transition: transform 0.15s ease, color 0.15s ease !important;
+  }
+
+  body.lute-app-ui #lang-known-trigger.is-open .lang-known-chevron {
+    transform: rotate(180deg) !important;
+    color: var(--text-bright) !important;
+  }
+
+  body.lute-app-ui .lang-known-flag {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 20px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
+    border-radius: 3px !important;
+    overflow: hidden !important;
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.22) !important;
+  }
+
+  body.lute-app-ui .lang-known-flag svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+  }
+
+  body.lute-app-ui .lang-known-flag.is-globe {
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    color: var(--text-muted) !important;
+  }
+
+  body.lute-app-ui #lang-known-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    min-width: 215px !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 60vh !important;
+    overflow-y: auto !important;
+    padding: 6px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface) !important;
+    box-shadow: var(--shadow-lg) !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.lute-app-ui #lang-known-menu[hidden] {
+    display: none !important;
+  }
+
+  body.lute-app-ui .lang-known-option {
+    min-height: 38px !important;
+    padding: 7px 10px !important;
+    gap: 9px !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: var(--text-main) !important;
+    font-family: inherit !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    display: flex !important;
+    align-items: center !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  body.lute-app-ui .lang-known-option-name {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  body.lute-app-ui .lang-known-option-count {
+    margin-left: auto !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--text-muted) !important;
+    font-variant-numeric: tabular-nums !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.lute-app-ui .lang-known-option:active {
+    background-color: var(--hover-tint) !important;
+    color: var(--text-bright) !important;
+  }
+
+  body.lute-app-ui .lang-known-option.is-selected {
+    background-color: var(--primary-soft) !important;
+    color: var(--primary) !important;
+    font-weight: 600 !important;
+  }
+
+  body.lute-app-ui .lang-known-option.is-selected .lang-known-option-count {
+    color: var(--primary) !important;
+  }
+
+  @media (max-width: 390px) {
+    body.lute-app-ui #lang-known-trigger {
+      padding: 0 6px !important;
+      gap: 5px !important;
+      font-size: 12.5px !important;
+    }
+  }
+
 }

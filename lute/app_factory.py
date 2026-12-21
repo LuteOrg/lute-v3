@@ -43,7 +43,7 @@ from lute.settings.current import (
 )
 from lute.models.repositories import UserSettingRepository
 from lute.book.stats import Service as StatsService
-from lute.stats.service import get_reading_streak
+from lute.stats.service import get_reading_streak, get_known_word_counts_by_language
 
 from lute.ankiexport.routes import bp as anki_bp
 from lute.book.routes import bp as book_bp
@@ -185,6 +185,7 @@ def _add_base_routes(app, app_config):
                 backup_warning_msg=warning_msg,
                 reading_streak=get_reading_streak(db.session),
                 show_streak_on_home=current_settings.get("show_streak_on_home", False),
+                known_word_counts=get_known_word_counts_by_language(db.session),
             )
         )
         return response

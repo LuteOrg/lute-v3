@@ -34,6 +34,7 @@ from lute.models.repositories import (
 )
 from lute.book.model import Book, Repository
 from lute.media.service import get_book_media
+from lute.stats.service import get_known_word_counts_by_language
 
 
 bp = Blueprint("book", __name__, url_prefix="/book")
@@ -80,6 +81,7 @@ def archived():
         status="Archived",
         language_choices=language_choices,
         current_language_id=current_language_id,
+        known_word_counts=get_known_word_counts_by_language(db.session),
     )
 
 

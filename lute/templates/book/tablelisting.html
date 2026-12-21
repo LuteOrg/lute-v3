@@ -39,6 +39,7 @@
 
 <script type="text/javascript" src="{{ url_for('static', filename='vendor/dayjs/dayjs.min.js') }}" charset="utf-8"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='vendor/dayjs/relativeTime.js') }}" charset="utf-8"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/lang-known-picker.js') }}" charset="utf-8"></script>
 <script>
   var thresholds = [
   { l: 's', r: 1 },
@@ -186,6 +187,9 @@
       } else if (anchor.parentNode && dropdown.parentNode === header) {
         anchor.parentNode.insertBefore(dropdown, anchor.nextSibling);
       }
+      if (typeof window.syncLangKnownPickerPosition === 'function') {
+        window.syncLangKnownPickerPosition();
+      }
     };
 
     syncPosition();
@@ -283,6 +287,9 @@
 
     move_datatables_controls_to_config_widget();
     setup_mobile_header_language_filter();
+    if (typeof window.initLangKnownPicker === 'function') {
+      window.initLangKnownPicker({{ known_word_counts | default({}) | tojson }});
+    }
     setup_home_pc_toolbar();
 
     const mobileMq = window.matchMedia('(max-width: 768px)');
