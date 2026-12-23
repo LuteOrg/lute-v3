@@ -194,6 +194,28 @@
     do_action_post('archive', bookid);
   }
 
+  function confirm_mark_read(el, archive_after = false) {
+    const booktitle = decodeURIComponent($(el).data('bktitle'));
+    const bookid = $(el).data('bkid');
+
+    const suffix = archive_after ? ' and archive it' : '';
+
+    if (!confirm(`Mark "${booktitle}" as read from the current page to the end${suffix}?`)) {
+      return;
+    }
+
+    const action = archive_after ? 'mark_read_archive' : 'mark_read';
+    do_action_post(action, bookid);
+  }
+
+  function confirm_mark_read_archive(el) {
+    confirm_mark_read(el, true);
+  }
+
+  function confirm_mark_read_archive(el) {
+    confirm_mark_read(el, true);
+  }
+
   function confirm_unarchive(el) {
     const bookid = $(el).data('bkid');
     do_action_post('unarchive', bookid);
@@ -331,6 +353,15 @@
     };
 
     make_link('Edit', "edit_book");
+
+    if (parseInt(row['IsCompleted']) !== 1) {
+      make_link('Mark as read', "confirm_mark_read");
+
+      if (is_active) {
+        make_link('Mark as read and archive', "confirm_mark_read_archive");
+      }
+    }
+
     if (is_active) {
       make_link('Archive', "confirm_archive");
     }
