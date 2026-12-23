@@ -29,6 +29,7 @@ from lute.models.repositories import (
     LanguageRepository,
 )
 from lute.book.model import Book, Repository
+from lute.read.service import Service as ReadService
 
 
 bp = Blueprint("book", __name__, url_prefix="/book")
@@ -184,6 +185,35 @@ def _find_book(bookid):
     br = BookRepository(db.session)
     return br.find(bookid)
 
+@bp.route("/mark_read/<int:bookid>", methods=["POST"])
+def mark_read(bookid):
+    "Mark the current page through the end of the book as read."
+
+    b = _find_book(bookid)
+
+    if b is None or b.page_count == 0:
+        return redirect("/", 302)
+
+    if b.text_at_page(b.page_count).read_date is not None:
+        return redirect("/", 302)
+
+    if b.current_tx_id:
+        current_text = next(
+            text for text in b.texts if text.id == b.current_tx_id
+        )
+        start_page = current_text.order
+    else:
+        start_page = 1
+
+    service = ReadService(db.session)
+
+    for pagenum in range(start_page, b.page_count + 1):
+        service.mark_page_read(bookid, pagenum, False)
+
+    b.current_tx_id = b.text_at_page(b.page_count).id
+    db.session.commit()
+
+    return redirect("/", 302)
 
 @bp.route("/archive/<int:bookid>", methods=["POST"])
 def archive(bookid):
