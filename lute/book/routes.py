@@ -184,18 +184,14 @@ def _find_book(bookid):
     "Find book from db."
     br = BookRepository(db.session)
     return br.find(bookid)
+def _mark_book_read(b):
+    "Mark remaining pages as read."
 
-@bp.route("/mark_read/<int:bookid>", methods=["POST"])
-def mark_read(bookid):
-    "Mark the current page through the end of the book as read."
-
-    b = _find_book(bookid)
-
-    if b is None or b.page_count == 0:
-        return redirect("/", 302)
+    if b.page_count == 0:
+        return
 
     if b.text_at_page(b.page_count).read_date is not None:
-        return redirect("/", 302)
+        return
 
     if b.current_tx_id:
         current_text = next(
@@ -208,20 +204,44 @@ def mark_read(bookid):
     service = ReadService(db.session)
 
     for pagenum in range(start_page, b.page_count + 1):
-        service.mark_page_read(bookid, pagenum, False)
+        service.mark_page_read(b.id, pagenum, False)
 
     b.current_tx_id = b.text_at_page(b.page_count).id
     db.session.commit()
 
+
+def _archive_book(b):
+    "Archive a book."
+    b.archived = True
+    db.session.add(b)
+    db.session.commit()
+
+
+@bp.route("/mark_read/<int:bookid>", methods=["POST"])
+def mark_read(bookid):
+    "Mark a book as read."
+    b = _find_book(bookid)
+    if b is not None:
+        _mark_book_read(b)
     return redirect("/", 302)
+
+
+@bp.route("/mark_read_archive/<int:bookid>", methods=["POST"])
+def mark_read_archive(bookid):
+    "Mark a book as read and archive it."
+    b = _find_book(bookid)
+    if b is not None:
+        _mark_book_read(b)
+        _archive_book(b)
+    return redirect("/", 302)
+
 
 @bp.route("/archive/<int:bookid>", methods=["POST"])
 def archive(bookid):
     "Archive a book."
     b = _find_book(bookid)
-    b.archived = True
-    db.session.add(b)
-    db.session.commit()
+    if b is not None:
+        _archive_book(b)
     return redirect("/", 302)
 
 
