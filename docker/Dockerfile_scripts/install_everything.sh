@@ -2,6 +2,13 @@
 #
 # Install all the extra stuff when using INSTALL_EVERYTHING
 # in the Dockerfile.
+#
+# set -e: without it, a failed step (e.g. a flaky "apt-get update"
+# truncating the Packages index, hit in practice) is silently
+# swallowed - the script still exits 0 on its last command, so the
+# Docker RUN layer is cached as "successful" with mecab/Japanese
+# support silently missing, no error anywhere.
+set -e
 
 # Mecab
 apt-get update -y
