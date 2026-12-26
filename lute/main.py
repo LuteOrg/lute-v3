@@ -6,6 +6,11 @@ Start lute running on given port, or 5001 if not set.
 e.g.
 
 python -m lute.main --port 5001
+
+To serve lute under a URL path prefix, e.g. behind a reverse proxy at
+https://example.com/lute/, pass --url-prefix:
+
+python -m lute.main --url-prefix /lute
 """
 import errno
 import os
@@ -96,14 +101,15 @@ def _start(args):
 
     host_ip = "127.0.0.1" if args.local else "0.0.0.0"
     ip_port = f"{host_ip}:{args.port}"
+    url_path = f"{args.url_prefix}/" if args.url_prefix else ""
     msg = f"""Lute v{__version__} is running on {ip_port}.  Open a web browser and go to:
 
-    http://localhost:{args.port}
+    http://localhost:{args.port}{url_path}
     """
     _print(textwrap.dedent(msg))
 
     try:
-        serve(app, host=host_ip, port=args.port)
+        serve(app, host=host_ip, port=args.port, url_prefix=args.url_prefix)
     except OSError as err:
         if err.errno == errno.EADDRINUSE:
             msg = [
@@ -133,6 +139,16 @@ def start():
     parser.add_argument(
         "--config",
         help="Path to override config file.  Uses lute/config/config.yml if not set.",
+    )
+    parser.add_argument(
+        "--url-prefix",
+        default=os.environ.get("LUTE_URL_PREFIX", ""),
+        help=(
+            "URL path prefix to serve lute under, e.g. '/lute', for use "
+            "behind a reverse proxy that forwards the full path intact. "
+            "Defaults to the LUTE_URL_PREFIX env var, or '' (serve at "
+            "the domain root) if that's unset."
+        ),
     )
     try:
         _start(parser.parse_args())
