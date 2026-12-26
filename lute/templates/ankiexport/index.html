@@ -7,7 +7,7 @@
 
 <button class="btn" onclick="validate_exports();">Validate exports</button>&nbsp;<span id="validation_message"></span>
 <table id="export_specs" class="display" width="100%"></table>
-<p><a href="/ankiexport/spec/new">Create new export specification</a></p>
+<p><a href="{{ request.script_root }}/ankiexport/spec/new">Create new export specification</a></p>
 
 <script>
 
@@ -87,7 +87,7 @@
 
   function _call_svc_validate_exports(anki_specs) {
     $.ajax({
-      url: "/ankiexport/validate_export_specs",
+      url: "{{ request.script_root }}/ankiexport/validate_export_specs",
       method: "POST",
       contentType: "application/json",
       data: JSON.stringify(anki_specs),

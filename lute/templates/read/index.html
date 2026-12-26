@@ -47,7 +47,7 @@
             <span class="hamburger"></span>
             <span class="hamburger"></span>
           </div>
-	  <a href="/">
+	  <a href="{{ request.script_root }}/">
 		<img
 		  src="{{ url_for('static', filename='img/lute.png') }}"
 		  class="lutelogo_small"
@@ -62,7 +62,7 @@
             <h1 id="headertexttitle" {% if is_rtl %}dir="rtl" {% endif %} class="hide">{{ book.title }}</h1>
           </div>
           <div class="reading_header_page">
-            <!-- <a id="reading_home_link" class="home-link" href="/">Home</a> -->
+            <!-- <a id="reading_home_link" class="home-link" href="{{ request.script_root }}/">Home</a> -->
             <div class="read-bookmark-buttons-container">
               <button id="read-bkm-save-btn" class="read-bkm-btn"></button>
               <!-- <div class="read-bookmark-jump-container"> -->
@@ -142,13 +142,13 @@
           onclick="$('#actionposter').submit(); return false;"
           >Archive book</a>
         |
-        <a href="/" tabindex="-1">Home</a>
+        <a href="{{ request.script_root }}/" tabindex="-1">Home</a>
       </p>
 
       <form
         id="actionposter"
         method="post"
-        action="/book/archive/{{ book.id }}"
+        action="{{ request.script_root }}/book/archive/{{ book.id }}"
         ></form>
     </div>
 
@@ -540,7 +540,7 @@
     };
     $.ajax({
       type: 'post',
-      url: '/read/page_done',
+      url: '{{ request.script_root }}/read/page_done',
       data: JSON.stringify(data),
       contentType: "application/json; charset=utf-8"
     }).done(function(d) {

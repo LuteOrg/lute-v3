@@ -201,7 +201,7 @@
 
     $.ajax({
       type: "GET",
-      url: '/settings/test_mecab',
+      url: '{{ request.script_root }}/settings/test_mecab',
       data: { mecab_path: mecab_path },
       dataType: "json",
       success: function(data) {

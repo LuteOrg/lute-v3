@@ -11,7 +11,7 @@
     <div style="margin-bottom: 1em;">
       <i><span id="bulkUpdateCount">Updating terms</span></i>
     </div>
-    <form id="term-form" name="term_form" method="POST" action="/term/bulk_edit_from_reading_pane">
+    <form id="term-form" name="term_form" method="POST" action="{{ request.script_root }}/term/bulk_edit_from_reading_pane">
       <div id="term-bulk-form-fields">
       {% include 'term/_bulk_edit_form_fields.html' %}
       <div id="term-button-container">

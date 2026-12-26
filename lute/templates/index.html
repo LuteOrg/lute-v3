@@ -15,14 +15,14 @@
 {% if tutorial_book_id %}
 <div class="flash-notice">
   <p>The Lute database has been loaded with a
-    <a href="/read/{{ tutorial_book_id }}/page/1" style="text-decoration: underline;">brief tutorial</a>,
+    <a href="{{ request.script_root }}/read/{{ tutorial_book_id }}/page/1" style="text-decoration: underline;">brief tutorial</a>,
     and some languages and short texts for you to try out.
   </p>
-  <p>When you're done trying out the demo, <a href="/wipe_database"
+  <p>When you're done trying out the demo, <a href="{{ request.script_root }}/wipe_database"
   style="text-decoration: underline;">click here</a> to clear out the
   database.  <i>Note: this removes everything in the db.</i></p>
   <p>Or instead,
-    <a href="/remove_demo_flag" style="text-decoration: underline;">dismiss</a>
+    <a href="{{ request.script_root }}/remove_demo_flag" style="text-decoration: underline;">dismiss</a>
     this message.
   </p>
 </div>
@@ -30,12 +30,12 @@
 
 {% if is_production_data and backup_show_warning %}
 <div class="flash-notice">
-  <p>Warning: {{ backup_warning_msg }} <a href="/backup/backup">Create a backup.</a></p>
+  <p>Warning: {{ backup_warning_msg }} <a href="{{ request.script_root }}/backup/backup">Create a backup.</a></p>
 </div>
 {% endif %}
 
 {% if not have_languages %}
-  <p>To get started using Lute, first <a href="/language/list_predefined">load a predefined language and sample text</a>, or <a href="/language/new">create your language.</a>
+  <p>To get started using Lute, first <a href="{{ request.script_root }}/language/list_predefined">load a predefined language and sample text</a>, or <a href="{{ request.script_root }}/language/new">create your language.</a>
 </p>
 {% else %}
   {% include "book/tablelisting.html" %}

@@ -924,7 +924,7 @@ function handle_translate(span_attribute) {
 /* Change to the next theme, and reload the page. */
 function next_theme() {
   $.ajax({
-    url: '/theme/next',
+    url: window.LUTE_URL_PREFIX + '/theme/next',
     type: 'post',
     dataType: 'JSON',
     contentType: 'application/json',
@@ -953,7 +953,7 @@ function toggleFocus() {
 /* Toggle highlighting, and reload the page. */
 function toggle_highlight() {
   $.ajax({
-    url: '/theme/toggle_highlight',
+    url: window.LUTE_URL_PREFIX + '/theme/toggle_highlight',
     type: 'post',
     dataType: 'JSON',
     contentType: 'application/json',
@@ -1141,7 +1141,7 @@ function post_bulk_update(updates) {
   };
 
   $.ajax({
-    url: '/term/bulk_update_status',
+    url: window.LUTE_URL_PREFIX + '/term/bulk_update_status',
     type: 'post',
     data: data,
     dataType: 'JSON',

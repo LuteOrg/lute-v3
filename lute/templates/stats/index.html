@@ -43,7 +43,7 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    fetch('/stats/data')
+    fetch('{{ request.script_root }}/stats/data')
       .then(response => response.json())
       .then(data => {
         renderChart(data);

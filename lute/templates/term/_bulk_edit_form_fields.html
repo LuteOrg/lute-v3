@@ -39,7 +39,7 @@ doing these edits from the term index.
   <input id="txtRemoveTags" name="remove_tags" />
 </div>
 
-<script type="text/javascript" src="/static/js/never_cache/lute-tagify-utils.js" charset="utf-8"></script>
+<script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute-tagify-utils.js" charset="utf-8"></script>
 
 <script>
   var TAGS = {{ tags | safe }}

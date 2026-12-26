@@ -72,7 +72,7 @@
 <div id="term_actions" class="term-action-dropdown" onmouseover="activate_term_actions();">
   <button class="term-action-button">Actions</button>
   <div class="term-action-content">
-    <a href="/term/new">Create new</a>
+    <a href="{{ request.script_root }}/term/new">Create new</a>
     <a id="term_action_bulk_edit" class="bulkActionLink" href="#" onclick="show_bulk_edit_form(event, this);">Bulk edit</a>
     <a id="term_action_post_anki" href="#" onclick="post_anki(event);">Create Anki cards</a>
     <a id="term_action_bulk_delete" class="bulkActionLink" href="#" onclick="bulk_delete(event);">Delete selected</a>
@@ -81,7 +81,7 @@
 </div>
 
 <div id="bulkEditDiv" class="actionDiv" style="display: none;">
-  <form id="term-form" name="term_bulk_form" method="POST" action="/term/bulk_edit_from_index">
+  <form id="term-form" name="term_bulk_form" method="POST" action="{{ request.script_root }}/term/bulk_edit_from_index">
     <div id="term-bulk-form-fields">
       {% include "term/_bulk_edit_form_fields.html" %}
       <div id="term-button-container">
@@ -110,7 +110,7 @@
   </thead>
 </table>
 
-<script type="text/javascript" src="/static/js/never_cache/lute-tagify-utils.js" charset="utf-8"></script>
+<script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute-tagify-utils.js" charset="utf-8"></script>
 
 <script>
 
@@ -316,7 +316,7 @@
       buttons: [
          {
            extend: 'download',
-           url: '/term/export_terms',
+           url: '{{ request.script_root }}/term/export_terms',
            text: 'Export CSV',
          },
       ],
@@ -354,7 +354,7 @@
 
       // Ajax call
       ajax: {
-        url: '/term/datatables',
+        url: '{{ request.script_root }}/term/datatables',
         type: "POST",
 
         // Additional filters.  func calls are required to get the
@@ -380,7 +380,7 @@
 
 
   let render_text = function ( data, type, row, meta ) {
-    return `<a id="term_${row['WoID']}" href="/term/edit/${row['WoID']}">${row['WoText']}</a>`;
+    return `<a id="term_${row['WoID']}" href="{{ request.script_root }}/term/edit/${row['WoID']}">${row['WoText']}</a>`;
   };
 
   let render_checkbox = function (data, type, row, meta) {
@@ -511,7 +511,7 @@
       wordids: ids
     };
     $.ajax({
-      url: '/term/bulk_delete',
+      url: '{{ request.script_root }}/term/bulk_delete',
       method: 'POST',
       data: JSON.stringify(data),
       contentType: "application/json; charset=utf-8",

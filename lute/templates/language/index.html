@@ -23,7 +23,7 @@
     {% for lang in language_data %}
     <tr>
       <td>
-        <a href="/language/edit/{{ lang.LgID }}">
+        <a href="{{ request.script_root }}/language/edit/{{ lang.LgID }}">
           {{ lang.LgName }}
         </a>
       </td>

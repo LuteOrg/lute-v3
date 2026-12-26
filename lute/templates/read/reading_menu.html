@@ -1,5 +1,5 @@
 <div class="reading_menu_logo_container">
-  <a href="/">
+  <a href="{{ request.script_root }}/">
     <img
       src="{{ url_for('static', filename='img/lute.png') }}"
       class="lutelogo_small"
@@ -79,7 +79,7 @@
     <div id="bookmark-operations-menu" class="reading-menu-sublist">
       <ul>
         <li>
-          <a id="readmenu_bookmark_index" class="reading-menu-item" href="/bookmarks/{{ book.id }}" title="Index">
+          <a id="readmenu_bookmark_index" class="reading-menu-item" href="{{ request.script_root }}/bookmarks/{{ book.id }}" title="Index">
             List bookmarks
           </a>
         </li>
@@ -124,7 +124,7 @@
   </li>
   <li>
     <a id="keyboard_shortcuts" class="reading-menu-item" title="Keyboard shortcuts"
-       href="/settings/shortcuts"
+       href="{{ request.script_root }}/settings/shortcuts"
        target="_blank">
       Keyboard shortcuts
     </a>

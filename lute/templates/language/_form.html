@@ -245,7 +245,7 @@ if not, change the type to "Pop-up window".</p>
 </script>
 
 {% if language.id %}
-<form id="delete-lang" method="post" action="/language/delete/{{ language.id }}">
+<form id="delete-lang" method="post" action="{{ request.script_root }}/language/delete/{{ language.id }}">
   <button type="submit" class="btn">Delete</button>
 </form>
 {% endif %}

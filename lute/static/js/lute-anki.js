@@ -114,7 +114,7 @@ const LuteAnki = (function() {
 
     try {
       const results = await $.ajax({
-        url: "/ankiexport/get_card_post_data",
+        url: window.LUTE_URL_PREFIX + "/ankiexport/get_card_post_data",
         method: "POST",
         contentType: "application/json",
         data: JSON.stringify(postdata),

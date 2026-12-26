@@ -4,8 +4,8 @@
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
     <title>Sentences</title>
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}" />
-    <link rel="stylesheet" type="text/css" href="/theme/current">
-    <link rel="stylesheet" type="text/css" href="/theme/custom_styles">
+    <link rel="stylesheet" type="text/css" href="{{ request.script_root }}/theme/current">
+    <link rel="stylesheet" type="text/css" href="{{ request.script_root }}/theme/custom_styles">
     <style>
       body {
         margin: 0;
@@ -41,7 +41,7 @@
       <li style="margin-top: 4px;">
         {{ dto.sentence | safe }}
         <br/>
-        <a href="/read/{{ dto.book_id }}/peek/{{ dto.page_number }}"
+        <a href="{{ request.script_root }}/read/{{ dto.book_id }}/peek/{{ dto.page_number }}"
            target="_blank"
            style="cursor: pointer; font-size: 0.9em; font-style: italic;">
           {{ dto.title }}

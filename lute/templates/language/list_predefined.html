@@ -17,7 +17,7 @@
     {% for language in predefined %}
     <tr>
       <td>
-        <a href="/language/load_predefined/{{ language.name }}">
+        <a href="{{ request.script_root }}/language/load_predefined/{{ language.name }}">
           {{ language.name }}
         </a>
       </td>

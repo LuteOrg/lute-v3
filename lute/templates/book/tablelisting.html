@@ -13,7 +13,7 @@
       <th style="text-align: left">Tags</th>
       <th style="text-align: left">Word count</th>
       <th style="text-align: left">Statuses
-        <a href="/refresh_all_stats" class="refresh" title="Refresh stats for all books"></a>
+        <a href="{{ request.script_root }}/refresh_all_stats" class="refresh" title="Refresh stats for all books"></a>
       </th>
       <th style="text-align: left">Last read</th>
       <th style="text-align: left">Actions</th>
@@ -96,7 +96,7 @@
       ],
       {% if status != 'Archived' %}
       "language": {
-            "emptyTable": "No books available. <a href='/book/new'>Create one?</a>"
+            "emptyTable": "No books available. <a href='{{ request.script_root }}/book/new'>Create one?</a>"
       },
       {% endif %}
       responsive: true,
@@ -122,7 +122,7 @@
       ],
       createdRow: function(row, data, dataIndex) { ajax_in_book_stats(row, data, dataIndex); },
       ajax: {
-        url: "/book/datatables/{{ status or 'active' }}",
+        url: "{{ request.script_root }}/book/datatables/{{ status or 'active' }}",
         // Additional filters.  func calls are required to get the
         // current filter field values.  These are included in the
         // data sent to the controller.
@@ -238,7 +238,7 @@
       pgfraction = ` (${pgnum}/${pgcount})`;
     }
 
-    return `<a class="${book_title_classes.join(' ')}" href="/read/${bkid}">${row['BkTitle']}${pgfraction}</a>`;
+    return `<a class="${book_title_classes.join(' ')}" href="{{ request.script_root }}/read/${bkid}">${row['BkTitle']}${pgfraction}</a>`;
   };
 
   /* Replaced by the status graph after the ajax call kicked off by createdRow. */
@@ -251,7 +251,7 @@
     var cell = $(row).find('.book-stats-ajax-cell');
     cell.html(`<img src="{{ url_for('static', filename='icn/waiting2.gif') }}" title="Calculating ..." />`);
     $.ajax({
-      url: '/book/table_stats/' + data['BkID'],
+      url: '{{ request.script_root }}/book/table_stats/' + data['BkID'],
       method: 'GET',
       success: function(response) {
         cell.removeClass("refreshed");

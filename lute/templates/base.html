@@ -3,6 +3,12 @@
   <meta http-equiv="content-type" content="text/html; charset=utf-8" />
   <title>{% block title %}LUTE{% endblock %}</title>
 
+  <!-- Reverse-proxy subpath support (see --url-prefix): used by the
+       standalone (non-templated) JS files under static/js/ to prefix
+       their own hardcoded fetch/ajax URLs. Templated pages use
+       {{ request.script_root }} directly instead. -->
+  <script>window.LUTE_URL_PREFIX = "{{ request.script_root }}";</script>
+
   {% if config.ENV == 'dev' %}
   <link rel="icon" href="{{ url_for('static', filename='favicon_dev.ico') }}" type="image/x-icon"/>
   <link rel="shortcut icon" href="{{ url_for('static', filename='favicon_dev.ico') }}" type="image/x-icon"/>
@@ -25,8 +31,8 @@
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}" />
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/player-styles.css') }}" />
 
-  <link rel="stylesheet" type="text/css" href="/theme/current">
-  <link rel="stylesheet" type="text/css" href="/theme/custom_styles">
+  <link rel="stylesheet" type="text/css" href="{{ request.script_root }}/theme/current">
+  <link rel="stylesheet" type="text/css" href="{{ request.script_root }}/theme/custom_styles">
 
   {% block preloadassets %}{% endblock %}
 
@@ -41,10 +47,10 @@
   <script type="text/javascript" src="{{ url_for('static', filename='vendor/jquery/jquery.hoverIntent.js') }}" charset="utf-8"></script>
 
   <!-- the "never_cache" calls a route defined in app_factory to never cache that particular .js file -->
-  <script type="text/javascript" src="/static/js/never_cache/lute-hotkey-utils.js" charset="utf-8"></script>
-  <script type="text/javascript" src="/static/js/never_cache/lute-popups.js" charset="utf-8"></script>
-  <script type="text/javascript" src="/static/js/never_cache/lute.js" charset="utf-8"></script>
-  <script type="text/javascript" src="/static/js/never_cache/lute-anki.js" charset="utf-8"></script>
+  <script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute-hotkey-utils.js" charset="utf-8"></script>
+  <script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute-popups.js" charset="utf-8"></script>
+  <script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute.js" charset="utf-8"></script>
+  <script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute-anki.js" charset="utf-8"></script>
 
   <script type="text/javascript">
     const LUTE_USER_SETTINGS = {{ user_settings | safe }}
@@ -62,7 +68,7 @@
   {# Menu bar variables are injected with @app.context_processor in the app_factory. #}
   <div class="menu-bar">
     <div class="header">
-      <a href="/" class="home-link">
+      <a href="{{ request.script_root }}/" class="home-link">
         <img src="{{ url_for('static', filename='img/lute.png') }}" class="lutelogo" alt="LUTE Logo">
       </a>
       <div class="title-container">
@@ -78,34 +84,34 @@
     <div class="menu">
       {% if not hide_homelink %}
       <div class="menu-item">
-        <span><a class="home-link" href="/">Home</a></span>
+        <span><a class="home-link" href="{{ request.script_root }}/">Home</a></span>
       </div>
       {% endif %}
       {% if have_languages %}
       <div class="menu-item">
         <span id="menu_books">Books</span>
         <ul class="sub-menu">
-          <li><a id="book_new" href="/book/new">Create new Book</a></li>
-          <li><a href="/book/import_webpage">Import web page</a></li>
-          <li><a href="/book/archived">Book archive</a></li>
+          <li><a id="book_new" href="{{ request.script_root }}/book/new">Create new Book</a></li>
+          <li><a href="{{ request.script_root }}/book/import_webpage">Import web page</a></li>
+          <li><a href="{{ request.script_root }}/book/archived">Book archive</a></li>
         </ul>
       </div>
       <div class="menu-item">
         <span id="menu_terms">Terms</span>
         <ul class="sub-menu">
-          <li><a id="term_index" href="/term/index">Terms</a></li>
-          <li><a id="term_import_index" href="/termimport/index">Import Terms</a></li>
-          <li><a href="/termtag/index">Term Tags</a></li>
+          <li><a id="term_index" href="{{ request.script_root }}/term/index">Terms</a></li>
+          <li><a id="term_import_index" href="{{ request.script_root }}/termimport/index">Import Terms</a></li>
+          <li><a href="{{ request.script_root }}/termtag/index">Term Tags</a></li>
         </ul>
       </div>
       {% endif %}
       <div class="menu-item">
         <span id="menu_settings">Settings</span>
         <ul class="sub-menu">
-          <li><a id="lang_index" href="/language/index">Languages</a></li>
-          <li><a href="/settings/index">Settings</a></li>
-          <li><a href="/settings/shortcuts">Keyboard shortcuts</a></li>
-          <li><a id="anki_export_index" href="/ankiexport/index">Anki exports</a></li>
+          <li><a id="lang_index" href="{{ request.script_root }}/language/index">Languages</a></li>
+          <li><a href="{{ request.script_root }}/settings/index">Settings</a></li>
+          <li><a href="{{ request.script_root }}/settings/shortcuts">Keyboard shortcuts</a></li>
+          <li><a id="anki_export_index" href="{{ request.script_root }}/ankiexport/index">Anki exports</a></li>
         </ul>
       </div>
       {% if backup_enabled and backup_directory != '' %}
@@ -119,16 +125,16 @@
           <li>{{ backup_last_display_date | format }}</li>
           <hr>
           {% endif %}
-          <li><a id="backup_index" href="/backup/index">Backups</a></li>
-          <li><a href="/backup/backup?type=manual">Create backup</a></li>
+          <li><a id="backup_index" href="{{ request.script_root }}/backup/index">Backups</a></li>
+          <li><a href="{{ request.script_root }}/backup/backup?type=manual">Create backup</a></li>
         </ul>
       </div>
       {% endif %}
       <div class="menu-item">
         <span id="menu_about">About</span>
         <ul class="sub-menu last-sub-menu">
-          <li><a href="/version">Version and software info</a></li>
-          <li><a href="/stats/">Statistics</a></li>
+          <li><a href="{{ request.script_root }}/version">Version and software info</a></li>
+          <li><a href="{{ request.script_root }}/stats/">Statistics</a></li>
           <li><a href="https://luteorg.github.io/lute-manual/" target="_blank">Docs</a></li>
           <li><a href="https://discord.gg/CzFUQP5m8u" target="_blank">Discord</a></li>
         </ul>

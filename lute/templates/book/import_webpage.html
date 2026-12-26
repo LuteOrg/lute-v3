@@ -11,7 +11,7 @@ want, so edit the textbox of the Book form when it is displayed!</p>
 
 <br />
 
-<form action="/book/new" method="get">
+<form action="{{ request.script_root }}/book/new" method="get">
   <label for="importurl">Import URL:</label>
   <input type="text" id="importurl" name="importurl" class="form-text" style="width:75%;" autofocus><br><br>
   <input type="submit" id="import" value="Import">

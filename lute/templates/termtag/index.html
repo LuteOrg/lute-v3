@@ -6,7 +6,7 @@
 {% block body %}
 
 <div style="margin-top: 10px; margin-bottom: 10px;">
-  <a href="/termtag/new">Create new</a>
+  <a href="{{ request.script_root }}/termtag/new">Create new</a>
 </div>
 
 <table id="termtagtable" class="table dataTable stripe" style="table-layout:fixed;" >
@@ -46,7 +46,7 @@
 
       // Ajax call
       ajax: {
-        url: '/termtag/datatables',
+        url: '{{ request.script_root }}/termtag/datatables',
         type: "POST",
         dataType: "json"
       },
@@ -56,7 +56,7 @@
   } // end setup datatable
 
   let render_tag_text = function ( data, type, row, meta ) {
-    return `<a href="/termtag/edit/${row['TgID']}">${row['TgText']}</a>`;
+    return `<a href="{{ request.script_root }}/termtag/edit/${row['TgID']}">${row['TgText']}</a>`;
   }
 
   let render_term_count = function ( data, type, row, meta ) {

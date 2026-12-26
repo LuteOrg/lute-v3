@@ -28,7 +28,7 @@
   See DUPLICATE_TERM_CHECK comments in other files.
 #}
 <div class="flash-notice-narrow">
-  Term <a href="/term/edit/{{ duplicated_term.id }}">{{ duplicated_term.text }}</a> already exists.
+  Term <a href="{{ request.script_root }}/term/edit/{{ duplicated_term.id }}">{{ duplicated_term.text }}</a> already exists.
 </div>
 {% else %}
   {% for field_name, field_errors in form.errors.items() %}
@@ -70,7 +70,7 @@
              class="zoomableTermImage"
              id="term_image"
              tabindex="0"
-             src="/userimages/{{ term.language_id or 0 }}/{{ form.current_image.object_data or '-' }}"
+             src="{{ request.script_root }}/userimages/{{ term.language_id or 0 }}/{{ form.current_image.object_data or '-' }}"
              onclick="clicked_zoomable_image(this);"
              />
       </div>
@@ -98,7 +98,7 @@
 </div>
 
 
-<script type="text/javascript" src="/static/js/never_cache/lute-tagify-utils.js" charset="utf-8"></script>
+<script type="text/javascript" src="{{ request.script_root }}/static/js/never_cache/lute-tagify-utils.js" charset="utf-8"></script>
 
 
 <script type="text/javascript">
@@ -325,7 +325,7 @@
       }
       else {
         // If on term page, go to term listing
-        window.location.href = '/term/index';
+        window.location.href = '{{ request.script_root }}/term/index';
       }
     });
   }

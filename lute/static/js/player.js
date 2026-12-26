@@ -124,7 +124,7 @@ function post_player_data() {
     bookmarks: bookmarks,
   };
   $.ajax({
-    url: '/read/save_player_data',
+    url: window.LUTE_URL_PREFIX + '/read/save_player_data',
     method: 'POST',
     data: JSON.stringify(data),
     contentType: "application/json; charset=utf-8"

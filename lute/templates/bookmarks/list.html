@@ -29,7 +29,7 @@
 
 <div id="datatables_config_items" style="display: none;"></div>
 
-<p>Return to <a href="/read/{{ book.id }}">{{ book.title }}</a></p>
+<p>Return to <a href="{{ request.script_root }}/read/{{ book.id }}">{{ book.title }}</a></p>
 
 <script>
   var bookmark_listing_table;
@@ -77,7 +77,7 @@
       searching: true,
       search: { search: initial_search },
       ajax: {
-        url: "/bookmarks/{{book.id}}/datatables",
+        url: "{{ request.script_root }}/bookmarks/{{book.id}}/datatables",
         type: "POST",
         dataType: "json",
       }
@@ -108,7 +108,7 @@
     const new_title = prompt("Update the bookmark description.", title);
 
     if (new_title) {
-      await fetch("/bookmarks/edit", {
+      await fetch("{{ request.script_root }}/bookmarks/edit", {
         method: "POST",
         cache: "no-cache",
         credentials: "same-origin",
@@ -134,7 +134,7 @@
   const delete_bookmark = async function(e) {
     let confirmed = confirm("Delete bookmark?")
     if (confirmed) {
-      await fetch("/bookmarks/delete", {
+      await fetch("{{ request.script_root }}/bookmarks/delete", {
         method: "POST",
         cache: "no-cache",
         credentials: "same-origin",

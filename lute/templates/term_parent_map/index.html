@@ -12,7 +12,7 @@
 <p>Export unknown terms from books.</p>
 <ul style="list-style: none; padding: 0;">
   {% for book in books %}
-  <li><a href="/term_parent_map/export_book/{{ book.id }}">{{ book.title }}</a></li>
+  <li><a href="{{ request.script_root }}/term_parent_map/export_book/{{ book.id }}">{{ book.title }}</a></li>
   {% endfor %}
 </ul>
 
