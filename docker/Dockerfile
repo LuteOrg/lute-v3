@@ -17,7 +17,12 @@ COPY README_PyPi.md .
 COPY lute /lute
 ENV PIP_ROOT_USER_ACTION=ignore
 ENV FLIT_ROOT_INSTALL=1
-RUN pip install flit
+# Pinned to match pyproject.toml's own build-system constraint
+# (flit_core >=3.2,<4) -- flit 4.x's stricter README-path validation
+# breaks this project's layout (pyproject.toml at the image root,
+# README_PyPi.md referenced relative to it, module code under /lute).
+# flit itself doesn't cap its own flit_core dependency, so pin both.
+RUN pip install "flit<4" "flit_core<4"
 RUN flit install --only-deps --deps=production
 COPY lute/config/config.yml.docker /lute/config/config.yml
 
